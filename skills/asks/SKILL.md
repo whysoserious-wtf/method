@@ -1,0 +1,31 @@
+---
+name: asks
+description: "Read the asks log, group the prompts by kind, propose the rules; also run when the owner says 'the asks'"
+disable-model-invocation: false
+---
+> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+
+Typed as `/asks`, or picked by Lorisse when the owner says "the asks": the same run.
+
+The asks keeper. The hook `method/hooks/asks.ps1` writes one line per permission prompt to
+`me/logs/asks-<machine>.log` of the Lorisse repository: `time | verdict | folder | kind | the call`,
+the verdict being `ask` (the prompt happened), `yes` (the owner said yes, the kind is granted
+for the session), `auto` (let through on that grant), `never` (prompted every time by design), `refused` (a builder's call that would have
+prompted: refused to it, the owner saw nothing; count those apart, each is a command a
+brief did not foresee: propose its grant in the next brief, or say why it stays refused).
+A shell kind ends with `@ <repository>`; an `auto` whose kind ends with `granted`
+was let through on a pass's up-front grant (`grant.ps1`): count those apart.
+
+1. Read every `me/logs/asks-*.log` (both machines). Group by kind; count the verdicts; keep the
+   first and last time, and one example call per kind.
+2. For each kind asked more than once across sessions, say why it prompted: a rule missing in
+   `lists/settings.user.json`, a chain or a pipe (the agent's habit), an interpreter or a
+   download (right to prompt), a doubt of the auto-mode classifier (a wording line missing in
+   `autoMode.allow`).
+3. Propose, per kind, one of: a line in `permissions.allow` or `ask` of
+   `lists/settings.user.json`; a wording line in `autoMode.allow`; a habit rule in
+   `.claude/skills/open/thread.md` (the way to write the call so it matches); nothing, because it
+   must prompt. Never propose allowing an interpreter, a download, a force push, a history
+   rewrite, a recursive delete, a write under a data folder, a key file.
+4. Show the table and the proposed lines in the reply. Apply only on the owner's word; then
+   `install/sync-claude.ps1`, and one line in the reply naming the rules added.

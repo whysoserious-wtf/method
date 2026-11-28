@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 *)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 *)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File convert/test_convert.ps1 *)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File convert/test_convert.ps1 *)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File cli/test_cli.ps1 *)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File cli/test_cli.ps1 *)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File cli/unitconv.ps1 *)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File cli/unitconv.ps1 *)"
+    ]
+  }
+}

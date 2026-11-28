@@ -1,0 +1,79 @@
+# status.yaml — the owner's table: one row per part (a folder with README · CONTRACT · VALIDATION
+# on top), its stage, what the assistant may do there, what comes next. The rows come first; what
+# the columns mean is explained at the bottom of this file.
+
+parts:
+  # design: being built; your walk of a part's steps on your machine moves it to desk
+  commands:            { stage: design,    edits: open,   next: "", what: "the skills' home and the walkthrough of the five skills", path: .claude, method: r5 }
+  hooks:               { stage: design,    edits: ask,    next: "", what: "the three hooks that stop or force a prompt: the shell hook, the edit guard, the asks log", path: method/hooks, method: r5 }
+  install:             { stage: design,    edits: open,   next: "", what: "one script that puts the lists, the hooks and the skills on a machine, one that starts a new project", path: install, method: r5 }
+  kit:                 { stage: design,    edits: open,   next: "", what: "the entry page, the page of this folder, the example project, your placeholders", path: kit, method: r5 }
+  lists:               { stage: design,    edits: ask,    next: "", what: "the allow / ask / deny lists every session runs under, one rule per script, and their lint", path: lists, method: r5 }
+  method:              { stage: design,    edits: open,   next: "", what: "the way of working every project follows: the table, the contract spec, the review line, the gate", path: method, method: r5 }
+  page:                { stage: design,    edits: open,   next: "", what: "the project page: where the repository stands, on one page a person reads in a browser or in the extension", path: page, method: r5 }
+  plugin-hooks:        { stage: design,    edits: ask,    next: "", what: "the plugin's copy of the three hooks, what claude --plugin-dir runs", path: hooks, method: r5 }
+  table:               { stage: design,    edits: ask,    next: "", what: "this file: your table of the parts, what an agent may do in each", path: status.yaml, method: r5 }
+  skill-asks:          { stage: design,    edits: open,   next: "", what: "the skill /asks: the permission prompts read by kind, a rule proposed for each, nothing applied unasked", path: .claude/skills/asks, method: r5 }
+  skill-disk:          { stage: design,    edits: open,   next: "", what: "the skill /disk: what the builds weigh, the merged branches and leftover worktrees, the safe ones pruned on a word", path: .claude/skills/disk, method: r5 }
+  skill-feedback:      { stage: design,    edits: open,   next: "", what: "the skill /feedback: your feedback notes answered in the folder's log and marked read", path: .claude/skills/feedback, method: r5 }
+  skill-notes:         { stage: design,    edits: open,   next: "", what: "the skill /notes: your notes and okays in the pages answered in place and acted on", path: .claude/skills/notes, method: r5 }
+  skill-open:          { stage: design,    edits: open,   next: "", what: "the skill /open: one call prints what a session needs at its start, the table, the gate, the reviews", path: .claude/skills/open, method: r5 }
+
+# ── What the columns mean ─────────────────────────────────────────────────────────────────────
+# The assistant reads this table first; a hook enforces `edits` on every file change
+# (guard_edits.ps1, user-level). Written for the owner coming back: a row reads
+# stage first, then what the assistant may do there, then what comes next; the rest is the
+# record. The groups follow the stages, in the order a part lives through them, and the rows are
+# alphabetical within a group.
+#
+#   stage:       design    → being built: nothing is frozen, clause ids, step numbers, file
+#                            formats and keys change freely, no legacy is kept, no "retired" marks
+#                desk      → built, its README / CONTRACT / VALIDATION marked ok by the owner, the
+#                            desk steps run (the run log); only the bench is missing
+#                validated → the owner ran it on the bench and locked it: clause ids and step
+#                            numbers never change again; a format may still break, with its
+#                            note in the session file; a project without a bench: a fresh
+#                            machine, walked by another user
+#                released  → in production: a wire, a file or a key changes only with a
+#                            migration or a documented break
+#                parked    → exists, not wanted now; `next` says why and when to come back
+#   edits:       open   → the assistant edits freely
+#                auto   → open, and a scheduled run may build it on an `agent/<name>` branch
+#                         in a worktree; the owner merges or deletes the branch
+#                ask    → the first edit under the path in a session is a permission prompt;
+#                         the owner's yes covers the row for that session (the hook keeps a
+#                         marker under %LOCALAPPDATA%\lorisse-grants)
+#                locked → refused, whatever the request; only this row unlocks it. A feature on
+#                         a locked part is a design pass first (the contract clause, the
+#                         VALIDATION step, then the code and its tests), never a patch.
+#   Under a lock two additions pass, asked as an `ask` edit is, and nothing else:
+#     a new row at the end of the run log of the part's VALIDATION.md (a run changes no code)
+#     a new line under "Wanted, not promised yet" of its CONTRACT.md (a wish changes no promise)
+#   Nothing is changed or removed under a lock.
+#   next:        what comes next, short, the clauses split by "; " (the page shows at most four
+#                as bullets), or why the row is as it is; "" when nothing
+#   last:        what came last, the clauses split by "; " the same way; absent = nothing said
+#   what:        one line in plain words on what the part is, written by the assistant for the
+#                owner; absent = no line under the part's name on the page
+#   changed:    the date this row last changed
+#   path:        what the hook guards; a file under no row is open
+#   method:      r<n>, the method's revision the part was last aligned to (the `revision:` line
+#                of lorisse/method/README.md); absent = never aligned, the page shows it behind
+#   review:      the owner's mark on each of the part's three documents, one word each
+#                (read, ok, to rework, not yet); written by his reader on his click;
+#                the pages' review lines stay the source
+# The review state is the pages' own: the owner's marks on the three documents' review
+# lines (check_reviews.ps1 reports them) and VALIDATION.md's run log for the by-hand runs.
+# The review: field is a copy his reader writes, so the state can be read without it.
+# Where what is still to do on a part is written:
+#   a wish, something the part could do one day
+#       → its CONTRACT.md, under "Wanted, not promised yet"
+#   an issue found on a locked part, what would be changed today if it were not locked
+#       → the project's backlog; it is fixed when the part is reopened, then leaves the backlog
+#   a step nobody has run yet
+#       → nothing more to write: its empty box in VALIDATION.md is enough
+# The backlog is a page of the project, one row an issue, tied to its part. It is not the
+# assistant's to-do list, and not a second table of what is owed.
+# A "-" (quoted: a bare dash is a list to YAML) means the column does not apply. One row per
+# line, whatever the group: the hook reads `path` and `edits` off the line. When a row's
+# stage changes, move it to its group.

@@ -1,0 +1,28 @@
+# agents.yaml: who does what, who may call whom, and when each one stops. Read by every
+# agent at start, after status.yaml. An agent does only what its row says; anything else is a
+# question to the owner.
+#
+#   role:       one line, what it is for
+#   where:      the folder it works in
+#   writes:     the only places it may change
+#   must_ask:   decisions that stop it until the owner answers
+#   never:      not even if asked by another agent
+#   ends:       its stop condition; every row has one, so nothing runs forever
+
+agents:
+
+  lorisse:
+    role:        "the owner's main thread: designs, launches a build pass, keeps the table"
+    where:       the project's root
+    writes:      [docs/*.md but the locked page, status.yaml (ask), agents.yaml]
+    must_ask:    [a delete, a download, a commit on main, a new agent row]
+    never:       [edit a locked row, push]
+    ends:        when the owner stops
+
+  build-pass:
+    role:        "builds one part on its own branch, its tests and its three documents with it"
+    where:       a worktree on agent/<part>
+    writes:      [the part's folder]
+    must_ask:    [a part beyond its own, a download]
+    never:       [commit on main, push, edit a locked row]
+    ends:        one commit when scripts/verify.ps1 is green, then its report

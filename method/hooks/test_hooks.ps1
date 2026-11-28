@@ -1049,7 +1049,7 @@ Want-Logged 'C-6.8 the asks hook: a bracket left open and a wildcard, logged' 'a
 $asBuilder = @{ agent_type = 'builder' }
 $asDontAsk = @{ permission_mode = 'dontAsk' }
 $asOther = @{ agent_type = 'general-purpose'; permission_mode = 'default' }
-$sentence = 'left for Lorisse'
+$sentence = 'left for the agent'
 $sidB = $sid + '-builder'
 $pendingDir = Join-Path $env:LOCALAPPDATA 'lorisse-grants\pending'
 function New-CallJson([string]$session, [string]$cwd, [string]$tool, $inp, $who) {

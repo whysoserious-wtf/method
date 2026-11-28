@@ -1,8 +1,8 @@
 # The skills, a walkthrough
 
-> written by Lorisse 2026-11-05 · reviewed by the owner: not yet
+> written by the agent 2026-11-05 · reviewed by the owner: not yet
 
-A skill is what you type as `/<name>` in Claude Code: a page the agent then follows. Nothing runs by itself: a skill runs when you type it, in the folder you are in. Two of them, `/feedback` and `/asks`, Lorisse also picks on your plain words.
+A skill is what you type as `/<name>` in Claude Code: a page the agent then follows. Nothing runs by itself: a skill runs when you type it, in the folder you are in. Two of them, `/feedback` and `/asks`, the agent also picks on your plain words.
 
 There are five. Each is a folder of `skills/` with its `SKILL.md` (what the agent follows) and its three documents (README, CONTRACT, VALIDATION). `install/sync-claude.ps1` installs them user-level as junctions to these folders, so they work from any folder. A skill's page calls only the scripts of its own `scripts/` folder, and they find the repository from where they are: a clone in any folder works with no line edited.
 
@@ -21,7 +21,7 @@ Each skill's own README says the rest: what it never does, and how to check it.
 
 ## Words, not skills
 
-- **"save"**: Lorisse commits this repository and pushes it. Another repository is committed too, and pushed only on your word.
+- **"save"**: the agent commits this repository and pushes it. Another repository is committed too, and pushed only on your word.
 - **"push"**: a separate word, always yours.
 
 ## What is never a skill

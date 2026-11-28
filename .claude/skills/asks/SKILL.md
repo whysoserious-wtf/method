@@ -5,10 +5,10 @@ disable-model-invocation: false
 ---
 > written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
 
-Typed as `/asks`, or picked by Lorisse when the owner says "the asks": the same run.
+Typed as `/asks`, or picked by the agent when the owner says "the asks": the same run.
 
 The asks keeper. The hook `method/hooks/asks.ps1` writes one line per permission prompt to
-`me/logs/asks-<machine>.log` of the Lorisse repository: `time | verdict | folder | kind | the call`,
+`me/logs/asks-<machine>.log` of the agent's repository: `time | verdict | folder | kind | the call`,
 the verdict being `ask` (the prompt happened), `yes` (the owner said yes, the kind is granted
 for the session), `auto` (let through on that grant), `never` (prompted every time by design), `refused` (a builder's call that would have
 prompted: refused to it, the owner saw nothing; count those apart, each is a command a

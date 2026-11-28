@@ -112,7 +112,7 @@ $attrs = Read-Text (Join-Path $a '.gitattributes')
 $paths = @((Read-Text (Join-Path $a 'scripts\comment_paths.txt')) -split "`n" | ForEach-Object { ($_ -replace '#.*$', '').Trim() } | Where-Object { $_ })
 Case 'C-6.1' '.gitignore holds target/ and .claude/worktrees/, .gitattributes text=auto, comment_paths.txt no path' ($ignore -contains 'target/' -and $ignore -contains '.claude/worktrees/' -and $attrs -match '(?m)^\* text=auto$' -and $paths.Count -eq 0)
 $guide = Read-Text (Join-Path $a 'CLAUDE.md')
-$said = @('status.yaml', ('revision ' + $revision), 'docs/contract_spec.md', 'reviewed by the owner:', '// Lorisse: ', 'scripts/verify.ps1', '.claude/worktrees/<name>', 'agent/<name>', 'pushed')
+$said = @('status.yaml', ('revision ' + $revision), 'docs/contract_spec.md', 'reviewed by the owner:', '// agent: ', 'scripts/verify.ps1', '.claude/worktrees/<name>', 'agent/<name>', 'pushed')
 $notSaid = @($said | Where-Object { $guide.IndexOf($_) -lt 0 })
 Case 'C-6.1' 'the dev guide: read first, the method and its revision, the review line, the notes, the gate, the passes, nothing pushed' ($notSaid.Count -eq 0 -and $guide.StartsWith('# sample: '))
 

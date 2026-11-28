@@ -1,6 +1,6 @@
 # The in-app feedback
 
-> written by Lorisse 2026-11-05 · reviewed by the owner: not yet
+> written by the agent 2026-11-05 · reviewed by the owner: not yet
 
 An optional standard, for someone who wants the same feedback key in every app they build; nothing else of the method depends on it. Every app of the owner's carries it: the same key, the same files, the same `.md` shape, so one reader serves all. It is part of his stack: a screenshot saved and a note taken, for debugging and for telling the issue, in a floating window. A feedback is a fact about the app at that second, with the app's state: it replaces the question "what were you doing when it happened". Nothing leaves the PC. No new app of his without it.
 
@@ -26,7 +26,7 @@ An optional standard, for someone who wants the same feedback key in every app t
 ```markdown
 # Feedback <date> <time> · <screen, document or view>
 
-> written by the owner <date> from <the app> · reviewed by Lorisse: not yet
+> written by the owner <date> from <the app> · reviewed by the agent: not yet
 
 <the remark as typed; a line of his that starts with # is escaped, so State stays the one heading>
 
@@ -67,9 +67,9 @@ One `- key: value` line per fact. These five are every app's; each app adds its 
 
 ## The reader's side
 
-- Lorisse reads the folder, `.md` first, the `.png` when the words need the picture.
+- The agent reads the folder, `.md` first, the `.png` when the words need the picture.
 - Each note gets an answer when the folder is read, on `/feedback`; a note that changes what is built becomes a decision (`D<n>`) in the project's session file then.
-- The review line's `reviewed by Lorisse:` is hers to date: this line says the note was read, not that the owner reviewed a document.
+- The review line's `reviewed by the agent:` is the agent's to date: this line says the note was read, not that the owner reviewed a document.
 - A note read and answered moves with its picture under `feedback/done/<yyyy-mm>/` once its month is closed (`read_feedback.ps1 -Archive`, run at the first `/feedback` of a month), so the folder's root holds the recent notes only, the ones the reader lists.
 - The skill `/feedback` (`.claude/skills/feedback/`, also picked on "check the feedbacks") runs that reading: the unread notes listed, each answered in the folder's log and marked read.
 

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Are this project's copies of the method the canonical ones? One row per file; a report.
 .DESCRIPTION
-    The canonical copies live in the Lorisse repository's method/ folder ($env:LORISSE_REPO,
+    The canonical copies live in the agent's repository's method/ folder ($env:LORISSE_REPO,
     else C:\software\lorisse). Each is compared with the project's copy, line endings
     normalised: same, differs (+N -M lines: N only here, M only in the method), missing here,
     missing in the method. For status.yaml only the comment lines before `parts:` count.

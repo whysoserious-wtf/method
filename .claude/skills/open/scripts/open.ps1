@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    What an open of Lorisse needs, printed in one go: the skill `/open` runs it before Lorisse reads a word.
+    What an open of the agent needs, printed in one go: the skill `/open` runs it before the agent reads a word.
 
 .DESCRIPTION
     Prints, each block under a `## ` heading and nothing else to the console:
@@ -25,8 +25,8 @@
 
 .PARAMETER Root
     The folder the open is made in. Default: the current folder.
-.PARAMETER Lorisse
-    The Lorisse repository (its me/). Default: LORISSE_REPO, else the repository this skill belongs to, found
+.PARAMETER AgentRepo
+    The agent's repository (its me/). Default: LORISSE_REPO, else the repository this skill belongs to, found
     from the script's own folder by repo_root.ps1 (through the install's junction, or the plugin's skills/).
 .PARAMETER NoPull
     No pull and no came-in block (the tests).
@@ -37,7 +37,7 @@
 [CmdletBinding()]
 param(
     [string] $Root = '',
-    [string] $Lorisse = '',
+    [string] $AgentRepo = '',
     [switch] $NoPull
 )
 
@@ -90,29 +90,29 @@ function Read-Repositories([string] $file) {
 function Test-Under([string] $p, [string] $top) { return ($p -ieq $top) -or $p.StartsWith($top + '/', [StringComparison]::OrdinalIgnoreCase) }
 
 try { if ($Root) { $Root = (Resolve-Path -LiteralPath $Root).Path } else { $Root = (Get-Location).Path } } catch { $Root = (Get-Location).Path }
-if (-not $Lorisse) { $Lorisse = $env:LORISSE_REPO }
+if (-not $AgentRepo) { $AgentRepo = $env:LORISSE_REPO }
 . (Join-Path $PSScriptRoot 'repo_root.ps1')
 # The skills beside this one (the feedback reader's among them), at their real place.
 $skillsDir = Split-Path -Parent (Split-Path -Parent (Resolve-RealPath $PSScriptRoot))
 # The repository this skill belongs to: its folder printed on one plain line, the one the pages call the
 # repository's own scripts by (the memory sync, a grant), as the install wrote them in the lists.
 $skillRepo = Get-SkillRepo $PSScriptRoot
-if (-not $Lorisse) { $Lorisse = $skillRepo }
-$found = [bool] $Lorisse
-if (-not $Lorisse) { $Lorisse = $Root }
+if (-not $AgentRepo) { $AgentRepo = $skillRepo }
+$found = [bool] $AgentRepo
+if (-not $AgentRepo) { $AgentRepo = $Root }
 $Root = Fwd $Root
-$Lorisse = Fwd $Lorisse
-$me = $Lorisse + '/me'
+$AgentRepo = Fwd $AgentRepo
+$me = $AgentRepo + '/me'
 $others = @(Read-Repositories ($me + '/repositories.txt'))
-Say ('# Lorisse, the open of ' + $Root + ', ' + (Get-Date).ToString('yyyy-MM-dd HH:mm'))
+Say ('# The agent, the open of ' + $Root + ', ' + (Get-Date).ToString('yyyy-MM-dd HH:mm'))
 if ($skillRepo) { Say ('the repository: ' + (Fwd $skillRepo)) }
-if (-not $found) { Say 'the Lorisse repository not found from the skill''s folder: LORISSE_REPO names it; the open reads this folder''s me/' }
+if (-not $found) { Say 'the agent''s repository not found from the skill''s folder: LORISSE_REPO names it; the open reads this folder''s me/' }
 
 # -- the pulls, then what came in --------------------------------------------------------------------------------
 if (-not $NoPull) {
     $came = [ordered]@{}
     Head 'pull'
-    $pulled = @($Lorisse) + @($others | Where-Object { $_.uses -contains 'pull' } | ForEach-Object { $_.folder })
+    $pulled = @($AgentRepo) + @($others | Where-Object { $_.uses -contains 'pull' } | ForEach-Object { $_.folder })
     foreach ($r in $pulled | Select-Object -Unique) {
         $name = Split-Path -Leaf $r
         try {
@@ -175,7 +175,7 @@ try {
     $bracket = 'work'
     $given = @($others | Where-Object { $_.bracket -and (Test-Under $Root $_.folder) } | Select-Object -First 1)
     if ($given.Count) { $bracket = $given[0].bracket }
-    elseif ($found -and (Test-Under $Root $Lorisse)) { $bracket = 'lorisse' }
+    elseif ($found -and (Test-Under $Root $AgentRepo)) { $bracket = 'lorisse' }
     $index = $me + '/memory/MEMORY.md'
     if (-not (Test-Path -LiteralPath $index)) { Say ('no memory index at ' + $index) }
     else {
@@ -274,7 +274,7 @@ try {
 
 # -- the spend record: one line a finished day; the log is read only when yesterday's line is not there yet -------
 try {
-    $sr = $Lorisse + '/page/spend_record.ps1'
+    $sr = $AgentRepo + '/page/spend_record.ps1'
     if (Test-Path -LiteralPath $sr) {
         Head 'spend'
         $log = $me + '/logs/spend-' + $env:COMPUTERNAME + '.log'

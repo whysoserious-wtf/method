@@ -7,11 +7,11 @@
     "allow": [
       "$defaults",
       "Reading, searching and listing anything under C:/software and the user's Claude folders",
-      "Editing, writing and creating files inside the Lorisse repository (<LORISSE>), including its .claude folder, through the Edit and Write tools",
+      "Editing, writing and creating files inside the agent's repository (<LORISSE>), including its .claude folder, through the Edit and Write tools",
       "cargo build, test, clippy, doc, fmt, check and the project's own scripts under C:/software/<repo>/scripts, including inside a git worktree under .claude/worktrees, called by their forward-slash path",
-      "Running the Lorisse skills' own scripts disk.ps1, read_feedback.ps1 and open.ps1 by their path under the user-level skills folder (<USER_SKILLS>/<skill>/scripts), which are junctions to the Lorisse repository's skills",
+      "Running the agent's skills' own scripts disk.ps1, read_feedback.ps1 and open.ps1 by their path under the user-level skills folder (<USER_SKILLS>/<skill>/scripts), which are junctions to the agent's repository's skills",
       "npm run build inside a project of C:/software",
-      "git as the shell hook judges it: the reads, add, commit, fetch, pull --ff-only, merge, worktree, branch, switch, and a plain push of the Lorisse repository (<LORISSE>)"
+      "git as the shell hook judges it: the reads, add, commit, fetch, pull --ff-only, merge, worktree, branch, switch, and a plain push of the agent's repository (<LORISSE>)"
     ],
     "soft_deny": [
       "$defaults",

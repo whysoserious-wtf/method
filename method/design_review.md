@@ -1,6 +1,6 @@
 # The canvas review
 
-> written by Lorisse 2026-11-05 · reviewed by the owner: not yet
+> written by the agent 2026-11-05 · reviewed by the owner: not yet
 
 How a screen or a page is designed with the owner before it is built. It is a standard of the owner's stack: no screen or page is built without a round on the canvas first, and a standard he named is not a preference to re-ask.
 
@@ -31,10 +31,10 @@ The kit's yellow-green (a warning) and its verdict green are not sticky colours:
 
 | Step | Who | What |
 |---|---|---|
-| 1 | Lorisse | draws the artboards with real data, places the stickies, sends the canvas link |
+| 1 | The agent | draws the artboards with real data, places the stickies, sends the canvas link |
 | 2 | the owner | answers as comments on the canvas, one per sticky, short ("ok", "rows, …") |
-| 3 | Lorisse | a comment sent to Claude is answered in its thread; every other answer lands on a gray sticky of the next version, beside what it changed |
-| 4 | Lorisse | the round is logged as a decision (`D<n>`) in the project's session file the same hour, with the canvas link; an idea not for now goes purple on the canvas and one line in the row's `next` |
+| 3 | The agent | a comment sent to Claude is answered in its thread; every other answer lands on a gray sticky of the next version, beside what it changed |
+| 4 | The agent | the round is logged as a decision (`D<n>`) in the project's session file the same hour, with the canvas link; an idea not for now goes purple on the canvas and one line in the row's `next` |
 | 5 | both | the next version, until no orange and no pink sticky is left |
 
 A round ends when every sticky is blue, purple or gray. Then the build.

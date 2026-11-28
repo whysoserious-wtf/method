@@ -128,11 +128,11 @@
       "expect": { "a/README.md": { "state": "reviewed", "text": "reviewed", "answered": false } }
     },
     {
-      "name": "a note of his answered by Lorisse",
+      "name": "a note of his answered by the agent",
       "proves": "C-5.5",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
-        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// Lorisse: because of the promise; I can cut it"] } }
+        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// agent: because of the promise; I can cut it"] } }
       ],
       "expect": { "a/README.md": { "state": "answered", "text": "reviewed", "answered": true, "date": "2026-11-10", "mark": "ok" } }
     },
@@ -141,7 +141,7 @@
       "proves": "C-5.5",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
-        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// Lorisse: because of the promise; I can cut it", "// ok"] } }
+        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// agent: because of the promise; I can cut it", "// ok"] } }
       ],
       "expect": { "a/README.md": { "state": "reviewed", "answered": false } }
     },
@@ -150,10 +150,10 @@
       "proves": "C-5.5",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": {
-          "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the page", "// a question", "// Lorisse: an answer"],
+          "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the page", "// a question", "// agent: an answer"],
           "a/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10", "", "the steps"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": {
-          "a/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10", "", "the steps, changed", "// a question", "// Lorisse: an answer"] } }
+          "a/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10", "", "the steps, changed", "// a question", "// agent: an answer"] } }
       ],
       "expect": {
         "a/README.md": { "state": "answered", "text": "never reviewed", "answered": true, "mark": "-" },
@@ -164,7 +164,7 @@
       "name": "a note and an answer inside a fenced block are no thread",
       "proves": "C-5.5",
       "steps": [
-        { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "```", "// a comment of code", "// Lorisse: written in code", "```"] } }
+        { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "```", "// a comment of code", "// agent: written in code", "```"] } }
       ],
       "expect": { "a/README.md": { "state": "reviewed", "answered": false } }
     },
@@ -173,7 +173,7 @@
       "proves": "C-5.2, C-5.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, to rework", "", "the page", "// shorter, please"] } },
-        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, to rework", "", "the page, shorter", "// shorter, please", "// Lorisse: done, one line"] } }
+        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, to rework", "", "the page, shorter", "// shorter, please", "// agent: done, one line"] } }
       ],
       "expect": { "a/README.md": { "state": "answered", "text": "changed since", "mark": "to rework", "answered": true } }
     },
@@ -271,7 +271,7 @@
           "a/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the steps"],
           "b/README.md": ["# b", "", "no review line here"],
           "b/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, understood", "", "- **C-1.1** a promise"],
-          "b/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, to rework", "", "the steps", "// a question", "// Lorisse: an answer"] } },
+          "b/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, to rework", "", "the steps", "// a question", "// agent: an answer"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": {
           "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "- **C-1.1** a promise, wider"] } }
       ],

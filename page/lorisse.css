@@ -1,5 +1,5 @@
-/* Lorisse's shared stylesheet: the design's tokens (dark on :root, light below) and the components the tools share.
-   Its source copy lives in the owner's Lorisse repository under page/lorisse.css; a tool copies it whole, never edits it.
+/* The shared stylesheet: the design's tokens (dark on :root, light below) and the components the tools share.
+   Its source copy is page/lorisse.css; a tool copies it whole, never edits it.
    Roles: blue = sure / done, orange = busy / now, pink = trouble, yellow = careful; no web font loaded, the fallbacks show.
    Every colour is a token of the three blocks below (:root, the light media query, [data-theme="light"]): no colour literal
    anywhere else in a tool's page, method/gate/check_colours.ps1 fails on one (since 2026-11-09). */

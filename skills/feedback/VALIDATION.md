@@ -34,7 +34,7 @@ This part is validated two ways:
   4. Read the end of the reply.
      - See: one table: the stamp, the screen, your words short, the answer.
   5. Open the note's `.md` under `feedback/` as text.
-     - See: its review line ends `reviewed by Lorisse: ` and the day; your words and the picture beside it as you left them.
+     - See: its review line ends `reviewed by the agent: ` and the day; your words and the picture beside it as you left them.
 - [ ] **H-3** The run is picked on your words.
   It proves C-4.6 and the Behaviour row of the plain words: they run the skill whole, not a partial reading. It is the other step that needs a session.
   1. Leave a second note as in H-2, then write "check the feedbacks" in plain words, no slash.
@@ -42,7 +42,7 @@ This part is validated two ways:
 
 ## For the gate: one row a promise
 
-For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for Lorisse; nothing here is yours to read. The steps above follow what you run; this table follows the contract.
+For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow what you run; this table follows the contract.
 
 The kinds: **output**, what the reader prints; **writes**, what it changes in a file; **refusal**, what it will not do.
 

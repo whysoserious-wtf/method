@@ -8,7 +8,7 @@ allowed-tools:
 ---
 > written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
 
-Typed as `/feedback`, or picked by Lorisse when the owner says "check the feedbacks": the same run.
+Typed as `/feedback`, or picked by the agent when the owner says "check the feedbacks": the same run.
 
 The owner's apps carry one feedback key (the stack's feedback standard): a picture of the window
 and his remark, `feedback/<stamp>.png` and `.md` under a repository's root (the VS Code extension)

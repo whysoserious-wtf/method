@@ -24,7 +24,7 @@ This part is validated two ways:
 
 - [ ] **H-1** The open prints its blocks in order, and a pull that fails or a block it cannot read is one line.
   It proves C-4.1 to C-4.7: the agent gets the whole state from one call, and nothing missing ever stops it.
-  1. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/open/scripts/open.ps1 -Root target/walk-sample -Lorisse target/walk-sample`.
+  1. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/open/scripts/open.ps1 -Root target/walk-sample -AgentRepo target/walk-sample`.
      - See: a title naming the sample's folder, then `the repository: ` and the folder of this clone.
   2. Read the block `## pull`.
      - See: `walk-sample: pull failed (There is no tracking information for the current branch.), 0 unsaved`, then the block `## came in`, `nothing`.

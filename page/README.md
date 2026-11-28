@@ -1,6 +1,6 @@
-# page — the project page of Lorisse
+# page — the project page
 
-> written by Lorisse 2026-11-04 · reviewed by the owner: not yet
+> written by the agent 2026-11-04 · reviewed by the owner: not yet
 
 This folder makes the project page: one file, `target/project_page.html`, that shows where a repository stands. You open it in a browser or in the extension's tab. One script reads the repository and writes the page; the page itself counts nothing, it draws what the script counted. It runs nothing of the repository it reads. On the public copy (`-Public`) every personal name is replaced by the kit's placeholders before anything is written; your own page keeps the words as they are.
 
@@ -28,7 +28,7 @@ From the repository root, after the gate (`method/gate/verify.ps1`) so the page 
 powershell -NoProfile -ExecutionPolicy Bypass -File page/project_view.ps1 -Json -Html -Open
 ```
 
-It runs the two token logs first and writes under `target/` only. `-NoTokens` reads their last result instead. `-Root <repository>` makes another repository's page; `-Out <folder>` writes the files there instead. The road file is `road.yaml` at the repository's root, else `docs/road.yaml`: the project's name (`name:`), the agent's (`agent:`, Lorisse without it), your moves, the pick, the steps, the kinds.
+It runs the two token logs first and writes under `target/` only. `-NoTokens` reads their last result instead. `-Root <repository>` makes another repository's page; `-Out <folder>` writes the files there instead. The road file is `road.yaml` at the repository's root, else `docs/road.yaml`: the project's name (`name:`), the agent's (`agent:`, the agent without it), your moves, the pick, the steps, the kinds.
 
 ## The page tells the truth and touches nothing
 

@@ -476,8 +476,8 @@ CommitAt $sp '2026-11-10T10:00:00+01:00'
 # after his marks: a page reworked after his "to rework"; his note answered (and on another page answered and okayed);
 # a clause changed; wording changed; a step changed after its run
 Doc (Join-Path $sp 'rew/README.md') '2026-11-10, to rework' @('the README of rew, reworked')
-Doc (Join-Path $sp 'ans/CONTRACT.md') '2026-11-10, ok' ($clause + @('// why this line?', '// Lorisse: because of the second promise; I can cut it'))
-Doc (Join-Path $sp 'ans/VALIDATION.md') '2026-11-10, ok' @('the VALIDATION of ans', '// a question', '// Lorisse: an answer', '// ok')
+Doc (Join-Path $sp 'ans/CONTRACT.md') '2026-11-10, ok' ($clause + @('// why this line?', '// agent: because of the second promise; I can cut it'))
+Doc (Join-Path $sp 'ans/VALIDATION.md') '2026-11-10, ok' @('the VALIDATION of ans', '// a question', '// agent: an answer', '// ok')
 Doc (Join-Path $sp 'prom/CONTRACT.md') '2026-11-10, ok' @('## 4. A theme', '', '- **C-4.1** the first promise, now wider', '- **C-4.2** the second promise', '', 'a line of wording')
 Doc (Join-Path $sp 'word/CONTRACT.md') '2026-11-10, ok' @('## 4. A theme', '', '- **C-4.1** the first promise', '- **C-4.2** the second promise', '', 'a line of wording, reworded')
 $rerNow = @($rerSteps); $rerNow[8] = '  - See: another line'
@@ -513,7 +513,7 @@ Put (Join-Path $pf 'status.yaml') @('parts:', '  alpha: { stage: design, edits: 
 $pchecks = Join-Path $pf 'method/checks'
 New-Item -ItemType Directory -Path $pchecks -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $root 'method/checks/check_reviews.ps1') -Destination $pchecks
-$thread = @('// why this line?', '// Lorisse: because of the promise; I can cut it')
+$thread = @('// why this line?', '// agent: because of the promise; I can cut it')
 Doc (Join-Path $pf 'alpha/CONTRACT.md') 'not yet' @('the CONTRACT of alpha')
 Doc (Join-Path $pf 'alpha/README.md') '2026-11-20, ok' @('the README of alpha')
 Doc (Join-Path $pf 'alpha/VALIDATION.md') '2026-11-20' @('the VALIDATION of alpha')
@@ -760,7 +760,7 @@ Check 'the refresh icon: in the head beside the hour, titled, hidden in the mark
 Check 'the refresh icon: shown only when window.lorisseHost.refresh is a function, a click calls it and nothing else' (($tpl -match 'const h = window\.lorisseHost; return h && typeof h\.refresh === "function" \? h : null;') -and ($tpl -match 'b\.hidden = !hostRefresh\(\);') -and ($tpl -match 'addEventListener\("click", \(\) => \{ const h = hostRefresh\(\); if \(h\) h\.refresh\(\); \}\)') -and ($tpl -match 'renderHead\(\); renderRefresh\(\);'))
 Check '"See what changed" on Parts drawn only inside a host, the refresh''s own: none in a browser, the link the host opens kept' ((@([regex]::Matches($tpl, 'See what changed')).Count -eq 1) -and ($tpl -match 'if \(\(lk === "changed" \|\| lk === "reworked"\) && hostRefresh\(\)\) \{ const c = el\("div", "pv-ln"\), b = el\("span", "pv-link", "See what changed .+?"\); b\.dataset\.lxPath = f; b\.dataset\.lxChanges = "1";') -and ($tpl -match 'window\.addEventListener\("load", \(\) => \{ renderRefresh\(\); renderPart\(\); \}\);'))
 $eye = [regex]::Match($tpl, '(?s)<header class="pv-top">\s*(<svg class="pv-eye"[^>]*>.*?</svg>)\s*<h1 id="title">')
-Check 'Lorisse''s eye in the head before the name: drawn inline, hidden from readers, no link, no title, no file, no colour of its own' ($eye.Success -and ($eye.Groups[1].Value -match 'aria-hidden="true"') -and ($eye.Groups[1].Value -notmatch '(?i)<a |<title|href=|src=|url\(|data:|#[0-9a-f]{3,8}\b|rgba?\(|fill="(?!none)|stroke="') -and (@([regex]::Matches($eye.Groups[1].Value, 'class="pv-eye-(on|off)"')).Count -eq 4) -and ($tpl -match '\.pv-eye \.pv-eye-off \{ stroke: var\(--cb-eye-off\); \}') -and ($tpl -match '\.pv-eye \{[^}]*color: var\(--cb-ink\);')) $(if ($eye.Success) { $eye.Groups[1].Value.Substring(0, [Math]::Min(120, $eye.Groups[1].Value.Length)) } else { 'no eye before the title' })
+Check 'the agent''s eye in the head before the name: drawn inline, hidden from readers, no link, no title, no file, no colour of its own' ($eye.Success -and ($eye.Groups[1].Value -match 'aria-hidden="true"') -and ($eye.Groups[1].Value -notmatch '(?i)<a |<title|href=|src=|url\(|data:|#[0-9a-f]{3,8}\b|rgba?\(|fill="(?!none)|stroke="') -and (@([regex]::Matches($eye.Groups[1].Value, 'class="pv-eye-(on|off)"')).Count -eq 4) -and ($tpl -match '\.pv-eye \.pv-eye-off \{ stroke: var\(--cb-eye-off\); \}') -and ($tpl -match '\.pv-eye \{[^}]*color: var\(--cb-ink\);')) $(if ($eye.Success) { $eye.Groups[1].Value.Substring(0, [Math]::Min(120, $eye.Groups[1].Value.Length)) } else { 'no eye before the title' })
 $script = $tpl.Substring($tpl.IndexOf('<script>'))
 # the host's object is the extension's interface (window.lorisseHost), not a project's name
 $scriptBare = $script -replace 'lorisseHost', 'host'
@@ -860,7 +860,7 @@ Put (Join-Path $cv 'data/x.csv') @(1..50 | ForEach-Object { "$_,$_" })
 CommitAt $cv '2026-11-18T10:00:00+01:00'
 $vc = ViewOf $cv
 Check 'no name: in the road file: the name shown is the repository''s folder' ($vc -and $vc.project.name -eq 'csv') $(if ($vc) { $vc.project.name } else { 'no view' })
-Check 'no agent: in the road file: the agent''s name is Lorisse, the kit''s one name' ($vc -and ($vc.agent -eq 'Lorisse') -and ($vc.by -eq 'Lorisse')) $(if ($vc) { '{0} {1}' -f $vc.agent, $vc.by } else { 'no view' })
+Check 'no agent: in the road file: the agent''s name is the agent, the kit''s one name' ($vc -and ($vc.agent -eq 'the agent') -and ($vc.by -eq 'the agent')) $(if ($vc) { '{0} {1}' -f $vc.agent, $vc.by } else { 'no view' })
 Check 'a CSV committed counts no line, in the tree and in the weeks alike' ($vc -and ($vc.tree.total -eq 2) -and (@($vc.growth)[-1].total -eq 2)) $(if ($vc) { 'tree {0}, last week {1}' -f $vc.tree.total, @($vc.growth)[-1].total } else { 'no view' })
 
 # the tokens: a cache write priced by its kind, a pass priced by its exact model, a message in two transcripts counted

@@ -153,7 +153,7 @@ $guide = @(
     '',
     ('- **The method**: this repository follows the method''s revision {0}. A part is a folder with README, CONTRACT, VALIDATION on top, written by `docs/contract_spec.md`; `status.yaml` is the table, and its `edits` column is enforced on every edit by `scripts/hooks/guard_edits.ps1`, wired in `.claude/settings.json`. The method''s copies (`docs/contract_spec.md`, the method''s scripts in `scripts/`, the edit guard, the comment lines of `status.yaml`) are compared by the gate; a copy that differs is ported from the method, never mended here.' -f $revision),
     ('- **The review line**: under every page''s title, `> written by <who> <date> {0} reviewed by the owner: <not yet, or his date and his word>`. Only the owner writes his mark.' -f [char] 0x00B7),
-    '- **The notes**: a `// ` line of the owner''s in a page is a note; the answer goes right under it on a `// Lorisse: ` line, the two one thread, his never removed; `// ok` under the answer is his go.',
+    '- **The notes**: a `// ` line of the owner''s in a page is a note; the answer goes right under it on a `// agent: ` line, the two one thread, his never removed; `// ok` under the answer is his go.',
     '- **The gate**: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` at the repository root, its last line `green` before any commit. The project''s own checks go at the place marked in it.',
     '- **A pass** works in its own worktree, `.claude/worktrees/<name>` inside this repository, on its branch `agent/<name>`, one part at a time, and commits once when the gate is green. At the merge its worktree is removed and its branch deleted.',
     '- **Nothing is pushed** without the owner''s word.',

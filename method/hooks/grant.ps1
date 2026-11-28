@@ -27,7 +27,7 @@
     silent for the session, a builder's edits included. The script itself is in the ask list on both shells: every run is
     the owner's yes. The markers live under %LOCALAPPDATA%\lorisse-grants\asks, a folder the shell
     hook and the edit guard refuse to write, and die with the session, as a yes's do.
-    Run by Lorisse on the owner's yes at a pass's launch (.claude/skills/open/builders.md).
+    Run by the agent on the owner's yes at a pass's launch (.claude/skills/open/builders.md).
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File <the repository>/method/hooks/grant.ps1 -Kinds "PowerShell git status @ lorisse","PowerShell cargo test @ app"

@@ -35,7 +35,7 @@ We want each prompt seen once as a kind, so the lists grow by rule and not by ti
 
 | Situation | Reaction |
 |---|---|
-| the owner says "the asks" | Lorisse picks the skill; the run is the one typed |
+| the owner says "the asks" | The agent picks the skill; the run is the one typed |
 | the owner applies lines | they go in `lists/settings.user.json`, then the install runs |
 
 ## 6. Non-goals

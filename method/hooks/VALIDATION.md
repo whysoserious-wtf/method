@@ -1,6 +1,6 @@
 # method/hooks — validation
 
-> written by Lorisse 2026-10-24 · reviewed by the owner: not yet
+> written by the agent 2026-10-24 · reviewed by the owner: not yet
 
 Human file; format: `../contract_spec.md`.
 
@@ -100,7 +100,7 @@ This part is validated two ways:
 
 ## For the gate: one row a promise
 
-For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for Lorisse; nothing here is yours to read. The steps above follow what you type; these tables follow the contract.
+For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow what you type; these tables follow the contract.
 
 The cases of `test_hooks.ps1` ask the hook for its decision on a call, in a made-up folder with its own table and its own lists, or send the call as Claude Code does and read the answer; four kinds: **refused**, a call the hook must stop; **asks**, a call that must prompt; **let through**, a call it lets run or leaves to the lists; **input**, what it does with what Claude Code sends. Their names stay in the script.
 

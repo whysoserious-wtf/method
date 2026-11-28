@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
     The owner's feedback notes of one folder: one row per note, the unread ones, a summary, or one
-    note marked read by Lorisse after she answered it.
+    note marked read by the agent after she answered it.
 .DESCRIPTION
     The stack's feedback standard: a key on every
     screen writes `feedback/<YYYYMMDD-HHMMSS>.png` and `.md` (`.2` for a second note the same
     second) under the app's data folder or the repository root. The `.md`: the title
     `# Feedback <date> <time> - <screen>`, the review line
-    `> written by the owner <date> from <the app> - reviewed by Lorisse: <not yet | date>` (each dash a middle
+    `> written by the owner <date> from <the app> - reviewed by the agent: <not yet | date>` (each dash a middle
     dot), his
     words, `## State` (`- sent: <time>` once sent), `## Last events`.
     Scanned: `<Root>/feedback/` and, when it exists, `<Root>/reports/_feedback/` (the bench tool's).
@@ -22,7 +22,7 @@
 .PARAMETER Root
     The repository or data folder holding `feedback/`. Default: the current folder.
 .PARAMETER Unread
-    Only the notes whose review line says `reviewed by Lorisse: not yet`.
+    Only the notes whose review line says `reviewed by the agent: not yet`.
 .PARAMETER Summary
     One line: `feedback: n notes, m unread, k sent`.
 .PARAMETER Mark
@@ -49,7 +49,7 @@ param(
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $stampRx = '^\d{8}-\d{6}(\.\d{1,3})?$'
 # The middle dot matched as \S and the ellipsis as a char code: PowerShell 5.1 reads a file without a BOM as ANSI.
-$reviewRx = '^(> written by .* \S reviewed by Lorisse:\s*)(not yet|\d{4}-\d{2}-\d{2})\s*$'
+$reviewRx = '^(> written by .* \S reviewed by the agent:\s*)(not yet|\d{4}-\d{2}-\d{2})\s*$'
 $noWords = '(no words: the picture only)'
 
 # The folders of notes under the root, those that exist.
@@ -104,11 +104,11 @@ function Set-Read([string] $base, [string] $stamp, [string] $day) {
     $bytes = [IO.File]::ReadAllBytes($path)
     $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
     $text = [IO.File]::ReadAllText($path, $utf8)
-    $m = [regex]::Match($text, '(?m)^(> written by .* \S reviewed by Lorisse:[ \t]*)(not yet|\d{4}-\d{2}-\d{2})(?=[ \t]*\r?$)')
+    $m = [regex]::Match($text, '(?m)^(> written by .* \S reviewed by the agent:[ \t]*)(not yet|\d{4}-\d{2}-\d{2})(?=[ \t]*\r?$)')
     if (-not $m.Success) { return "read_feedback: $stamp has no review line (nothing written)" }
     $new = $text.Substring(0, $m.Groups[2].Index) + $day + $text.Substring($m.Groups[2].Index + $m.Groups[2].Length)
     [IO.File]::WriteAllText($path, $new, (New-Object System.Text.UTF8Encoding($bom)))
-    return "read_feedback: $stamp marked read by Lorisse $day (was $($m.Groups[2].Value))"
+    return "read_feedback: $stamp marked read by the agent $day (was $($m.Groups[2].Value))"
 }
 
 # The notes read whose month is closed, moved with their picture under <folder>/done/<yyyy-mm>/.

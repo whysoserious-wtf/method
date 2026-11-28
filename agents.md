@@ -1,6 +1,6 @@
 # Every agent, on one page
 
-> written by Lorisse 2026-10-20 · reviewed by the owner: not yet
+> written by the agent 2026-10-20 · reviewed by the owner: not yet
 
 The files named in the last column are the law; this page only points at them. Only the agents that touch this repository are here. An owner's other repositories keep their own list outside this page.
 
@@ -8,8 +8,8 @@ The files named in the last column are the law; this page only points at them. O
 
 | Agent | Runs as | Works in | May write | Must ask | Its rules live in |
 |---|---|---|---|---|---|
-| **Lorisse** | Claude Code, `/open` from any folder | the owner's repositories | the documents, the table, the skills, the briefs | a delete, a download, a push of another repository, a new agent row | `.claude/skills/open/SKILL.md`; `method/README.md` |
-| a build pass | a subagent Lorisse launches on the owner's word, one per pass (today a Claude model one tier under Lorisse's: the layer is the role, not the model, and another maker's model fits the row the day it is tried) | a worktree on `agent/<name>`, one part | that part and its row, one commit when green; never main, never a push | a download, a part beyond its own, an interpreter run | the pass brief (`briefs/<part>.md`); `status.yaml`, column `edits` |
+| **The agent** | Claude Code, `/open` from any folder | the owner's repositories | the documents, the table, the skills, the briefs | a delete, a download, a push of another repository, a new agent row | `.claude/skills/open/SKILL.md`; `method/README.md` |
+| a build pass | a subagent the agent launches on the owner's word, one per pass (today a Claude model one tier under the agent's: the layer is the role, not the model, and another maker's model fits the row the day it is tried) | a worktree on `agent/<name>`, one part | that part and its row, one commit when green; never main, never a push | a download, a part beyond its own, an interpreter run | the pass brief (`briefs/<part>.md`); `status.yaml`, column `edits` |
 | the night runner (not yet) | `night.ps1` on Task Scheduler, `claude -p` | a worktree per `auto` row | an `agent/<task>` branch, a report | nothing: a blocked edit ends the task | `status.yaml`, column `edits` (`auto`) |
 
 ## What stops a prompt, and what forces one

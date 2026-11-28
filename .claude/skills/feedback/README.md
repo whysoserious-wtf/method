@@ -7,4 +7,4 @@
 - `SKILL.md`: the header (its one allowed script, the feedback reader, called in this folder, `${CLAUDE_SKILL_DIR}/scripts/`) and the steps of a run. The run is given the folder the owner is in (`-Root`): the reader never takes it from its own place, so a clone in any folder runs with no line edited.
 - `scripts/read_feedback.ps1`: the reader; its cases in `scripts/test_read_feedback.ps1` (the gate's third step). A project copies the reader to its own `scripts/` (`method/README.md`, "In a project") and runs `scripts/read_feedback.ps1`. Its clauses are the method's, `method/CONTRACT.md` § 9.
 
-Lorisse may pick the skill herself on the owner's words "check the feedbacks"; typed or picked, the run is the same.
+The agent may pick the skill herself on the owner's words "check the feedbacks"; typed or picked, the run is the same.

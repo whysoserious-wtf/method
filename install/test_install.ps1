@@ -110,7 +110,7 @@ function Test-Install([string] $label, [string] $from, [string] $to) {
     # Its own folder in every spelling taken out, no folder named lorisse is left (the owner's checkout, a worktree).
     $rest = $text
     foreach ($form in @($fwd, $back.Replace('\', '\\'), $bash, $skills)) { $rest = [regex]::Replace($rest, [regex]::Escape($form), '', 'IgnoreCase') }
-    Case ($label + ': no other folder of a Lorisse repository') (-not [regex]::IsMatch($rest, '(?i)[\\/]lorisse(?![A-Za-z0-9_.-])(?!/(scripts|SKILL)\b)[\\/"]'))
+    Case ($label + ': no other folder of an agent''s repository') (-not [regex]::IsMatch($rest, '(?i)[\\/]lorisse(?![A-Za-z0-9_.-])(?!/(scripts|SKILL)\b)[\\/"]'))
     $bad = @()
     foreach ($n in $names) {
         $l = Join-Path $to ('skills\' + $n)

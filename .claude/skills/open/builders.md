@@ -3,7 +3,7 @@
 > written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
 
 Read when a pass is to launch, a brief to write, or a builder's report comes back. The method's
-rule is `method/README.md`, "A pass"; this page is how Lorisse applies it.
+rule is `method/README.md`, "A pass"; this page is how the agent applies it.
 
 ## The worktree and the branch
 
@@ -59,21 +59,21 @@ when it holds a space: the call prompts every time, the shell hook asks for it i
 them before the builder starts, so the builder prompts for nothing it announced; a never-kind is
 refused by the script and stays his decision each time.
 
-A pass raises no prompt while it runs. A builder is launched as the agent type `builder`
+A pass raises no prompt while it runs. A builder is launched as the subagent type `builder`
 (`.claude/agents/builder.md`): its permission mode refuses what would prompt, and the hooks
 refuse it too (`method/hooks/CONTRACT.md` C-5.11), each refusal logged `refused`. A part under an
 `ask` row is granted with the pass's other kinds, as `Edit <repository>/<row>` (C-5.12): the
 grant's prompt at the launch is the owner's yes. When the report lists a call under "left for
-Lorisse", I run it myself, or ask the owner yes or no, grant it and resume the builder with
-SendMessage. A session opened before the agent type existed does not know it: there the launch
+the agent", I run it myself, or ask the owner yes or no, grant it and resume the builder with
+SendMessage. A session opened before the subagent type existed does not know it: there the launch
 names `general-purpose` and the three rules below still hold alone. Three rules hold it:
 
 - The Agent call never comes before `grant.ps1` has run with the pass's kinds, in the same turn.
 - The brief gives the builder a closed list of commands (the build and its tests, the gate's
   script, `git add`, `git commit`, a page named to fetch). Anything else the builder does not
-  run: it lists it in its report under "left for Lorisse".
+  run: it lists it in its report under "left for the agent".
 - The try with the real app (a sample made, a built program copied where a plugin reads it, a
-  run of `claude`, a `git config` in a sample) is never in a brief. Lorisse does it after the
+  run of `claude`, a `git config` in a sample) is never in a brief. The agent does it after the
   report.
 
 ## The six fields

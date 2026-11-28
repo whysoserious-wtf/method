@@ -24,7 +24,7 @@ This part is validated two ways:
 - [ ] **H-1** A note is answered under it, and an ok carries the thread out.
   It proves C-4.1 and C-4.2: your note and its answer read as one thread, and your ok is the only thing that removes it. It is one of the two steps that need a session.
   1. Open `target/walk-sample/gamma/README.md` as text, write `// is this clear?` on a line of its own under its paragraph, save, then type `/notes` in the session.
-     - See: a `// Lorisse: ` line right under yours, yours still there; one line in the reply naming the file and the heading.
+     - See: a `// agent: ` line right under yours, yours still there; one line in the reply naming the file and the heading.
   2. Open `target/walk-sample/beta/README.md` as text.
      - See: its review line, `ok`, then its first paragraph and, after it, `What it keeps: nothing outside the sample.`: your ok on the page carried out the thread it held.
   3. Under the answer in `target/walk-sample/gamma/README.md`, write `// ok`, save, then type `/notes`.
@@ -38,7 +38,7 @@ This part is validated two ways:
 
 ## For the gate: one row a promise
 
-For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for Lorisse; nothing here is yours to read. The steps above follow what you do; this table follows the contract.
+For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow what you do; this table follows the contract.
 
 | Clause | Automated | By hand |
 |---|---|---|

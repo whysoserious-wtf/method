@@ -37,9 +37,9 @@ We want every note he leaves answered once, read in order, and nothing of his ch
 
 | Situation | Reaction |
 |---|---|
-| more than two unread notes with pictures | one read-only digest agent describes them first; Lorisse answers from its digest |
+| more than two unread notes with pictures | one read-only digest agent describes them first; the agent answers from its digest |
 | a folder without `feedback/` | the reader says so in one line, zero notes |
-| the owner says "check the feedbacks" | Lorisse picks the skill; the run is the one typed |
+| the owner says "check the feedbacks" | The agent picks the skill; the run is the one typed |
 
 ## 6. Non-goals
 

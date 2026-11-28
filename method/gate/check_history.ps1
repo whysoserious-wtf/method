@@ -17,7 +17,7 @@
     a pass number, `r<n>`, a quotation mark, a third date.
     Left alone: the method's `revision:` line, a run log row (a line starting `| 20`), and the lines of a
     fenced code block. One line per hit: the file, the line, the kind, the line's text trimmed.
-    The owner's `// ` threads (a `// ` line, Lorisse's `// Lorisse: ` answers under it) are not history:
+    The owner's `// ` threads (a `// ` line, the agent's `// agent: ` answers under it) are not history:
     they are counted apart in the green line, one line each under it, never red: he closes them.
 
 .PARAMETER Root
@@ -77,16 +77,16 @@ foreach ($rel in $files) {
         $l = $lines[$i]
         if ($l -match '^\s*```') { $fence = -not $fence; $inThread = $false; continue }
         if ($fence) { continue }
-        # A thread: his `// ` note opens it, the lines of his and Lorisse's under it belong to it.
+        # A thread: his `// ` note opens it, the lines of his and the agent's under it belong to it.
         if ($l -match '^// ') {
-            if (-not $inThread -and $l -notmatch '^// Lorisse: ') { $threads += ('  thread: {0}:{1}: {2}' -f ($rel -replace '\\', '/'), ($i + 1), $l.Trim()) }
+            if (-not $inThread -and $l -notmatch '^// agent: ') { $threads += ('  thread: {0}:{1}: {2}' -f ($rel -replace '\\', '/'), ($i + 1), $l.Trim()) }
             $inThread = $true
             continue
         }
         $inThread = $false
         if ($l -match '^>\s*(written|generated) by ') {
             $rest = $l -replace '(?i)\b(written|generated) by (.*?)\b20\d\d-\d\d-\d\d\b', '$1 by $2<date>'
-            $rest = $rest -replace '(?i)reviewed by (the owner|Lorisse): 20\d\d-\d\d-\d\d\b', 'reviewed by $1: <date>'
+            $rest = $rest -replace '(?i)reviewed by (the owner|the agent): 20\d\d-\d\d-\d\d\b', 'reviewed by $1: <date>'
             if ($rest -match $review) { $hits += ('  {0}:{1}: review: {2}' -f ($rel -replace '\\', '/'), ($i + 1), $l.Trim()) }
             continue
         }

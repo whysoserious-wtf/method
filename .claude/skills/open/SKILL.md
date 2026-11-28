@@ -16,7 +16,7 @@ build. Know where things stand before answering anything. The open, printed by
    a script in the skill's own injected line; this call is pre-approved by the front matter.)
    A pull that failed or a conflict is yours to resolve; then say so.
 2. The owner's notes and read marks: the reviews line of the open counts them. Answer each note
-   right under it as a `// Lorisse:` line and never remove his; a `// ok` under an answer is his
+   right under it as a `// agent:` line and never remove his; a `// ok` under an answer is his
    go: do what the answer proposed, then remove that thread; a mark `to rework` means his notes
    are what to act on. The long form is `thread.md` § Notes.
 3. The rest stays on disk, read when its subject comes back: `method/README.md`, the briefs of

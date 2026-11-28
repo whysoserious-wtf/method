@@ -26,7 +26,7 @@ Claude Code's skills; the review line (`method/review_line.md`).
 
 We want every note of his answered where he wrote it, and his own words never lost.
 
-- **C-4.1** Each note gets an answer right under it, a `// Lorisse: ` line; his note is never removed.
+- **C-4.1** Each note gets an answer right under it, a `// agent: ` line; his note is never removed.
 - **C-4.2** A thread whose last line is `// ok`, or any answered thread of a page he marked `ok`, is done as the answer proposed, then removed whole; no other thread is removed.
 - **C-4.3** A page whose last line is `// read` gets today's date on its review line, his mark kept, and the `// read` line removed.
 - **C-4.4** The page calls no script and names no folder of a machine, the repository's files by their path in it; a clone in any folder runs with no line edited.

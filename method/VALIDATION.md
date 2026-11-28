@@ -1,6 +1,6 @@
 # method — validation
 
-> written by Lorisse 2026-11-04 · reviewed by the owner: not yet
+> written by the agent 2026-11-04 · reviewed by the owner: not yet
 
 Human file; format: `contract_spec.md`.
 
@@ -33,10 +33,10 @@ This part is validated two ways:
   2. Read the last line.
      - See: `reviews: 19 file(s): 12 reviewed, 2 changed since, 5 never reviewed, 0 no line, 0 unknown mark`.
   3. Open `target/walk-sample/alpha/README.md` as text and read the line under its title.
-     - See: written by Lorisse and a day, reviewed by the owner and a day, `ok`: the day and the mark its row gave.
+     - See: written by the agent and a day, reviewed by the owner and a day, `ok`: the day and the mark its row gave.
 - [ ] **H-6** What waits for your read is judged on the page's text, by the report alone.
   It proves C-4.4, C-5.4 and C-5.5: a page comes back to you when its words changed or when it answers you, never because a date or a commit moved.
-  1. At the end of `target/walk-sample/alpha/README.md` add two lines, `// why this line?` then `// Lorisse: an answer`, the colon right after the name with no space before it (that is how the report tells an answer of Lorisse's from a note of yours); save, then run `powershell -NoProfile -ExecutionPolicy Bypass -File method/checks/check_reviews.ps1 -Root target/walk-sample`.
+  1. At the end of `target/walk-sample/alpha/README.md` add two lines, `// why this line?` then `// agent: an answer`, the colon right after the name with no space before it (that is how the report tells an answer of the agent's from a note of yours); save, then run `powershell -NoProfile -ExecutionPolicy Bypass -File method/checks/check_reviews.ps1 -Root target/walk-sample`.
      - See: the row of `alpha/README.md` says `answered`.
   2. Add a third line, `// ok`, under the answer; save, then run `powershell -NoProfile -ExecutionPolicy Bypass -File method/checks/check_reviews.ps1 -Root target/walk-sample`.
      - See: its row says `reviewed` again.
@@ -64,7 +64,7 @@ This part is validated two ways:
 
 ## For the gate: one row a promise
 
-For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for Lorisse; nothing here is yours to read. The steps above follow what you run; this table follows the contract, promise by promise.
+For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow what you run; this table follows the contract, promise by promise.
 
 | Clause | Automated | By hand |
 |---|---|---|

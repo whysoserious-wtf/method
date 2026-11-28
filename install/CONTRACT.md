@@ -1,6 +1,6 @@
 # install — contract
 
-> written by Lorisse 2026-10-24 · reviewed by the owner: not yet
+> written by the agent 2026-10-24 · reviewed by the owner: not yet
 
 Human file; format: `../method/contract_spec.md`. The part is in `design`: ids may still change. Covers the install and the new project; the disk keeper is the `/disk` skill's, its script and its contract in that skill's folder (`../.claude/skills/disk/`). The settings lint the install runs first is `../lists/CONTRACT.md`.
 

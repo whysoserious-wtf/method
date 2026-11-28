@@ -1,6 +1,6 @@
 # method/hooks — contract
 
-> written by Lorisse 2026-10-24 · reviewed by the owner: not yet
+> written by the agent 2026-10-24 · reviewed by the owner: not yet
 
 Human file; format: `../contract_spec.md`. The part is in `design`: ids may still change.
 
@@ -53,7 +53,7 @@ We want every prompt on record and no kind asked twice in a session, with a shor
 - **C-5.8** The markers of a yes and of a grant live in one folder of the user's local application data that neither the shell nor an edit can write (C-4.6, C-6.12): no agent forges a yes.
 - **C-5.9** A script called from a pass's worktree (`<repository>/.claude/worktrees/<name>/…`) passes without a prompt when the lists let the same script of the repository run and the worktree's copy is the same file, byte for byte; it is logged `auto`, its kind followed by `worktree`. A copy that differs, or a script the lists do not name, prompts as before.
 - **C-5.10** A read of the web passes without a prompt when its host is one of the documentation hosts the repository's lists name (`env.LORISSE_DOC_HOSTS`, `;` between them), logged `auto`, its kind followed by `docs`. The value absent or empty names no host. Any other read of the web prompts as before, and is still never granted up front (C-5.7).
-- **C-5.11** A builder never prompts. A call is a builder's when what Claude Code sends with it names the agent that made it as `builder`, or its permission mode as `dontAsk`. Where a prompt is about to happen for such a call, this hook refuses it with one sentence the builder reads: the call is not part of this pass, it is not to be tried again nor reached another way, and it goes in the report under "left for Lorisse". The call is logged with the verdict `refused`. A kind granted up front still passes (C-5.7); a never-kind is refused like any other; nothing is kept that a later yes could complete.
+- **C-5.11** A builder never prompts. A call is a builder's when what Claude Code sends with it names the agent that made it as `builder`, or its permission mode as `dontAsk`. Where a prompt is about to happen for such a call, this hook refuses it with one sentence the builder reads: the call is not part of this pass, it is not to be tried again nor reached another way, and it goes in the report under "left for the agent". The call is logged with the verdict `refused`. A kind granted up front still passes (C-5.7); a never-kind is refused like any other; nothing is kept that a later yes could complete.
 - **C-5.12** The up-front grant takes an edit kind of a row whose `edits` is `ask`: the grant's own prompt, which nothing skips (C-6.16), is the owner's yes for that row, and the row is then silent for the session, a builder's edits included. A row `locked` is never granted.
 
 ## 6. The shell hook
@@ -91,14 +91,14 @@ We want the chain habit stopped at the agent, not at the owner: a chained line i
 | the lists hold no `LORISSE_DATA_FOLDERS` | the asks hook grants nothing, every prompt logged `never`, one line on the error stream; `grant.ps1` grants nothing, exit 1 |
 | the hooks' repository not found (a plugin taken from a cache with no `me/`, `LORISSE_REPO` unset) | every shell call refused with one line, exit 2; no prompt let through by the asks hook; no grant written |
 | the repository reached through a junction | the junction followed: the same repository, the same push let through |
-| `me/logs/` missing in the Lorisse repository | the asks hook creates it |
+| `me/logs/` missing in the agent's repository | the asks hook creates it |
 | the marker folders missing | created on the first grant, a yes's or `grant.ps1`'s |
 | `grant.ps1` given an edit kind of a repository not on disk yet (a worktree not made) | that kind refused; grant it once the worktree exists |
 | a shell call outside any repository | its kind has no `@` part; a yes to it covers only calls outside a repository |
 | `grant.ps1` finds no session id | nothing granted, one line, exit 1 |
 | `grant.ps1` given a never-kind | that kind refused with one line, the others granted, exit 1 |
 | the one-command hook refuses | the agent reads the reason and calls again, one command each; the owner sees nothing |
-| a builder's call that would prompt | refused with the builder's sentence, logged `refused`; the owner sees nothing, Lorisse reads it in the report and in the log |
+| a builder's call that would prompt | refused with the builder's sentence, logged `refused`; the owner sees nothing, the agent reads it in the report and in the log |
 | a call whose text holds square brackets | judged as any other call: its words are text, never a pattern that can fail |
 
 ## 8. Wanted, not promised yet

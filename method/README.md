@@ -1,6 +1,6 @@
 # method — the way of working every project follows
 
-> written by Lorisse 2026-10-20 · reviewed by the owner: not yet
+> written by the agent 2026-10-20 · reviewed by the owner: not yet
 
 revision: r5 · 2026-11-23
 
@@ -8,10 +8,10 @@ revision: r5 · 2026-11-23
 
 A handful of rules that let you and the agents work on the same repository without you reading the code. Everything in this folder is that way of working, the same for every project and every owner.
 
-- **The table** (`status.yaml`): one row per part, its stage, what the agent may do there, what came last and what comes next. A part is a row with its `path` and its three documents, whatever the stack (Rust, C, Python, Qt, a folder of scripts). You read it first; it tells you where things stand.
+- **The table** (`status.yaml`): one row per part, its stage, what an agent may do there, what came last and what comes next. A part is a row with its `path` and its three documents, whatever the stack (Rust, C, Python, Qt, a folder of scripts). You read it first; it tells you where things stand.
 - **The three documents of a part**: `README.md` says how it works, `CONTRACT.md` what it promises, `VALIDATION.md` how you check each promise yourself. You review these, never the code.
 - **The review line and its marks**: the line under every title says who wrote the page and when you last read it, with your word (ok, to rework). Your marks on a part's three documents are its review state: nothing else records it. A page changed since your read is one whose text changed since the hour of your mark; a page that answers a note of yours waits for you too. One script judges that, `checks/check_reviews.ps1`, and every reader shows what it says.
-- **Your notes and the answers**: a `// ` line of yours in a document is a note; Lorisse answers right under it with a `// Lorisse: ` line, the two one thread; `// ok` under the answer is your go.
+- **Your notes and the answers**: a `// ` line of yours in a document is a note; the agent answers right under it with a `// agent: ` line, the two one thread; `// ok` under the answer is your go.
 - **The gate** (`gate/verify.ps1`): one script that runs every check. Green means the agents' work holds; nothing merges red.
 - **The hooks** (`hooks/`): small scripts that stop an agent before a chained command, a locked file or a risky call. You get a prompt only where your yes matters.
 
@@ -85,5 +85,5 @@ The method is numbered so a project knows which standard its parts were written 
 - **r1 — the tree.** A part is a folder with README · CONTRACT · VALIDATION on top; the table, the gate, the hooks, the review line; by hand is a short walk, not a list.
 - **r2 — your read on the line.** Your read dated on the review line where you read; the table reads its rows first, with `what` and `last`; the coverage by kind of check; the canvas review and the in-app feedback; the feedback reader and `/feedback`.
 - **r3 — your marks, and steps you can walk.** After your date, a word: ok, to rework; every by-hand step reads Do · See · Proves; pages human-mind-sized.
-- **r4 — your marks are a part's review state.** The table carries no review column; your mark on each document is the record, and `to rework` with your notes is what Lorisse acts on.
+- **r4 — your marks are a part's review state.** The table carries no review column; your mark on each document is the record, and `to rework` with your notes is what the agent acts on.
 - **r5 — a walk on a sample, a contract of single promises.** A validation opens on where its last run stands; each step is numbered moves, every move with what you see; a walk runs on a sample made for it, the same any day, and tests its part alone; the table for the gate comes last. A clause is one promise in one or two sentences, and a contract too long to read is a part to split.

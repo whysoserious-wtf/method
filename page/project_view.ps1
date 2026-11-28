@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    The project page of Lorisse: one JSON object read off this repository, poured into page/project_page.html.
+    The project page: one JSON object read off this repository, poured into page/project_page.html.
 
 .DESCRIPTION
     One page: the six steps of a part, what came last and what is next, the tokens and the passes, Next as the last
@@ -11,7 +11,7 @@
       project {name, line}          the road file's `name:`, else the repository's folder (the main checkout's for a
                                     worktree); kit/README.md's first
                                     paragraph, its first sentence, when there is one
-      generated, by, agent, public  now; the road file's `agent:` (Lorisse without it), twice; true with -Public
+      generated, by, agent, public  now; the road file's `agent:` (the agent without it), twice; true with -Public
       branch                        git on this checkout (HEAD's; the branches in flight are read against it)
       pushed                        no commit ahead of the upstream (no fetch is made); null without an upstream
       warnings                      what could not be read, one line each, also printed: a row of the
@@ -26,7 +26,7 @@
       merges[{date, branch, line}]  the two latest merges of an agent branch over the whole history (a merge brought
                                     in from another machine counts), the first clause of each message
       road[{state, step, when, estimate, yours}], road_note, now[{line, since, verb, detail, time}]
-                                    road.yaml; `now` "Your move", three at most, written by Lorisse by hand, never
+                                    road.yaml; `now` "Your move", three at most, written by the agent by hand, never
                                     computed; `verb`, `detail` and `time` empty when not written
       pick {from, items[{file, why, look, answer, done, top, part}], total, left, left_out}
                                     the road file's `pick:`, ten at most in its order, each with its page's
@@ -178,7 +178,7 @@ function Inside([string] $rel) {
     $full = $full.TrimEnd('\', '/')
     return ($full -eq $rootFull -or $full.StartsWith($rootFull + '\', [StringComparison]::OrdinalIgnoreCase))
 }
-# Lorisse's own folder: no row in status.yaml, never on the page (the tree counts its lines).
+# The agent's own folder: no row in status.yaml, never on the page (the tree counts its lines).
 $private = @('me/')
 $placeholders = @{ replace = @(); watch = @() }
 if (Test-Path -LiteralPath (Join-Path $root 'kit\placeholders.psd1')) { $placeholders = Import-PowerShellDataFile -LiteralPath (Join-Path $root 'kit\placeholders.psd1') }
@@ -271,8 +271,8 @@ if ($common) {
     if ((Split-Path -Leaf $common) -eq '.git') { $name = Split-Path -Leaf (Split-Path -Parent $common) }
 }
 # The name shown and the agent's name: the road file's keys `name:` and `agent:` (`road.yaml`, else `docs/road.yaml`);
-# without them the folder's name above and Lorisse (the kit's rule: one name everywhere).
-$agent = 'Lorisse'
+# without them the folder's name above and the agent (the kit's rule: one name everywhere).
+$agent = 'the agent'
 foreach ($rel in @('road.yaml', 'docs/road.yaml')) {
     if (-not (Test-Path -LiteralPath $rel -PathType Leaf)) { continue }
     $roadKeys = @(Get-Content -LiteralPath $rel -Encoding UTF8)
@@ -457,7 +457,7 @@ if (Test-Path -LiteralPath 'road.yaml') {
     foreach ($l in (Get-Content -LiteralPath 'road.yaml' -Encoding UTF8)) {
         if ($l -match '^\s*#' -or $l -match '^\s*$') { continue }
         if ($l -match '^note:\s*(.*)$') { $roadNote = Unquote $Matches[1]; continue }
-        # `now:` at most three `- { line: "...", since: <date> }`, Lorisse's own words, read as written
+        # `now:` at most three `- { line: "...", since: <date> }`, the agent's own words, read as written
         if ($l -match '^(\w+):') { $section = $Matches[1]; $step = $null; continue }
         if ($section -eq 'now') {
             if ($l -match '^\s*-\s*\{(.*)\}\s*$' -and $now.Count -lt 3) {
@@ -488,7 +488,7 @@ if (Test-Path -LiteralPath 'road.yaml') {
     }
 }
 # `pick:` (five to ten documents is enough): the pages worth his read now, in the
-# order to take them, `- { file, why }`, written by Lorisse by hand, never computed. Read off the first road file that
+# order to take them, `- { file, why }`, written by the agent by hand, never computed. Read off the first road file that
 # carries the key (`road.yaml`, else `docs/road.yaml`); $null without the key, so the page keeps its one line (C-5.4).
 # An entry whose file does not exist, one under the agent's own folder, one named twice, or one beyond the tenth is left
 # out and named in one line of the generator's output.
@@ -522,7 +522,7 @@ function FlowItem([string] $inner, [string[]] $keys) {
     }
     return $e
 }
-# `target:` (C-7.5): Lorisse's own target for the code chart, `{ date, lines, note }`, written by
+# `target:` (C-7.5): the agent's own target for the code chart, `{ date, lines, note }`, written by
 # hand, never computed; $null without the key or when its date or its lines cannot be read (named in the output).
 # `sessions:` (C-8.11): the subject of a session of work, `- { at: "<day> <hour>", name }`, `at` a day and
 # an hour inside the session. Both read off the first road file that has them (`road.yaml`, else `docs/road.yaml`).

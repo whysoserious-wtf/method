@@ -7,4 +7,4 @@
 - `SKILL.md`: the header and the steps of a run. Nothing to run: it reads the logs.
 - The log is written by the hook `method/hooks/asks.ps1`, one file per machine under `me/logs/`; the rules it proposes go to `lists/settings.user.json` or to the habit rules of `.claude/skills/open/thread.md`, on the owner's word only.
 
-Lorisse may pick the skill herself on the owner's words "the asks"; typed or picked, the run is the same, and it changes nothing.
+The agent may pick the skill itself on the owner's words "the asks"; typed or picked, the run is the same, and it changes nothing.

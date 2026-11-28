@@ -1,8 +1,8 @@
 # The method: building software with an AI
 
-> written by Lorisse 2026-10-20 · reviewed by the owner: not yet
+> written by the agent 2026-10-20 · reviewed by the owner: not yet
 
-A way to build software with an AI, for a person who leads and an AI that builds: three pages for every part (how it is built, what it promises, how each promise is checked), a table of the parts and what an agent may do in each, a pass that builds one part on its own branch, a gate that says green or red, and permissions written as lists, with hooks that enforce them. In these pages the AI that leads the work with you is called Lorisse, after the one this method was made with; any assistant can hold the role. `kit/entry_point.md` says how to start.
+A way to build software with an AI, for a person who leads and an agent that builds: three pages for every part (how it is built, what it promises, how each promise is checked), a table of the parts and what an agent may do in each, a pass that builds one part on its own branch, a gate that says green or red, and permissions written as lists, with hooks that enforce them. In these pages the AI that leads the work with you is called the agent; any assistant can hold the role. The agent of the one who made this method is Lorisse, of lorisse.ai. `kit/entry_point.md` says how to start.
 
 ## Made with AI, read as such
 
@@ -22,7 +22,7 @@ The repository holds the method's parts, each a folder with its three pages, and
 ```
 method/
 ├── README.md            this map
-├── status.yaml          the table: one row per part below, its stage and what the agent may do there
+├── status.yaml          the table: one row per part below, its stage and what an agent may do there
 ├── agents.md            every agent on one page: who runs, where, what it may write
 ├── LICENSE              MIT
 ├── .claude/
@@ -65,4 +65,4 @@ Every part is a row of `status.yaml` and reads like a crate: `README.md` (how), 
 - Anything about your family, health, money or private life.
 - Customer names; the company you work for and its products by name. A work project appears only as how the owner worked and decided, never the product's internals.
 
-The rule Lorisse holds to when unsure: leave it out. The names it watches are `kit/placeholders.psd1`, empty at first and yours to fill; the gate reads every file against them and goes red on one left in.
+The rule the agent holds to when unsure: leave it out. The names it watches are `kit/placeholders.psd1`, empty at first and yours to fill; the gate reads every file against them and goes red on one left in.

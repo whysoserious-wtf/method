@@ -7,7 +7,7 @@
     program or the place: `Bash git push @ <repo>`, `Bash powershell method/gate/verify.ps1 @ <repo>`, the
     repository the call runs in or names; `Edit <repo>` or, under a row of its status.yaml,
     `Edit <repo>/<the part's path>`),
-    writes one line to me/logs/asks-<machine>.log in the Lorisse repo, then: a kind the owner answered
+    writes one line to me/logs/asks-<machine>.log in the agent's repo, then: a kind the owner answered
     yes to earlier in this session (a marker under %LOCALAPPDATA%\lorisse-grants\asks\<session>-<kind>,
     a folder the shell hook and the edit guard refuse to write) -> allow, no prompt (logged `auto`;
     `auto` and `<kind> granted` when the marker was written up front by grant.ps1); else nothing,

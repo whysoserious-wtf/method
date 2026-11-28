@@ -1,5 +1,5 @@
 {
-  "description": "The three hooks of Lorisse: one command per shell call, the edit guard (the edits column of status.yaml), the asks log",
+  "description": "The three hooks of the method: one command per shell call, the edit guard (the edits column of status.yaml), the asks log",
   "hooks": {
     "PreToolUse": [
       { "matcher": "Bash|PowerShell",

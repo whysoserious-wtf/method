@@ -39,14 +39,14 @@ function Invoke-Reader {
 # A note's text in the standard's shape; the lines joined by `$eol`.
 function New-Note([string] $time, [string] $screen, [string] $from, [string] $field, [string[]] $words, [string[]] $state, [string] $eol) {
     $date = '2026-11-05'
-    $lines = @("# Feedback $date $time $dot $screen", '', "> written by the owner $date from $from $dot reviewed by Lorisse: $field", '') +
+    $lines = @("# Feedback $date $time $dot $screen", '', "> written by the owner $date from $from $dot reviewed by the agent: $field", '') +
         $words + @('', '## State', '') + $state + @('', '## Last events', '', "- 20:15:01 capture $dot inbox/M-0110.md", '')
     $lines -join $eol
 }
 
 $long = 'The second page is ugly and the table runs off the right edge when the window is narrow'
 $notes = [ordered]@{
-    '20261105-201503'   = @{ text = (New-Note '20:15:03' 'Plan' 'the app' 'not yet' @('The button is cut', 'reviewed by Lorisse: not yet, said in his words') @('- route: plan', '- screenshot: 20261105-201503.png', '- open turn: none') "`n"); png = $true; bom = $false }
+    '20261105-201503'   = @{ text = (New-Note '20:15:03' 'Plan' 'the app' 'not yet' @('The button is cut', 'reviewed by the agent: not yet, said in his words') @('- route: plan', '- screenshot: 20261105-201503.png', '- open turn: none') "`n"); png = $true; bom = $false }
     '20261105-201503.2' = @{ text = (New-Note '20:15:03' 'the project page' 'the extension' 'not yet' @('\# a heading in his words') @('- repository: C:\x', '- open: the project page') "`r`n"); png = $true; bom = $true }
     '20261105-201610'   = @{ text = (New-Note '20:16:10' 'Plan' 'the app' '2026-11-05' @('Read already') @('- route: plan') "`n"); png = $true; bom = $false }
     '20261105-201720'   = @{ text = (New-Note '20:17:20' 'Mail' 'the app' 'not yet' @($long) @('- route: mail', '- open turn: none', '- sent: 20:18:00') "`n"); png = $true; bom = $false }
@@ -95,18 +95,18 @@ try {
 
     # -Mark: the review field only, his words and the file's bytes kept.
     $path = Join-Path $dir '20261105-201503.md'
-    $want = $notes['20261105-201503'].text.Replace('the app ' + $dot + ' reviewed by Lorisse: not yet', 'the app ' + $dot + ' reviewed by Lorisse: 2026-11-06')
+    $want = $notes['20261105-201503'].text.Replace('the app ' + $dot + ' reviewed by the agent: not yet', 'the app ' + $dot + ' reviewed by the agent: 2026-11-06')
     $out = Invoke-Reader -Root $tmp -Mark 20261105-201503 2026-11-06
     Test-Case 'exit 0 on a mark' ($LASTEXITCODE -eq 0)
-    Test-Case 'the mark said' ($out[0] -eq 'read_feedback: 20261105-201503 marked read by Lorisse 2026-11-06 (was not yet)')
+    Test-Case 'the mark said' ($out[0] -eq 'read_feedback: 20261105-201503 marked read by the agent 2026-11-06 (was not yet)')
     $got = [IO.File]::ReadAllText($path, $plain)
     Test-Case 'only the review field rewritten' ($got -ceq $want)
-    Test-Case 'his words that look like the field kept' ($got.Contains("`nreviewed by Lorisse: not yet, said in his words`n"))
+    Test-Case 'his words that look like the field kept' ($got.Contains("`nreviewed by the agent: not yet, said in his words`n"))
     $sum = Invoke-Reader -Root $tmp -Summary
     Test-Case 'one fewer unread' ($sum[0] -eq 'feedback: 5 notes, 3 unread, 1 sent')
 
     $path = Join-Path $dir '20261105-201503.2.md'
-    $want = $notes['20261105-201503.2'].text.Replace('reviewed by Lorisse: not yet', 'reviewed by Lorisse: 2026-11-06')
+    $want = $notes['20261105-201503.2'].text.Replace('reviewed by the agent: not yet', 'reviewed by the agent: 2026-11-06')
     $out = Invoke-Reader -Root $tmp -Mark 20261105-201503.2 2026-11-06
     $bytes = [IO.File]::ReadAllBytes($path)
     Test-Case 'the .2 marked, its BOM kept' ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)

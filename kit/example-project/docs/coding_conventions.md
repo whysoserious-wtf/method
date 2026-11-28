@@ -1,6 +1,6 @@
 # Coding conventions
 
-> written by Lorisse 2026-11-12 · reviewed by the owner: not yet
+> written by the agent 2026-11-12 · reviewed by the owner: not yet
 
 The rules every script of this project follows. The page is a `locked` row of the table: an agent reads it and never edits it; a change is the owner's.
 

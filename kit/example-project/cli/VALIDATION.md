@@ -1,8 +1,8 @@
 # cli — validation
 
-> written by Lorisse 2026-11-12 · reviewed by the owner: not yet
+> written by the agent 2026-11-12 · reviewed by the owner: not yet
 
-Human file; format: the method's contract spec, `method/contract_spec.md` of your Lorisse repository.
+Human file; format: the method's contract spec, `method/contract_spec.md` of your agent's repository.
 
 | Last run | Where it stands | Waiting on |
 |---|---|---|

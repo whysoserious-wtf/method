@@ -9,11 +9,11 @@ Read once before the first edit, commit or script of a session. What the open ne
 
 His notes and read marks in the documents. In the code repository
 `powershell -NoProfile -ExecutionPolicy Bypass -File C:/software/<repo>/scripts/check_reviews.ps1`
-gives one row per document; in the Lorisse repository a search for ` // ` and `^// ` in the
+gives one row per document; in the agent's repository a search for ` // ` and `^// ` in the
 `.md` files. A line starting with `// `, or ` // ` after its text, outside a code fence, is his
 note; `// read` as the last line says he read it all.
 
-- A note: act, then answer right under it as a `// Lorisse: ` line (one thread, his note and
+- A note: act, then answer right under it as a `// agent: ` line (one thread, his note and
   my answer; he removes the thread when done).
 - A read mark at the end: write the date on the file's review line (`reviewed by the owner:
   <today>`; the table holds no review column), remove the mark; a mark

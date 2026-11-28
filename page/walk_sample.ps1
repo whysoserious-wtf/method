@@ -95,7 +95,7 @@ function Filler([string] $fmt, [int] $n) { return @(1..$n | ForEach-Object { $fm
 # the system's code page): its title's " -- " is written as an em dash, the review line's dot by its code
 function Doc([string] $rel, [string] $title, [string] $review, [string[]] $body) {
     $title = $title.Replace(' -- ', (' {0} ' -f [char] 0x2014))
-    Put $rel (@("# $title", '', ('> written by Lorisse {0} {1} reviewed by the owner: {2}' -f (Day $M -21), [char] 0x00B7, $review), '') + $body)
+    Put $rel (@("# $title", '', ('> written by the agent {0} {1} reviewed by the owner: {2}' -f (Day $M -21), [char] 0x00B7, $review), '') + $body)
 }
 function G([string[]] $a) {
     $ErrorActionPreference = 'Continue'
@@ -125,7 +125,7 @@ function Road([string] $lines) {
     return @(
         '# The sample''s road, made by page/walk_sample.ps1: the same at each run, its dates counted back from the day of the run.',
         'name: Sample',
-        'agent: Lorisse',
+        'agent: the agent',
         'now:',
         ('  - {{ verb: Walk, line: "Walk the sample''s page", detail: "the page made by page/walk_sample.ps1", time: "10 min", since: {0} }}' -f (Day $M -7)),
         ('  - {{ verb: Decide, line: "Decide where beta goes next", detail: "its step H-3 failed", time: "5 min", since: {0} }}' -f (Day $M -7)),
@@ -222,7 +222,7 @@ Doc 'beta/CONTRACT.md' 'beta --contract' $ok $betaContract
 CommitAt (At $M -14 16) 'beta''s C-4.2 reworded'
 # c08: an answer under the owner's note in beta's README (the notes are no part of the text compared)
 Doc 'beta/README.md' 'beta --the part under way' $ok @('Beta is the part under way: a promise changed since your ok, your note answered, one step failed.',
-    '// what does beta keep once the walk ends?', '// Lorisse: nothing: the sample is made again at each run, the real repository never touched.', '', 'What it keeps: nothing outside the sample.')
+    '// what does beta keep once the walk ends?', '// agent: nothing: the sample is made again at each run, the real repository never touched.', '', 'What it keeps: nothing outside the sample.')
 CommitAt (At $M -12 10) 'an answer to the owner''s note in beta''s README'
 # c09 to c11: the fifth week
 New-Item -ItemType Directory -Path (Join-Path $dest 'notes') -Force | Out-Null

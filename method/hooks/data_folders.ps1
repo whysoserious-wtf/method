@@ -200,7 +200,7 @@ function Test-ListedScript([string] $Full, $Listed) {
 # that made it as `builder` (`agent_type`), or its permission mode as `dontAsk` (`permission_mode`),
 # capitals ignored; a field absent or empty: false. The three hooks use this one function: where a prompt
 # is about to happen for such a call, it is refused instead, with $BuilderSentence.
-$BuilderSentence = 'This call is not part of your pass: do not try it again, and do not reach the same end by another command, tool or path; carry on with the rest of the pass, and give this call word for word in your report under "left for Lorisse".'
+$BuilderSentence = 'This call is not part of your pass: do not try it again, and do not reach the same end by another command, tool or path; carry on with the rest of the pass, and give this call word for word in your report under "left for the agent".'
 function Test-BuilderCall($Call) {
     if ($null -eq $Call) { return $false }
     $agent = ''

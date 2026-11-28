@@ -8,4 +8,4 @@
 
 It reads and writes nothing outside the repository. The marks he sets with the reader's buttons are already in the pages and need no run.
 
-It runs only when typed: it edits pages, so Lorisse never picks it herself.
+It runs only when typed: it edits pages, so the agent never picks it itself.

@@ -29,7 +29,7 @@ This part is validated two ways:
 
 ## For the gate: one row a promise
 
-For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for Lorisse; nothing here is yours to read. The steps above follow what you do; this table follows the contract.
+For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow what you do; this table follows the contract.
 
 | Clause | Automated | By hand |
 |---|---|---|

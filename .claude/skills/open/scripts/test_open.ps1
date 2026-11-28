@@ -67,7 +67,7 @@ function Run([string] $root, [string] $lorisse) {
     $prev = [Console]::OutputEncoding
     try {
         [Console]::OutputEncoding = $utf8
-        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $open -Root $root -Lorisse $lorisse -NoPull 2>&1
+        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $open -Root $root -AgentRepo $lorisse -NoPull 2>&1
     } finally { [Console]::OutputEncoding = $prev }
     return [pscustomobject] @{ code = $LASTEXITCODE; lines = @($out | ForEach-Object { "$_" }) }
 }
@@ -115,7 +115,7 @@ $lastLine = @($r.lines | Where-Object { $_.Trim() } | Select-Object -Last 1)
 Case 'the last line is the size' ("$lastLine" -match '^open: \d+(\.\d)? k bytes printed$')
 Case 'the gate block says no record' (Has (Block $r.lines 'gate') 'no gate record here')
 
-Case 'the memory leaves the [other] file out in the Lorisse folder' (-not (Has $mem 'MEMORY-OTHER-BODY'))
+Case 'the memory leaves the [other] file out in the agent''s folder' (-not (Has $mem 'MEMORY-OTHER-BODY'))
 
 # A repository with no memory (no me/ in it): none of the four blocks of the memory's side, the others still there.
 $plain = Join-Path $base 'plain'
@@ -130,7 +130,7 @@ function RunPull([string] $root, [string] $lorisse) {
     $prev = [Console]::OutputEncoding
     try {
         [Console]::OutputEncoding = $utf8
-        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $open -Root $root -Lorisse $lorisse 2>&1
+        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $open -Root $root -AgentRepo $lorisse 2>&1
     } finally { [Console]::OutputEncoding = $prev }
     return [pscustomobject] @{ code = $LASTEXITCODE; lines = @($out | ForEach-Object { "$_" }) }
 }

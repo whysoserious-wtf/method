@@ -13,7 +13,7 @@
     line, the `// ` notes, blank lines and trailing spaces left out of both. The hour is his reader's
     record (target/reading.json of the repository read, `docs.<file>.marked`) when it holds an hour
     of his review day, else the end of that day; when git holds no version of the page then, the
-    first version it holds after. A page holding an answer of Lorisse's to a note of his with no
+    first version it holds after. A page holding an answer of the agent's to a note of his with no
     `// ok` under it is `answered`, whatever else its state. A CONTRACT.md that changed says which:
     a clause (`- **C-n.m**`) added, removed or reworded, or the wording only.
     A report, never a failure: exit 0 always. Called by method/gate/verify.ps1 with -Summary.
@@ -243,7 +243,7 @@ function Get-Clauses([string[]] $lines) {
     return $m
 }
 
-# A thread where a note of his has a `// Lorisse: ` answer under it and no `// ok` under the answer; a line inside a
+# A thread where a note of his has a `// agent: ` answer under it and no `// ok` under the answer; a line inside a
 # code fence is no note.
 function Test-OpenAnswer([string] $text) {
     $fence = $false; $group = New-Object System.Collections.Generic.List[string]
@@ -253,9 +253,9 @@ function Test-OpenAnswer([string] $text) {
         if (-not $fence -and $t.StartsWith('//')) { $group.Add($t); continue }
         if ($group.Count) {
             $ans = -1
-            for ($i = 0; $i -lt $group.Count; $i++) { if ($group[$i] -match '^//\s*Lorisse:') { $ans = $i } }
+            for ($i = 0; $i -lt $group.Count; $i++) { if ($group[$i] -match '^//\s*agent:') { $ans = $i } }
             if ($ans -gt 0) {
-                $mine = @($group | Select-Object -First $ans | Where-Object { $_ -notmatch '^//\s*(Lorisse:|ok\b)' }).Count
+                $mine = @($group | Select-Object -First $ans | Where-Object { $_ -notmatch '^//\s*(agent:|ok\b)' }).Count
                 $ok = @($group | Select-Object -Skip ($ans + 1) | Where-Object { $_ -match '(?i)^//\s*ok\b' }).Count
                 if ($mine -and -not $ok) { return $true }
             }

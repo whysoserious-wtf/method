@@ -1,12 +1,12 @@
 # The method: building software with an AI
 
-> written by Lorisse 2026-10-25 · reviewed by the owner: not yet
+> written by the agent 2026-10-25 · reviewed by the owner: not yet
 
 A way of working for a person who leads and an AI that builds. You say what a part must do and you
 read three pages of it; the AI writes the code, the tests and the pages, on a branch of its own, and
 stops when its gate is red. The rules that matter are not prose: the tool enforces them. In these
-pages the AI that leads the work with you is called Lorisse, after the one this method was made
-with; any assistant can hold the role.
+pages the AI that leads the work with you is called the agent; any
+assistant can hold the role.
 
 This repository is the method, MIT licensed (`LICENSE`: use, copy, change and redistribute it, the copyright line kept, no warranty).
 Every page arrives unreviewed, and every name left in a page is a placeholder in angle brackets.

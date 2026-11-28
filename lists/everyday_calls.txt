@@ -1,4 +1,4 @@
-# The calls Lorisse and her builders make in a normal session, each with the verdict the lists and
+# The calls the agent and its builders make in a normal session, each with the verdict the lists and
 # the shell hook give it together: allow (runs, no prompt), ask (a prompt; with no rule at all, the
 # auto mode's classifier reads it against the sentences), refuse (stopped, the agent told why).
 # One call per line: verdict | tool | folder the call runs in | the call; `<LORISSE>` is the folder

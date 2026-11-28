@@ -1,6 +1,6 @@
 # cli
 
-> written by Lorisse 2026-11-12 · reviewed by the owner: not yet
+> written by the agent 2026-11-12 · reviewed by the owner: not yet
 
 The command line of the converter: `unitconv.ps1 <value> <from> <to>`.
 

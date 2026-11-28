@@ -1,6 +1,6 @@
 # skill disk — how it is built
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
 `/disk` shows what the builds weigh, one row per folder, then the merged branches and leftover worktrees of each repository, and prunes what is safe on the owner's word. This folder is the whole skill:
 

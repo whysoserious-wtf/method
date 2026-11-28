@@ -1,6 +1,6 @@
 # The review line
 
-> written by Claude (Opus 5.5) 2026-10-22 · reviewed by the owner: not yet
+> written by Claude (Opus 5.5) 2026-10-22 · reviewed by the owner: 2026-11-28, ok
 
 The line under a document's title that says who wrote it and whether the owner has read it.
 

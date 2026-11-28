@@ -1,6 +1,6 @@
 # The in-app feedback
 
-> written by the agent 2026-11-05 · reviewed by the owner: not yet
+> written by the agent 2026-11-05 · reviewed by the owner: 2026-11-28, ok
 
 An optional standard, for someone who wants the same feedback key in every app they build; nothing else of the method depends on it. Every app of the owner's carries it: the same key, the same files, the same `.md` shape, so one reader serves all. It is part of his stack: a screenshot saved and a note taken, for debugging and for telling the issue, in a floating window. A feedback is a fact about the app at that second, with the app's state: it replaces the question "what were you doing when it happened". Nothing leaves the PC. No new app of his without it.
 

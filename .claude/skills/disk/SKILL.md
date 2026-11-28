@@ -6,7 +6,7 @@ allowed-tools:
   - Bash(powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/disk.ps1" *)
   - PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/disk.ps1" *)
 ---
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
 Run `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/disk.ps1"`
 and show both tables as they come, nothing added. If the owner wrote "prune", run it again with

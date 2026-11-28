@@ -1,6 +1,6 @@
 # skill asks — validation
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
 Human file; format: `method/contract_spec.md`.
 

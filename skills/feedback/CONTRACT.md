@@ -1,6 +1,6 @@
 # skill feedback — contract
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
 Human file; format: `method/contract_spec.md`. The part's stage is its row of `status.yaml`: in `design` its ids may still change; from `desk` on they are stable.
 

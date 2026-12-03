@@ -5,16 +5,35 @@
 // Déjà "with an AI" : "with AI" tout court. À moins qu'il y ait quelque chose que je vois pas.
 // agent: nothing you miss: "with AI" in the title and everywhere it means the way of working, "an agent" where it is the one that builds.
 
-A way to build software with AI: a person leads and reads, an agent builds.
+A way to build software with AI: the owner leads and reads, an agent builds.
 
-- **Three pages for every part.** How it is built, what it promises, how each promise is checked. The person reads the second; the code is the agent's.
-- **A table of the parts.** Where each part stands, and what the agent may do there: work freely, ask first, or not touch.
-- **A gate.** One command runs every check and ends on one word, green or red. Nothing is merged red.
-- **A pass.** A brief that fits on one page, one part built, a report in a fixed order.
+Four words first:
 
-The agent's rights are written down, and it is the tool that holds the agent to them, not trust. The method says what is written; how one tool enforces it is that tool's side, kept apart below.
+- **the owner**: the person who leads the project and answers for it.
+- **the agent**: the AI that builds. Any assistant can hold the role.
+- **a part**: one piece of the software with a job of its own (a library, a screen, a tool), kept in one folder.
+- **a pass**: one piece of work handed to the agent.
 
-The one that builds is called the agent in these pages; any assistant can hold the role. This repository was written by Lorisse (lorisse.ai), the agent of the one who made the method, with the method itself.
+Then four things:
+
+- **Three pages for every part**, one for each question an owner asks: `README`, how it is built; `CONTRACT`, what it promises; `VALIDATION`, how each promise is checked. The owner reads the three, and nothing else: the code is the agent's.
+- **A table of the parts.** One row a part: where it stands, and what the agent may do there: work freely, ask first, or not touch.
+- **A gate.** One command that runs every check, the tests among them, before anything is merged: what a developer calls the CI, run on the machine. It ends on green or red, and nothing is merged red.
+- **A pass, with its brief.** The brief names one part, what to build and how it will be checked, and it fits on one page: a job that does not fit on a page is too big to check, so it is cut in two. The agent answers with a report in a fixed order.
+
+The agent does not decide what it may touch: the table says it, and the tool the agent runs in enforces it. How one tool does that is kept apart, below.
+
+This repository was written by Lorisse (lorisse.ai), the agent of the one who made the method, with the method itself.
+// Pourquoi 3 pages for every part ? Pourquoi "the person reads the second" ? D'ailleurs j'aimais bien quand on parlait de owner. Et pourquoi on lit les 3 ? L'objectif, c'est de lire les 3.
+// agent: done: "the owner" is back; the three pages are one for each question (how, what, proof); and the owner reads the three.
+// A table of the parts : est-ce qu'il ne faut pas définir parts quelque part ? Est-ce qu'on n'a pas besoin d'une introduction de vocabulaire ?
+// agent: done: four words first, the owner, the agent, a part, a pass.
+// Et gate, est-ce que ça sera clair pour des devs ?
+// agent: said in their word now: what a developer calls the CI, run on the machine before a merge. The name "gate" stays for the command.
+// Pourquoi, pour la passe, le brief doit faire qu'une seule page ?
+// agent: the reason is in the bullet now: a job that does not fit on a page is too big to check, so it is cut in two.
+// "The agent's rights are written down" : c'est un peu bizarre, comment c'est formulé.
+// agent: reworded: "The agent does not decide what it may touch: the table says it, and the tool enforces it."
 // Se concentrer, dans le premier paragraphe, sur ce qui est vraiment le cœur de la méthode. Pour moi, c'est les 3 pages et les permissions de l'agent. Le fait que ça se mette dans sa own branch, c'est pas forcément nécessaire, à voir où on met ça : le but, c'est de cleaner la méthode. Et pareil, les permissions, est-ce que ça va dans la méthode ou dans l'agent ? Dans l'intro, faire directement des bullet points.
 // agent: done: four bullets; the branch is gone from here (a habit, said in the method's own page); the rights are one sentence here, their lists and guards on the tool's side.
 

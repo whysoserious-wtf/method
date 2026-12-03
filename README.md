@@ -27,6 +27,8 @@ The license is MIT (`LICENSE`, https://choosealicense.com/licenses/mit/): anyone
 The repository holds the method's parts, each a folder with its three pages, and two places of yours, empty at first: `briefs/`, where a pass's brief is written, and `me/logs/`, where the guards log.
 // "the method's parts" : "the method" tout court, non ?
 // agent: yes: "The repository holds the method".
+// Et dans le lecteur, j'ai pas le entry point, je trouve pas. "Un kit", ça veut rien dire.
+// agent: the reader gets every reviewed page (a pass runs). "kit" goes: the folder becomes `start/`, the entry page and the example project in it.
 
 ```
 method/

@@ -1,6 +1,6 @@
 # The method: building software with AI
 
-> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-03, to rework
+> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-03
 
 // Déjà "with an AI" : "with AI" tout court. À moins qu'il y ait quelque chose que je vois pas.
 // agent: nothing you miss: "with AI" in the title and everywhere it means the way of working, "an agent" where it is the one that builds.
@@ -39,13 +39,17 @@ This repository was written by Lorisse (lorisse.ai), the agent of the one who ma
 
 ## Made with AI, read as such
 
-Everything here is written by AI agents and read by a person, who signs what each part promises and not each line. Nothing here carries a warranty of any kind. If you use it, you take it as it is: the agents are the authors, their reader is the reader, and neither answers for what it does on your machine. The license is MIT (`LICENSE`): anyone may use, copy, change and redistribute it, with the copyright line kept.
+Everything here is written by AI agents and read by a person, who signs what each part promises and not each line. Nothing here carries a warranty of any kind. If you use it, you take it as it is: the agents are the authors, the owner is their reader, and neither answers for what it does on your machine. The license is MIT (`LICENSE`): anyone may use, copy, change and redistribute it, with the copyright line kept.
+// "The agents are the authors, their reader is the reader", ça veut rien dire. The owner is the reader, ou je sais pas comment on dit ça.
+// agent: done: "the agents are the authors, the owner is their reader".
 // J'aime pas trop la partie "the owner reviews what his current task needs", ça fait bizarre que ça soit là. J'aime bien la fin, "you take it as it is". Paragraphe bizarre, à retraiter.
 // agent: done: four sentences, the end you like kept; what the owner reads and the stack of the day are out of this page.
 
 ## The map
 
-The repository holds the method, and beside it what makes one tool, Claude Code, hold to it.
+The repository holds two things: the method itself, which needs no particular tool, and the files that make it work in one tool, Claude Code: its guards, its lists, its skills.
+// En vrai, la méthode n'aurait pas besoin de parler de Claude, là. Ah si, parce qu'on a des skills. Je comprends pas la phrase en dessous de The map, "what makes one tool, Claude Code, hold to it". Je te mets un point d'interrogation.
+// agent: reworded above. And you are right: the method needs no Claude; the second half of this repository does, and it leaves at the cut.
 
 ```
 method/
@@ -79,13 +83,15 @@ Every part is a row of `status.yaml` and a folder with its three pages on top: `
 ## Where to start
 
 1. `method/contract_spec.md`: the shape of the three pages. It is the method on one page.
-2. `kit/entry_point.md`: the idea, and the walk on a new machine.
+2. `kit/entry_point.md`: why the method exists, and the first steps on a new machine.
 3. `kit/example-project/`: a small project written this way, to read and to copy.
 4. Run the gate: `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`. It ends on green.
 
 With Claude Code: run the install from your clone, wherever it is (`powershell -NoProfile -ExecutionPolicy Bypass -File <your clone>/install/sync-claude.ps1`), then type `/open` in a session.
 // Le 3 : pourquoi "then /open in Claude Code" ? On peut faire un /method ou un truc comme ça. Le 4, "the gate, your copy checked", c'est bizarre.
 // agent: step 4 reworded. The word stays `/open` on this page until the skill itself is renamed `/method`: booked with the cut, so the page never names a command that is not there.
+// "kit/entry_point: the idea", je suis pas méga fan.
+// agent: reworded: "why the method exists, and the first steps on a new machine".
 
 // "What never enters this repository", c'est bizarre, pourquoi on a ça ? On parle un peu de Lorisse indirectement. Pour moi ça fait plus partie de la méthode : c'est des trucs que je veux voir dans Lorisse derrière. Et le placeholder, il n'y en a pas forcément besoin. Il faut vraiment que la méthode soit en pure standalone.
 // agent: done: the section is gone from this page. Its check and the placeholders still sit in the repository; they leave with the cut, to Lorisse.

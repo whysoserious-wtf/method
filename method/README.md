@@ -1,38 +1,39 @@
-# method — the way of working every project follows
+# method — the way of working
 
-> written by the agent 2026-10-20 · reviewed by the owner: not yet
+> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-03, to rework
 
 revision: r5 · 2026-11-23
 
 // "the way of working every project follows" : le problème, c'est que c'est mes projets à moi, donc à voir comment on reformule ça.
-// agent: true of yours only. Proposed title: "the way of working", and nothing that says whose projects.
+// agent: done: "the way of working", and nothing in the page says whose projects.
 
 ## What the method is
 
-A handful of rules that let you and the agents work on the same repository without you reading the code. Everything in this folder is that way of working, the same for every project and every owner.
+A handful of rules for a person and an agent who build software together. What each part promises is written, and each promise is checked: so the person can trust the software without opening the code. Everything in this folder is that way of working; nothing in it belongs to one project or to one person.
 // "without you reading the code" : trouver une meilleure formulation, en mode "avec ça on fait du code tellement propre qu'il n'y a pas forcément besoin d'aller plus loin".
-// agent: proposed: "what the software promises is written and each promise is checked, so you can trust it without opening the code."
+// agent: done, in the second sentence above. Say if it should be bolder.
 
-- **The table** (`status.yaml`): one row per part, its stage, what an agent may do there, what came last and what comes next. A part is a row with its `path` and its three documents, whatever the stack (Rust, C, Python, Qt, a folder of scripts). You read it first; it tells you where things stand.
-- **The three documents of a part**: `README.md` says how it works, `CONTRACT.md` what it promises, `VALIDATION.md` how you check each promise yourself. You review these, never the code.
-- **The review line and its marks**: the line under every title says who wrote the page and when you last read it, with your word (ok, to rework). Your marks on a part's three documents are its review state: nothing else records it. A page changed since your read is one whose text changed since the hour of your mark; a page that answers a note of yours waits for you too. One script judges that, `checks/check_reviews.ps1`, and every reader shows what it says.
-- **Your notes and the answers**: a `// ` line of yours in a document is a note; the agent answers right under it with a `// agent: ` line, the two one thread; `// ok` under the answer is your go.
+- **The table** (`status.yaml`): one row per part, with its stage, what the agent may do there, what came last and what comes next. A part is a folder with its three pages, whatever the language. It is read first: it says where things stand.
+- **The three pages of a part**: `README.md` says how it works, `CONTRACT.md` what it promises, `VALIDATION.md` how each promise is checked. The person reviews these, not the code.
+- **The read, written on the page**: the line under every title says who wrote the page and when it was last read, with one word: read, ok or to rework. A note is a `// ` line under the text it is about, and the agent answers right under it. Both are plain text, so any editor shows them. `review_line.md` says the whole of it.
+- **The gate**: one command that runs every check and ends on green or red. Nothing is merged red.
+- **A pass**: the unit of work: a brief that fits on one page, one part built, a report in a fixed order.
 // "A page changed since your read is one whose text changed since the hour of your mark" : c'est pas ouf. Et il y a peut-être trop de choses dans the review line and its marks, c'est un peu long. À savoir si ça doit être là, sachant que le début répète ce qu'on a dit dans le README d'avant. Ça fait un ensemble avec your notes. Et ça fait partie de la méthode ou pas ? Ça fait très écrit par rapport à moi, ce que j'ai fait : l'idée, ce serait de rendre ça plus commun.
-// agent: agreed. One bullet for both: "the reader's read is written on the page, and their notes under the text". Part of the method, yes; the detail stays in review_line.md, said for any reader.
-- **The gate** (`gate/verify.ps1`): one script that runs every check. Green means the agents' work holds; nothing merges red.
-- **The hooks** (`hooks/`): small scripts that stop an agent before a chained command, a locked file or a risky call. You get a prompt only where your yes matters.
-// "You get a prompt only where your yes matters" : c'est bizarrement dit.
-// agent: reworded: "the agent is stopped before a risky call, and you are asked only when the decision is yours." The guards themselves go to the tool's side.
-
-These conventions live in the files only: any editor shows them, and a reader is a convenience over them. What a reader shows and how is its own contract, not the method's.
+// agent: done: one bullet for the line and the notes, said for any reader; the detail is left to review_line.md.
+// Je sais plus où on parle des notes : on met juste ok et to rework, mais il y a read aussi.
+// agent: done: the three words are named, read, ok and to rework.
 // Les conventions dont tu parles, c'est les double slash et la review line ?
-// agent: yes, those two. The sentence only says they are plain text, readable with no tool. It stays, shorter, right after them.
+// agent: yes, those two. The sentence that said so is now half a line in their bullet: "plain text, so any editor shows them".
+// Pourquoi est-ce qu'on parle de la passe là ? Est-ce que c'est le bon endroit ?
+// agent: done: a pass is the last bullet above, in one line; its paragraph further down is gone (the worktree and the six fields are in the agent's own pages).
 
-The example to look at: this repository's own `status.yaml` (the table) and `road.yaml` (what is being worked on, in order), at its root.
+The agent's rights are written, in the table and in each person's own lists (`lists/`), and guards hold the agent to them: it is stopped before a risky call, and the person is asked only when the decision is theirs. The guards of this folder (`hooks/`) are written for one tool, Claude Code.
+// "You get a prompt only where your yes matters" : c'est bizarrement dit.
+// agent: done, in the sentence above; and the page now says the guards are one tool's.
+
+The example to look at: this repository's own `status.yaml`, at its root, and the small project under `kit/example-project/`.
 // J'ai pas de road.yaml, je pense. J'ai un status.yaml dans la méthode, mais pas de road.
-// agent: you are right: no road.yaml here. The page names a file that is not there, and the gate did not see it. Gone in the rewrite; the check is to mend.
-
-Not the method: the lists (`lists/`) are your own rules, what runs, what asks and what is refused on your machines. The hooks apply your lists, which is why the two read as one thing.
+// agent: done: the file that is not there is no longer named. The gate's check that should have seen it is still to mend.
 
 ## The folder
 
@@ -42,80 +43,77 @@ The pages a person reads sit at the root of the folder; the scripts sit in `chec
 method/
 ├── README.md            this page
 ├── CONTRACT.md          what the method's checks promise (this repository's own)
-├── VALIDATION.md        how you check those promises, step by step (this repository's own)
+├── VALIDATION.md        how those promises are checked, step by step (this repository's own)
 ├── contract_spec.md     how a part's README, CONTRACT and VALIDATION are written: the rules, three templates
 ├── coding_conventions.md  the rules this repository's own scripts follow, and who holds each
-├── review_line.md       the line under every title: who wrote it, when you read it, your mark
-├── status_header.yaml   the head of the table and, under its rows, what each column means
-├── design_review.md     how a screen or a page is designed with you on a canvas before it is built
-├── feedback.md          the feedback key every app carries: a screenshot and your note
+├── review_line.md       the line under every title: who wrote it, when it was read, the reader's word
+├── status_header.yaml   the top of a table: the lines that say what each column means
+├── design_review.md     how a screen or a page is designed on a canvas before it is built
+├── feedback.md          the feedback key an app carries: a screenshot and a note
 ├── checks/
-│   ├── check_reviews.ps1      the review report, the one judge: one row per document, its state, your mark; -Json for its data
+│   ├── check_reviews.ps1      the review report, the one judge: one row per page, its state, the reader's word; -Json for its data
 │   ├── test_reviews.ps1       its cases, run by the gate
 │   ├── review_cases.json      the same cases as data, for a reader that cannot run the script
 │   ├── check_comments.ps1     the short-comment rule on the code
 │   └── check_method.ps1       compares a project's copies with this folder, prints the revision
-├── gate/                this repository's gate, shipped with the kit as the kit's own (a project has its own, `scripts/verify.ps1`)
+├── gate/                this repository's own gate; a project has its own, started from the example project's
 │   ├── verify.ps1       every check in one command
-│   ├── check_history.ps1 · test_history.ps1   a shipped page carries no history, and its cases
+│   ├── check_history.ps1 · test_history.ps1   a page carries no history, and its cases
 │   ├── check_pages.ps1 · test_pages.ps1       a page stays true: no literal count, every path there, every clause covered
 │   ├── check_scripts.ps1 · test_scripts.ps1   every script read as Windows PowerShell 5.1 reads it, on its help block, and its cases
-│   ├── pages_lib.ps1    what the page checks, the gate and the stranger's check share: the files, the paths
+│   ├── pages_lib.ps1    what the page checks and the gate share: the files, the paths
 │   └── check_colours.ps1  no colour outside the stylesheet's tokens
-└── hooks/               the three hooks: one command per call, the edit guard, the asks log
+└── hooks/               the guards, for Claude Code: one command per call, the edit guard, the asks log
     ├── one_command.ps1 · guard_edits.ps1 · asks.ps1
-    ├── repo_root.ps1 · data_folders.ps1   the repository found from a hook's folder; the data folders the lists name
-    ├── grant.ps1        the kinds a pass announced, granted up front on your yes
+    ├── repo_root.ps1 · data_folders.ps1   the repository found from a guard's folder; the data folders the lists name
+    ├── grant.ps1        the kinds a pass announced, granted up front on the person's yes
     ├── test_hooks.ps1   their cases
     └── README.md · CONTRACT.md · VALIDATION.md   how they work, their promises and walk
 ```
 // Le status_header.yaml, équivalent status.yaml, c'est quoi ? C'est juste un follow-up ou quoi ? Comment ça se passe ?
-// agent: it is the top of a project's table: the lines that explain its columns, copied over a project's own status.yaml, its rows kept. Badly named; it folds into the example project's table.
+// agent: its line in the tree now says what it is: the top of a table, the lines that explain the columns. Its name and its place change with the cut (into the example project's table).
 
 ## In a project
 
-Each part of a project has its own `README.md`, `CONTRACT.md` and `VALIDATION.md`: that is the point of the method. The `CONTRACT.md` and `VALIDATION.md` of this folder are the method's own, for its checks; a project writes its parts' three by `contract_spec.md`.
+Each part of a project has its own three pages: that is the point of the method. The `CONTRACT.md` and `VALIDATION.md` of this folder are the method's own, for its checks; a project writes the three pages of its parts by `contract_spec.md`.
 
-| Piece | Where a project puts it |
+| Piece | What a project does with it |
 |---|---|
-| `contract_spec.md` | copied as `docs/contract_spec.md` |
-| `status_header.yaml` | the comment lines of its `status.yaml`, its rows untouched |
-| `review_line.md` | stated in its dev guide |
-| the scripts of `checks/` | copied to `scripts/`; its own swept paths in `scripts/comment_paths.txt` |
-| the feedback reader, `read_feedback.ps1` in the `/feedback` skill's `scripts/` (`.claude/skills/feedback/scripts/`, beside the skill that runs it) | copied to `scripts/` |
-| `hooks/guard_edits.ps1` | copied to `scripts/hooks/`, wired in `.claude/settings.json` before an edit and after it (your yes kept for the session); the other two hooks are user-level, put in place by `install/` |
-| `gate/verify.ps1` | none: each project has its own gate, which runs the review report and the copies check |
-| `design_review.md`, `feedback.md` | read, never copied |
+| `contract_spec.md` | copies it as `docs/contract_spec.md` |
+| `status_header.yaml` | puts its lines at the top of its own `status.yaml`; the rows are the project's |
+| `review_line.md` | uses it as it is: nothing to copy |
+| the scripts of `checks/` | copies them to `scripts/`; its own swept paths go in `scripts/comment_paths.txt` |
+| the feedback reader, `read_feedback.ps1` (in the `/feedback` skill's `scripts/`, under `.claude/skills/feedback/scripts/`) | copies it to `scripts/` |
+| `hooks/guard_edits.ps1` | copies it to `scripts/hooks/` and wires it in `.claude/settings.json`, before an edit and after it; the other two guards are set for the whole machine by `install/` |
+| `gate/verify.ps1` | does not copy it: a project starts from the example project's gate (`kit/example-project/scripts/verify.ps1`), which runs the review report and the copies check, and adds its own checks |
+| `design_review.md`, `feedback.md` | reads them: nothing to copy |
 
+A piece is copied whole, never edited in place. The copies check says, for each, `same`, `differs`, `missing here` or `missing in the method`: a `differs` is a port waiting, or a rule to bring here. A rule learned in a project is written here first, then ported.
 // "review_line.md, stated in its dev guide" : je comprends pas ce que ça veut dire.
-// agent: it meant: a project says in its own guide that its pages carry the line. Badly said. It becomes: "used as it is, nothing to copy".
+// agent: done: "uses it as it is: nothing to copy".
 // Le reader feedback, est-ce qu'il doit faire partie de la méthode ?
-// agent: no. It reads the notes of an app's feedback key, a habit of your stack. It leaves the method with the two pages below.
+// agent: no. Its row stays while the file is here, so the page is true; it leaves the method at the cut, with the two pages of the last row.
 // Design review et feedback.md, pourquoi ils sont "read, never copied" ?
-// agent: they describe two habits of yours (a screen designed on a canvas, a feedback key in every app), with no check behind them. Not the method: they go with your own conventions.
+// agent: they describe two habits of yours, with no check behind them: "reads them: nothing to copy" today, out of the method at the cut.
 // Et la gate, est-ce qu'il faut la construire ? Est-ce qu'il faut que le user la construise ? Comment on fait ça ?
-// agent: nobody builds one from nothing: the example project ships a gate to copy, and the method's checks plug into it. The page must say so in one line, where it says "none" today.
-
-A piece is copied whole (`Copy-Item`), never edited in place. The copies check says, for each, `same`, `differs`, `missing here` or `missing in the method`: a `differs` is a port waiting, or a rule to bring here. A rule learned in a project is written here first, then ported. `LORISSE_REPO` names this repository when it is not at `C:\software\lorisse`.
+// agent: done: the row says it: a project starts from the example project's gate and adds its own checks. Nobody builds one from nothing.
 // Après le tableau, on commence à parler de Lorisse. Pourquoi est-ce qu'on parle de Lorisse ici ? C'est chelou.
-// agent: a leftover of my own setup: a setting's name and a folder of your machine. No place in the method; gone in the rewrite, and the setting renamed with the cut.
+// agent: done: the sentence is gone. The setting it named still exists in the checks; it is renamed at the cut.
 
-**A pass.** A builder works in its own worktree on its branch `agent/<name>`, one part at a time, and makes one commit when its checks are green; it never touches `main` and never pushes. Its brief ends with the order of its report. The launch and the report carry the same six fields in the same order, the launch as the estimate and the report as the measure, so two passes compare at a glance: minutes · tokens · dollars · the asks it may raise · the checks expected (name and count) · the version.
-// Pourquoi est-ce qu'on parle de la passe là ? Est-ce que c'est le bon endroit ?
-// agent: no. A pass is one of the method's four pieces and belongs in "What the method is", in two lines; the worktree and the six fields are the tool's side.
-
-**A page for any setup.** A page the kit ships (the three documents of every part among them) is written for the owner of any setup: present tense, the thing as it stands. It carries no pass number, no revision number in place of a rule, no date outside the review line and a VALIDATION's run log, no quotation of the owner, no story of how it came to be: that is git's. The run log of a VALIDATION page is the one place a date and a story belong, one row per run. The gate's history step (`gate/check_history.ps1`) holds every shipped page to it, its review line included; your `// ` threads still in a shipped page are counted apart, never red, for you to close.
+**Writing a page of the method.** A page says the thing as it stands, in the present tense, for any reader: no date outside the review line and a validation's run log, no story of how it came to be, no quotation. That is git's. The gate holds every page to it (`gate/check_history.ps1`); a reader's `// ` notes still in a page are counted apart, never red.
 // "A page for any setup", je comprends absolument pas ce qui se passe.
-// agent: it says: a page of the method tells the thing as it stands, with no date, no history, no quote of you. A rule for whoever writes these pages: it moves to the contract spec.
+// agent: reworded above, with a title that says what it is: a rule for whoever writes these pages. It belongs in the contract spec and moves there when that page is reworked.
 
 ## The revisions
 
-The method is numbered so a project knows which standard its parts were written on: the revisions move fast, and a project's parts follow at its own stabilisation. A revision is a stable state you name after your review; until then changes go under the current number. A project's row may carry `method: r<n>`, the revision the part was last aligned to. How each came to be is in git.
-// "the revisions move fast" : ça, on va pas le laisser, il faut pas faire peur aux gens. Et l'intro des révisions, c'est assez chelou, comment c'est dit. Faut juste qu'on explique comment les révisions fonctionnent.
-// agent: agreed. Three sentences: a revision is a stable state, named by its author; a project notes which one a part follows; nothing forces a project to move. "Move fast" goes.
+The method is numbered. A revision is a stable state of these rules, named by its author once reviewed. A project may note, on a part's row, the revision that part follows (`method: r<n>`); nothing obliges a project to move to the next one. What each brought:
 
-- **r1 — the tree.** A part is a folder with README · CONTRACT · VALIDATION on top; the table, the gate, the hooks, the review line; by hand is a short walk, not a list.
-- **r2 — your read on the line.** Your read dated on the review line where you read; the table reads its rows first, with `what` and `last`; the coverage by kind of check; the canvas review and the in-app feedback; the feedback reader and `/feedback`.
-- **r3 — your marks, and steps you can walk.** After your date, a word: ok, to rework; every by-hand step reads Do · See · Proves; pages human-mind-sized.
-- **r4 — your marks are a part's review state.** The table carries no review column; your mark on each document is the record, and `to rework` with your notes is what the agent acts on.
-- **r5 — a walk on a sample, a contract of single promises.** A validation opens on where its last run stands; each step is numbered moves, every move with what you see; a walk runs on a sample made for it, the same any day, and tests its part alone; the table for the gate comes last. A clause is one promise in one or two sentences, and a contract too long to read is a part to split.
+- **r1**: the base. A part is a folder with its three pages; the table, the gate, the guards, the review line.
+- **r2**: the read is dated on the page; the table says what each part is and what came last.
+- **r3**: a word after the date, ok or to rework; every step done by hand says what to do, what to see and what it proves.
+- **r4**: the words on a part's three pages are its review state: the table carries no review column.
+- **r5**: a validation is a short walk on a sample made for it, the same any day; a contract's clause is one promise, in a sentence or two.
+// "the revisions move fast" : ça, on va pas le laisser, il faut pas faire peur aux gens. Et l'intro des révisions, c'est assez chelou, comment c'est dit. Faut juste qu'on explique comment les révisions fonctionnent.
+// agent: done: three sentences on how a revision works, and "move fast" is gone.
+// Et je sais pas s'il faut pas réécrire les r1 à r5, c'est quand même difficilement compréhensible.
+// agent: done: one plain line each, what the revision brought and nothing else.

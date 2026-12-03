@@ -32,6 +32,8 @@ A handful of rules for an owner and an agent who build software together. What e
 // agent: done: "It is the page to read first".
 // Là, le truc des review lines, etc. : qu'est-ce qu'on en fait ?
 // agent: my view: it stays in the method, as this one bullet. It is how the owner's read is recorded, and "the owner reads the three pages" needs that. Its detail keeps its own page. Your call.
+// Je pense que le fait de pouvoir parler avec un agent à l'intérieur, c'est une bonne chose : la méthode, elle est avec un agent, et ça permet de communiquer avec lui. Après, il faut voir ce qu'on garde dans la méthode, est-ce qu'il y a du reader, etc.
+// agent: settled then: the line and the notes are the method's, as the way an owner and an agent talk on a page. A reader that shows them is a tool, outside the method.
 
 What the agent may do is not left to the agent. The table says it for each part: work freely, ask first, or not touch. The owner's own lists (`lists/`) say it for each command: runs alone, asks, or is refused. Guards enforce both: the agent is stopped before a risky call, and the owner is asked only when the decision is theirs. The guards of this folder (`hooks/`) are written for one tool today, Claude Code; another tool would need its own.
 // "You get a prompt only where your yes matters" : c'est bizarrement dit.

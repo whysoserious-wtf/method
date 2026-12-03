@@ -9,12 +9,14 @@ revision: r5 · 2026-11-23
 
 ## What the method is
 
-A handful of rules for a person and an agent who build software together. What each part promises is written, and each promise is checked: so the person can trust the software without opening the code. Everything in this folder is that way of working; nothing in it belongs to one project or to one person.
+A handful of rules for an owner and an agent who build software together. What each part promises is written, and each promise is checked: so the owner can trust the software without opening the code. Everything in this folder is that way of working.
+// Pourquoi "nothing in it belongs to one project or one person" dans le What the method is ?
+// agent: no good reason: it was my answer to your note on the title, left in the text. Gone.
 // "without you reading the code" : trouver une meilleure formulation, en mode "avec ça on fait du code tellement propre qu'il n'y a pas forcément besoin d'aller plus loin".
 // agent: done, in the second sentence above. Say if it should be bolder.
 
-- **The table** (`status.yaml`): one row per part, with its stage, what the agent may do there, what came last and what comes next. A part is a folder with its three pages, whatever the language. It is read first: it says where things stand.
-- **The three pages of a part**: `README.md` says how it works, `CONTRACT.md` what it promises, `VALIDATION.md` how each promise is checked. The person reviews these, not the code.
+- **The table** (`status.yaml`): one row per part, with its stage, what the agent may do there, what came last and what comes next. A part is a folder with its three pages, whatever the language. It is the page to read first: it says where things stand.
+- **The three pages of a part**: `README.md` says how it works, `CONTRACT.md` what it promises, `VALIDATION.md` how each promise is checked. The owner reads these three, not the code.
 - **The read, written on the page**: the line under every title says who wrote the page and when it was last read, with one word: read, ok or to rework. A note is a `// ` line under the text it is about, and the agent answers right under it. Both are plain text, so any editor shows them. `review_line.md` says the whole of it.
 - **The gate**: one command that runs every check and ends on green or red. Nothing is merged red.
 - **A pass**: the unit of work: a brief that fits on one page, one part built, a report in a fixed order.
@@ -26,10 +28,16 @@ A handful of rules for a person and an agent who build software together. What e
 // agent: yes, those two. The sentence that said so is now half a line in their bullet: "plain text, so any editor shows them".
 // Pourquoi est-ce qu'on parle de la passe là ? Est-ce que c'est le bon endroit ?
 // agent: done: a pass is the last bullet above, in one line; its paragraph further down is gone (the worktree and the six fields are in the agent's own pages).
+// Pour the table, "it is read first" : it is to read first.
+// agent: done: "It is the page to read first".
+// Là, le truc des review lines, etc. : qu'est-ce qu'on en fait ?
+// agent: my view: it stays in the method, as this one bullet. It is how the owner's read is recorded, and "the owner reads the three pages" needs that. Its detail keeps its own page. Your call.
 
-The agent's rights are written, in the table and in each person's own lists (`lists/`), and guards hold the agent to them: it is stopped before a risky call, and the person is asked only when the decision is theirs. The guards of this folder (`hooks/`) are written for one tool, Claude Code.
+What the agent may do is not left to the agent. The table says it for each part: work freely, ask first, or not touch. The owner's own lists (`lists/`) say it for each command: runs alone, asks, or is refused. Guards enforce both: the agent is stopped before a risky call, and the owner is asked only when the decision is theirs. The guards of this folder (`hooks/`) are written for one tool today, Claude Code; another tool would need its own.
 // "You get a prompt only where your yes matters" : c'est bizarrement dit.
 // agent: done, in the sentence above; and the page now says the guards are one tool's.
+// Je comprends pas la phrase "The agent's rights are written, in the table and in each person's own lists". Donc bon, owner. Et c'est écrit pour un tool, mais ça pourrait être amélioré plus tard.
+// agent: rewritten above in four short sentences, with "owner" everywhere on the page, and "one tool today; another tool would need its own".
 
 The example to look at: this repository's own `status.yaml`, at its root, and the small project under `kit/example-project/`.
 // J'ai pas de road.yaml, je pense. J'ai un status.yaml dans la méthode, mais pas de road.
@@ -66,7 +74,7 @@ method/
 └── hooks/               the guards, for Claude Code: one command per call, the edit guard, the asks log
     ├── one_command.ps1 · guard_edits.ps1 · asks.ps1
     ├── repo_root.ps1 · data_folders.ps1   the repository found from a guard's folder; the data folders the lists name
-    ├── grant.ps1        the kinds a pass announced, granted up front on the person's yes
+    ├── grant.ps1        the kinds a pass announced, granted up front on the owner's yes
     ├── test_hooks.ps1   their cases
     └── README.md · CONTRACT.md · VALIDATION.md   how they work, their promises and walk
 ```

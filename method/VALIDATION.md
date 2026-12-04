@@ -98,7 +98,8 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-9.4 | the gate's step 3 (the reader's cases: a read note of a closed month moved with its picture, an unread one and the current month kept, the root only listed) | H-5 |
 | C-10.1 | the gate's step 12: 5 cases · input (a count of cases in a quoted line, of steps in words) and left alone (a coverage kind's count, a count named right after it, a run log row and a code block); then the check over every exported page | — |
 | C-10.2 | the gate's step 13: 4 cases · input (a path there, a path missing, one read from the page's folder) and left alone (a placeholder, a pattern, `target/`, a machine's folder, a `kit: use` line); then the check over every exported page | — |
-| C-10.3 | the gate's step 14: 7 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows, a step cited not there, a ticked step, a step of another page); then the check over every exported pair | — |
+| C-10.3 | the gate's step 14: 4 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows); then the check over every exported pair | — |
+| C-10.4 | the gate's step 14: 3 cases · input (a step cited not there, a ticked step, a step of another page); then the check over every exported pair | — |
 
 ## Run log
 

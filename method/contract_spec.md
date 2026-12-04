@@ -93,7 +93,10 @@ The choices of this build, for whoever works on the code. The contract does not 
    wired, a value someone tunes, the wording of a message), it describes the build and goes
    to the README. "What is saved is still there after a restart" is a promise; "it saves
    every 30 seconds" is a setting.
-3. **Each theme opens with what we want and why**, in the owner's words, then its clauses.
+3. **Each theme opens with what we want and why**, in the owner's words, then says in a few
+   words what each clause holds, with its number: "a number nobody updates (C-10.1), a file
+   that moved (C-10.2)". A reader knows what the clauses are about before reading one.
+   Then the clauses.
 4. **Ids `C-<section>.<n>` are never renumbered** once the part's `stage` in `status.yaml` is
    `validated`; while it is `design` they may change, and the header says so. A new clause
    goes at the end of its section; a new theme goes after the last theme.
@@ -104,8 +107,9 @@ The choices of this build, for whoever works on the code. The contract does not 
    were not locked. It goes to the project's backlog and is fixed when the part is reopened.
 7. **Sections come in the fixed order below.** An empty section stays, with "none".
 8. **The size signal**: a Role that needs two sentences of purpose is two parts.
-9. **"Does not:" stands as its own paragraph**, a blank line before it and its list after it:
-   without the blank line a markdown renderer folds it into the last bullet above.
+9. **"Does:" opens the first list and "Does not:" the second**, each as its own paragraph, a
+   blank line before it and its list after it: a reader knows which list he is in, and
+   without the blank line a markdown renderer folds the word into the last bullet above.
 10. **A clause is one promise in one or two short sentences.** What another part owns is
     named, never restated: a part that follows the method's review line or its notes says so
     and names the page. How a thing looks or is stored is not a promise: a list of colours, a
@@ -128,6 +132,8 @@ Human file; format: `docs/contract_spec.md`.
 <one paragraph: what it is, for whom, on what platform>
 
 ## 2. Does and does not
+
+Does:
 - <what it offers, in words>
 
 Does not:
@@ -137,7 +143,7 @@ Does not:
 `<part>`. Nothing else from the repository.
 
 ## 4. <Theme>              (one section per theme, 4, 5, 6 …)
-<what we want and why>
+<what we want and why; then what each clause holds, with its number>
 - **C-4.1** <one checkable sentence>
 
 ## <n>. Behaviour

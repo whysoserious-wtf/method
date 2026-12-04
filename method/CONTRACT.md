@@ -5,7 +5,7 @@
 // C'est pas une redite ici le your mark ?
 // agent: it is, in the reader's head: it shows this line, then your mark again. The reader will show the second only when it differs from the file.
 
-Human file; format: `contract_spec.md`. The part is in `design`: ids may still change. Covers the review line, the review report, the copies check, the comment rule, this repository's gate and the checks that keep the pages true; the hooks have their own contract (`hooks/CONTRACT.md`).
+Human file; format: `contract_spec.md`. The part is in `design`: ids may still change. Covers the copies check, this repository's gate, the checks that keep the pages true, the comment rule, the review line and the review report; the hooks have their own contract (`hooks/CONTRACT.md`).
 
 ## 1. Role
 
@@ -60,7 +60,7 @@ The owner reviews the pages, never the code, so a page that says something false
 - **C-6.3** Every clause of a contract has one row in the table of the validation beside it. A clause with no row, a clause with two, a row naming a clause the contract lacks, or a contract with no validation beside it is red, named.
 - **C-6.4** Every by-hand step a row cites is a step of that validation's walk, or of the validation the row names. A step cited that is not there, written twice or already ticked is red, named.
 // ?!??
-// agent: done: cut in two clauses: every clause has its one row in the validation (C-10.3); every step a row cites exists (C-10.4).
+// agent: done: cut in two clauses: every clause has its one row in the validation (C-6.3); every step a row cites exists (C-6.4).
 
 ## 7. The comment rule
 

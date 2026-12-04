@@ -11,7 +11,7 @@
   "cases": [
     {
       "name": "a page never read",
-      "proves": "C-5.2",
+      "proves": "C-9.2",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the page"] } }
       ],
@@ -19,7 +19,7 @@
     },
     {
       "name": "a page read and unchanged",
-      "proves": "C-5.2, C-5.4",
+      "proves": "C-9.2, C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } }
       ],
@@ -27,7 +27,7 @@
     },
     {
       "name": "his mark of the evening committed the next morning",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the page"] } },
         { "at": "2026-11-11T08:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } }
@@ -36,7 +36,7 @@
     },
     {
       "name": "his mark of the evening committed the next morning, the hour in the record",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the page"] } },
         { "at": "2026-11-11T08:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } }
@@ -46,7 +46,7 @@
     },
     {
       "name": "a new page written and marked one evening, committed the next morning",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "at": "2026-11-11T08:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-10 · reviewed by the owner: 2026-11-10, ok", "", "- **C-1.1** a promise"] } }
@@ -55,7 +55,7 @@
     },
     {
       "name": "the writer's half of the review line reworded only",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by another writer 2026-11-12 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } }
@@ -64,7 +64,7 @@
     },
     {
       "name": "a change the afternoon after his mark of 14:00, the hour in the record",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "at": "2026-11-10T16:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page, changed in the afternoon"] } }
@@ -74,7 +74,7 @@
     },
     {
       "name": "the same change without a record: the end of his day, no change",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "at": "2026-11-10T16:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page, changed in the afternoon"] } }
@@ -83,7 +83,7 @@
     },
     {
       "name": "a record of another day than his mark: the end of his day",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "at": "2026-11-10T16:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page, changed in the afternoon"] } }
@@ -93,7 +93,7 @@
     },
     {
       "name": "a change two days after his mark",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page, reworded"] } }
@@ -102,7 +102,7 @@
     },
     {
       "name": "the text changed on disk, not committed yet",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page, reworked on disk"] } }
@@ -111,7 +111,7 @@
     },
     {
       "name": "blank lines and trailing spaces only",
-      "proves": "C-5.4",
+      "proves": "C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "a second line"] } },
         { "files": { "a/README.md": ["# a page   ", "", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "", "the page  ", "", "a second line\t", "", ""] } }
@@ -120,7 +120,7 @@
     },
     {
       "name": "a note of his added: no change, nothing answered",
-      "proves": "C-5.4, C-5.5",
+      "proves": "C-9.4, C-9.5",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?"] } }
@@ -129,7 +129,7 @@
     },
     {
       "name": "a note of his answered by the agent",
-      "proves": "C-5.5",
+      "proves": "C-9.5",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// agent: because of the promise; I can cut it"] } }
@@ -138,7 +138,7 @@
     },
     {
       "name": "his ok under the answer: read again, nothing answered",
-      "proves": "C-5.5",
+      "proves": "C-9.5",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
         { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// agent: because of the promise; I can cut it", "// ok"] } }
@@ -147,7 +147,7 @@
     },
     {
       "name": "an answer on a page never read, and one on a page changed: answered whatever else",
-      "proves": "C-5.5",
+      "proves": "C-9.5",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": {
           "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the page", "// a question", "// agent: an answer"],
@@ -162,7 +162,7 @@
     },
     {
       "name": "a note and an answer inside a fenced block are no thread",
-      "proves": "C-5.5",
+      "proves": "C-9.5",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "```", "// a comment of code", "// agent: written in code", "```"] } }
       ],
@@ -170,7 +170,7 @@
     },
     {
       "name": "a rework on disk after his to rework",
-      "proves": "C-5.2, C-5.4",
+      "proves": "C-9.2, C-9.4",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, to rework", "", "the page", "// shorter, please"] } },
         { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, to rework", "", "the page, shorter", "// shorter, please", "// agent: done, one line"] } }
@@ -179,7 +179,7 @@
     },
     {
       "name": "a word after his date that is no mark",
-      "proves": "C-5.2",
+      "proves": "C-9.2",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, understood", "", "the page"] } }
       ],
@@ -187,7 +187,7 @@
     },
     {
       "name": "a contract with a clause added",
-      "proves": "C-5.6",
+      "proves": "C-9.6",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 4. A theme", "", "- **C-4.1** the first promise", "- **C-4.2** the second promise", "", "a line of wording"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 4. A theme", "", "- **C-4.1** the first promise", "- **C-4.2** the second promise", "- **C-4.3** a third promise", "", "a line of wording"] } }
@@ -197,7 +197,7 @@
     },
     {
       "name": "a contract with a clause removed",
-      "proves": "C-5.6",
+      "proves": "C-9.6",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 4. A theme", "", "- **C-4.1** the first promise", "- **C-4.2** the second promise", "", "a line of wording"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 4. A theme", "", "- **C-4.1** the first promise", "", "a line of wording"] } }
@@ -207,7 +207,7 @@
     },
     {
       "name": "a contract with a clause reworded",
-      "proves": "C-5.6",
+      "proves": "C-9.6",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 4. A theme", "", "- **C-4.1** the first promise", "- **C-4.2** the second promise", "", "a line of wording"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 4. A theme", "", "- **C-4.1** the first promise, now wider", "- **C-4.2** the second promise", "", "a line of wording"] } }
@@ -217,7 +217,7 @@
     },
     {
       "name": "a contract with its wording changed only",
-      "proves": "C-5.6",
+      "proves": "C-9.6",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 4. A theme", "", "- **C-4.1** the first promise", "- **C-4.2** the second promise", "", "a line of wording"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": { "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 4. A theme", "", "- **C-4.1** the first promise", "- **C-4.2** the second promise", "", "a line of wording, reworded"] } }
@@ -227,7 +227,7 @@
     },
     {
       "name": "a page that is no contract says no clause",
-      "proves": "C-5.6",
+      "proves": "C-9.6",
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "- **C-4.1** a line that looks like a clause"] } },
         { "at": "2026-11-12T09:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "- **C-4.1** a line that looks like a clause, reworded"] } }
@@ -236,7 +236,7 @@
     },
     {
       "name": "the pages listed: the parts' three, docs, a tracked page with the line; none without it, none generated, none untracked",
-      "proves": "C-5.1",
+      "proves": "C-9.1",
       "table": ["parts:", "  a: { stage: design, edits: open, path: a }", "  b: { stage: design, edits: open, path: b }", "  c: { stage: design, edits: open, path: \"-\" }"],
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": {
@@ -262,7 +262,7 @@
     },
     {
       "name": "the rows and the summary: each state counted, an answered page by its text, an unknown mark apart",
-      "proves": "C-5.2, C-5.3",
+      "proves": "C-9.2, C-9.3",
       "table": ["parts:", "  a: { stage: design, edits: open, path: a }", "  b: { stage: design, edits: open, path: b }"],
       "steps": [
         { "at": "2026-11-10T10:00:00+01:00", "files": {

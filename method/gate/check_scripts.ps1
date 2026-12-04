@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Every script of the repository is one Windows PowerShell 5.1 reads as written, and it opens on its help
-    block (method/CONTRACT.md C-8.4).
+    block (method/CONTRACT.md C-5.4).
 
 .DESCRIPTION
     The scripts are the .ps1 files git tracks in the repository; in a folder where git tracks none (a copy

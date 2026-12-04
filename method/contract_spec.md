@@ -179,7 +179,7 @@ A step, as it reads:
 
 ```markdown
 - [ ] **H-2** The review report gives each document one row: its state, then your mark.
-  It proves C-5.1 and C-5.2: you see at a glance which documents wait for you.
+  It proves C-9.1 and C-9.2: you see at a glance which documents wait for you.
   1. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File method/checks/check_reviews.ps1 -Root target/walk-sample`.
      - See: one row a document. The three of `alpha` say `reviewed`, a day, `ok`.
   2. Read the last line.

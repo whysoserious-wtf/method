@@ -133,7 +133,7 @@ foreach ($c in @($data.cases)) {
     if (((Files $repo) -join "`n") -cne ($before -join "`n")) { $untouched = $false }
 }
 
-# The data's form over every case (C-5.7): each entry its fields, its words the report's.
+# The data's form over every case (C-9.7): each entry its fields, its words the report's.
 $missing = @($all | Where-Object { $e = $_; @($fields | Where-Object { -not $e.PSObject.Properties[$_] }).Count })
 Check 'the data: every entry holds its fields' (($all.Count -gt 0) -and ($missing.Count -eq 0)) (@($missing | ForEach-Object { $_.file }) -join ',')
 $words = @($all | Where-Object { ($_.state -notin 'reviewed', 'changed since', 'answered', 'never reviewed', 'no line') -or ($_.text -notin 'reviewed', 'changed since', 'never reviewed', 'no line') -or ($_.mark -notin 'read', 'ok', 'to rework', '-') })
@@ -146,7 +146,7 @@ $chg = @($all | Where-Object { ($_.text -eq 'changed since') -ne [bool] $_.chang
 Check 'the data: the day of the last change for a page changed, and for it only' ($chg.Count -eq 0) (@($chg | ForEach-Object { $_.file }) -join ',')
 $cl = @($all | Where-Object { [bool] $_.clauses -ne (($_.text -eq 'changed since') -and ((Split-Path -Leaf $_.file) -ceq 'CONTRACT.md')) -or ($_.wording_only -and -not $_.clauses) })
 Check 'the data: the clauses for a contract changed, and for it only' ($cl.Count -eq 0) (@($cl | ForEach-Object { $_.file }) -join ',')
-Check 'the report exits 0 whatever it finds (C-5.3)' (@($codes | Where-Object { $_ -ne 0 }).Count -eq 0) ($codes -join ',')
+Check 'the report exits 0 whatever it finds (C-9.3)' (@($codes | Where-Object { $_ -ne 0 }).Count -eq 0) ($codes -join ',')
 Check 'nothing written in the repository read' $untouched
 Check 'nothing of the repository read is run: its own review check never ran' (-not (Test-Path -LiteralPath $marker))
 

@@ -247,7 +247,7 @@ $script:tests['review cases'] = ('{0} checks' -f (Read-Count -Name 'review cases
 
 Test-Placeholders
 
-# A shipped page carries no history (method/CONTRACT.md C-4.5): the check's cases, then the check over every exported page.
+# A shipped page carries no history (method/CONTRACT.md C-8.5): the check's cases, then the check over every exported page.
 Invoke-Step -Name 'history (test_history.ps1, check_history.ps1)' -Script (Join-Path $repoRoot 'method\gate\test_history.ps1') -Arguments @('-Root', $repoRoot) -Capture
 $script:tests['history'] = ('{0} cases' -f (Read-Count -Name 'history (test_history.ps1, check_history.ps1)' -Pattern '^history: ALL GREEN \((\d+) cases\)'))
 
@@ -266,7 +266,7 @@ $script:tests['install'] = ('{0} cases' -f (Read-Count -Name 'install (test_inst
 Invoke-Step -Name 'new project (test_new_project.ps1)' -Script (Join-Path $repoRoot 'install\test_new_project.ps1') -Capture
 $script:tests['new project'] = ('{0} cases' -f (Read-Count -Name 'new project (test_new_project.ps1)' -Pattern '^new project: ALL GREEN \((\d+) cases\)'))
 
-# The pages stay true (method/CONTRACT.md section 10): no literal count, every path there, every clause covered.
+# The pages stay true (method/CONTRACT.md section 6): no literal count, every path there, every clause covered.
 foreach ($kind in 'counts', 'paths', 'coverage') {
     $name = 'pages: {0} (test_pages.ps1, check_pages.ps1)' -f $kind
     Invoke-Step -Name $name -Script (Join-Path $repoRoot 'method\gate\test_pages.ps1') -Arguments @('-Kind', $kind, '-Root', $repoRoot) -Capture
@@ -277,7 +277,7 @@ foreach ($kind in 'counts', 'paths', 'coverage') {
 Invoke-Step -Name 'lists walk (test_settings.ps1)' -Script (Join-Path $repoRoot 'lists\test_settings.ps1') -Capture
 $script:tests['lists walk'] = ('{0} cases' -f (Read-Count -Name 'lists walk (test_settings.ps1)' -Pattern '^lists walk: ALL GREEN \((\d+) cases\)'))
 
-# Every script read as Windows PowerShell 5.1 reads it, on its help block (method/CONTRACT.md C-8.4): the cases, then the check.
+# Every script read as Windows PowerShell 5.1 reads it, on its help block (method/CONTRACT.md C-5.4): the cases, then the check.
 Invoke-Step -Name 'scripts (test_scripts.ps1, check_scripts.ps1)' -Script (Join-Path $repoRoot 'method\gate\test_scripts.ps1') -Arguments @('-Root', $repoRoot) -Capture
 $script:tests['scripts'] = ('{0} cases' -f (Read-Count -Name 'scripts (test_scripts.ps1, check_scripts.ps1)' -Pattern '^scripts cases: ALL GREEN \((\d+) cases\)'))
 

@@ -34,7 +34,7 @@ This part is validated two ways:
      - See: `reviews: 19 file(s): 12 reviewed, 2 changed since, 5 never reviewed, 0 no line, 0 unknown mark`.
   3. Open `target/walk-sample/alpha/README.md` as text and read the line under its title.
      - See: written by the agent and a day, reviewed by the owner and a day, `ok`: the day and the mark its row gave.
-- [ ] **H-6** What waits for your read is judged on the page's text, by the report alone.
+- [ ] **H-5** What waits for your read is judged on the page's text, by the report alone.
   It proves C-4.4, C-5.4 and C-5.5: a page comes back to you when its words changed or when it answers you, never because a date or a commit moved.
   1. At the end of `target/walk-sample/alpha/README.md` add two lines, `// why this line?` then `// agent: an answer`, the colon right after the name with no space before it (that is how the report tells an answer of the agent's from a note of yours); save, then run `powershell -NoProfile -ExecutionPolicy Bypass -File method/checks/check_reviews.ps1 -Root target/walk-sample`.
      - See: the row of `alpha/README.md` says `answered`.
@@ -56,12 +56,6 @@ This part is validated two ways:
   It proves C-7.1 and C-7.2: comments stay short enough to be read, and a long one stops the project's gate with the place to fix.
   - Waits on: the sample holding a code file under a row of its table.
 
-## The feedback reader
-
-- [ ] **H-5** Your feedback notes are listed, marked read with their words and picture kept, and a closed month's read notes move to the archive.
-  It proves C-9.1 to C-9.4: every note of yours gets an answer on record before it is marked read, and nothing you wrote or captured is edited or deleted by the reading.
-  - Waits on: the sample holding a feedback folder with notes of two months.
-
 ## For the gate: one row a promise
 
 For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow what you run; this table follows the contract, promise by promise.
@@ -71,14 +65,14 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.1 | the review report (a file without it is `no line`) | H-2 |
 | C-4.2 | — | — |
 | C-4.3 | — | — |
-| C-4.4 | — | H-6 (a note of yours and its answer in a document) |
+| C-4.4 | — | H-5 (a note of yours and its answer in a document) |
 | C-4.5 | the gate's history step (step 8): the check over every exported page, and its cases · input (a pass number, a revision, a date, a quotation, a review line holding an update, a pass or a third date) and left alone (a review line with its two dates and the mark, a run log row, a code block) | H-1 |
 | C-4.6 | the gate's history step: 1 case · output (two threads counted, the step green) | H-1 (the count in the history line) |
 | C-5.1 | 3 checks · input (which pages are listed), and the gate's review step | H-2 |
 | C-5.2 | 7 checks · output (each state, each mark, a word that is no mark) | H-2 |
 | C-5.3 | 2 checks · output (the summary's counts, never a red) | H-2 |
-| C-5.4 | 13 checks · fixtures (the text changed, a mark committed the next morning, the review line reworded, blank lines only, the hour from the record and without one) | H-6 |
-| C-5.5 | 6 checks · fixtures (a note added, a note answered, his ok under the answer) | H-6 |
+| C-5.4 | 13 checks · fixtures (the text changed, a mark committed the next morning, the review line reworded, blank lines only, the hour from the record and without one) | H-5 |
+| C-5.5 | 6 checks · fixtures (a note added, a note answered, his ok under the answer) | H-5 |
 | C-5.6 | 9 checks · fixtures (a clause added, removed, reworded; the wording only) | H-2 |
 | C-5.7 | 8 checks · output (the data's form, nothing written, nothing of the repository read run) | — |
 | C-6.1 | each project's gate | H-3 |
@@ -92,10 +86,6 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-8.2 | — | H-1 |
 | C-8.3 | the gate's step 7 | — |
 | C-8.4 | the gate's step 16: 7 cases · input (an operator 5.1 lacks, an accent in UTF-8 without its mark, a script opening on code, one opening on # lines) and left alone (a clean script, the accent with its mark, `&&` inside a string); then the check over every script of the repository | — |
-| C-9.1 | the gate's step 3 (the reader's cases: the rows, the unread, the counts) | H-5 |
-| C-9.2 | the gate's step 3 | H-5 |
-| C-9.3 | — | H-5 |
-| C-9.4 | the gate's step 3 (the reader's cases: a read note of a closed month moved with its picture, an unread one and the current month kept, the root only listed) | H-5 |
 | C-10.1 | the gate's step 12: 5 cases · input (a count of cases in a quoted line, of steps in words) and left alone (a coverage kind's count, a count named right after it, a run log row and a code block); then the check over every exported page | — |
 | C-10.2 | the gate's step 13: 4 cases · input (a path there, a path missing, one read from the page's folder) and left alone (a placeholder, a pattern, `target/`, a machine's folder, a `kit: use` line); then the check over every exported page | — |
 | C-10.3 | the gate's step 14: 4 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows); then the check over every exported pair | — |

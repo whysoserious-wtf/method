@@ -30,7 +30,6 @@ method/
 ├── CONTRACT.md          what the method's checks promise
 ├── VALIDATION.md        how those promises are checked, step by step
 ├── contract_spec.md     how a part's README, CONTRACT and VALIDATION are written: the rules, three templates
-├── coding_conventions.md  the rules this repository's own scripts follow, and who holds each
 ├── review_line.md       the line under every title, and the notes under the text
 ├── status_header.yaml   the top of a table: the lines that say what each column means
 ├── design_review.md     how a screen or a page is designed on a canvas before it is built

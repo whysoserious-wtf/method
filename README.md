@@ -1,6 +1,6 @@
 # The method: building software with AI
 
-> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-03, to rework
+> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-04, ok
 
 A way to build software with AI: the owner leads and reads, an agent builds.
 

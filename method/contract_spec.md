@@ -1,6 +1,6 @@
 # Contract spec — how a part's three pages are written
 
-> written by Claude (Fable 5.1) 2026-09-22 · reviewed by the owner: not yet
+> written by Claude (Fable 5.1) 2026-09-22 · reviewed by the owner: 2026-12-05, to rework
 
 Every part carries three pages. The agent writes them and the owner reads the three, in this order: `README.md` (how the part is built), `CONTRACT.md` (what it promises), `VALIDATION.md` (how each promise is checked, and when it last passed). They are the owner's whole view of the part: the owner trusts it through them, without reading its code. So they are written for a person: short, true, in plain words. This page is their format: for each of the three, a template, then its rules.
 

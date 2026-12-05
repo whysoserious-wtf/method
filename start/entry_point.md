@@ -3,10 +3,14 @@
 > written by the agent 2026-10-25 · reviewed by the owner: not yet
 
 The files named here are the law; this page only explains them. The method is a way to build software with an AI: you lead, the AI builds. You say what a part must do and you read three pages of it; the AI writes the code, the tests and those pages, and works under rules that the tool enforces, not the prose. You do not click "yes" all day: what is safe runs, what is risky is refused before you see it, and the few things that must be asked are asked once. This page says the idea, what runs, what is refused and why, and how you check it yourself.
+// Ça ne se répète pas là ? Par rapport aux autres docs ?
+// agent: it does: this opening says again what the first page says, and section 1 what `method/README.md` and the guards' pages say. To cut when this page is reworked.
 
 In these pages the AI that leads the work with you is called the agent; any assistant can hold the role. The method is a template repository under the MIT license (`LICENSE`): "Use this template" makes your own repository, private and yours. MIT in one line: anyone may use, copy, change and redistribute it, the copyright line kept, no warranty (https://choosealicense.com/licenses/mit/).
 
 What travels is the method one setup turned into files: the working rules, the scars that became rules, the contract spec, the hooks, the lists, the gate. It imposes no rule of its own on your projects beyond its pages: every user patches their own scars into their own rules, in their own copy; the method is the first-aid box, the rules its first user already paid for.
+// Ça c'est bien pour expliquer ce que c'est, et ça vaut aussi pour lorisse.ai.
+// agent: kept as it is when this page is reworked, and taken for lorisse.ai's page on the method.
 
 ## 1. The idea, and the architecture in layers
 

@@ -66,19 +66,18 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.5 | — | H-3 |
 | C-5.1 | — | H-1 |
 | C-5.2 | — | H-1 |
-| C-5.3 | the gate's step 7 | — |
-| C-5.4 | the gate's step 16: 7 cases · input (an operator 5.1 lacks, an accent in UTF-8 without its mark, a script opening on code, one opening on # lines) and left alone (a clean script, the accent with its mark, `&&` inside a string); then the check over every script of the repository | — |
-| C-6.1 | the gate's step 12: 5 cases · input (a count of cases in a quoted line, of steps in words) and left alone (a coverage kind's count, a count named right after it, a run log row and a code block); then the check over every exported page | — |
-| C-6.2 | the gate's step 13: 4 cases · input (a path there, a path missing, one read from the page's folder) and left alone (a placeholder, a pattern, `target/`, a machine's folder, a `kit: use` line); then the check over every exported page | — |
-| C-6.3 | the gate's step 14: 4 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows); then the check over every exported pair | — |
-| C-6.4 | the gate's step 14: 3 cases · input (a step cited not there, a ticked step, a step of another page); then the check over every exported pair | — |
+| C-5.4 | the gate's step 15: 7 cases · input (an operator 5.1 lacks, an accent in UTF-8 without its mark, a script opening on code, one opening on # lines) and left alone (a clean script, the accent with its mark, `&&` inside a string); then the check over every script of the repository | — |
+| C-6.1 | the gate's step 11: 5 cases · input (a count of cases in a quoted line, of steps in words) and left alone (a coverage kind's count, a count named right after it, a run log row and a code block); then the check over every tracked page | — |
+| C-6.2 | the gate's step 12: 4 cases · input (a path there, a path missing, one read from the page's folder) and left alone (a placeholder, a pattern, `target/`, a machine's folder, a `kit: use` line); then the check over every tracked page | — |
+| C-6.3 | the gate's step 13: 4 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows); then the check over every tracked pair | — |
+| C-6.4 | the gate's step 13: 3 cases · input (a step cited not there, a ticked step, a step of another page); then the check over every tracked pair | — |
 | C-7.1 | each project's gate | H-4 |
 | C-7.2 | each project's gate | H-4 |
 | C-8.1 | the review report (a file without it is `no line`) | H-2 |
 | C-8.2 | — | — |
 | C-8.3 | — | — |
 | C-8.4 | — | H-5 (a note of yours and its answer in a document) |
-| C-8.5 | the gate's history step (step 8): the check over every exported page, and its cases · input (a pass number, a revision, a date, a quotation, a review line holding an update, a pass or a third date) and left alone (a review line with its two dates and the mark, a run log row, a code block) | H-1 |
+| C-8.5 | the gate's history step (step 7): the check over every tracked page, and its cases · input (a pass number, a revision, a date, a quotation, a review line holding an update, a pass or a third date) and left alone (a review line with its two dates and the mark, a run log row, a code block) | H-1 |
 | C-8.6 | the gate's history step: 1 case · output (two threads counted, the step green) | H-1 (the count in the history line) |
 | C-9.1 | 3 checks · input (which pages are listed), and the gate's review step | H-2 |
 | C-9.2 | 7 checks · output (each state, each mark, a word that is no mark) | H-2 |

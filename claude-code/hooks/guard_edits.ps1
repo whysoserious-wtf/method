@@ -7,11 +7,11 @@
     path is the longest prefix of the file, and answers with its `edits`: open -> silent;
     auto -> silent (open, and buildable by a scheduled run); locked -> refused, naming the row;
     ask -> a permission prompt the first time in a session, then silent for that row (a marker
-    under %LOCALAPPDATA%\lorisse-grants\edits-<repo>\<session>-<row>, the repo being the root
+    under %LOCALAPPDATA%\method-grants\edits-<repo>\<session>-<row>, the repo being the root
     folder's name). PostToolUse (-Grant): the edit went through, so the owner said yes: write
     the marker. A file under no row, or outside any repository with a status.yaml, is open.
     Under a locked row two additions are judged as an ask edit, with a marker of their own
-    (lorisse-grants\additions-<repo>\<session>-<row>): in the part's own VALIDATION.md, new rows
+    (method-grants\additions-<repo>\<session>-<row>): in the part's own VALIDATION.md, new rows
     at the end of the run log's table (the heading holding "Run log"), each with the header's
     number of cells; in its own CONTRACT.md, new `- ` items (with their indented lines) in the
     section whose heading holds "Wanted, not promised yet", a lone "none" there replaceable by
@@ -27,7 +27,7 @@
     under each. A script the lists let run without asking (an allow rule of claude-code/lists/settings.user.json
     of this hook's repository, or of a repository's own .claude/settings*.json, names it; read by
     data_folders.ps1 beside the hook) is asked whatever its row says, one marker for them all in a
-    session (lorisse-grants\scripts\<session>); under a locked row it is refused; the lists
+    session (method-grants\scripts\<session>); under a locked row it is refused; the lists
     unreadable, every script file is asked. A file inside a .git folder, or a worktree's .git file,
     is refused.
     The path is compared after full resolution (`..` resolved, case ignored); a path in a form
@@ -47,7 +47,7 @@
 #>
 param([switch]$Grant)
 $ErrorActionPreference = 'Stop'
-$GrantsRoot = Join-Path $env:LOCALAPPDATA 'lorisse-grants'
+$GrantsRoot = Join-Path $env:LOCALAPPDATA 'method-grants'
 # The repository of this hook (its lists name the scripts run without asking), and the lists' reader.
 # Either missing: the lists cannot be read, and every script file is asked (C-4.8).
 $HookRepo = $null

@@ -6,7 +6,7 @@
 .DESCRIPTION
     No folder is written in it: the repository is the folder this script runs from, found from its own
     place with every junction on the way followed (claude-code/hooks/repo_root.ps1), and the lists'
-    placeholders (<LORISSE>, <USER_SKILLS>) are written with it and with the skills folder below
+    placeholders (<METHOD>, <USER_SKILLS>) are written with it and with the skills folder below
     (claude-code/lists/placeholder.ps1), so a clone in any folder installs with no line edited.
     The skills installed are the folders of claude-code/skills/ that hold a SKILL.md and a CONTRACT.md: a
     skill with its three documents.
@@ -30,7 +30,7 @@ $skills = Join-Path $claude 'skills'
 $commands = Join-Path $claude 'commands'
 $settings = Join-Path $claude 'settings.json'
 $backup = $settings + '.bak'
-$first = $settings + '.before-lorisse'
+$first = $settings + '.before-method'
 # The skills: every folder of the repository's claude-code/skills/ holding its SKILL.md and its contract, by name.
 $names = @(Get-ChildItem -LiteralPath (Join-Path $repo 'claude-code\skills') -Directory -ErrorAction SilentlyContinue | Where-Object { (Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md')) -and (Test-Path -LiteralPath (Join-Path $_.FullName 'CONTRACT.md')) } | ForEach-Object { $_.Name.ToLowerInvariant() } | Sort-Object)
 $repoFwd = $repo.Replace('\', '/')
@@ -148,8 +148,10 @@ $keepFirst = $theirs -and -not (Test-Path -LiteralPath $first)
 # The user's keys: those of the file found when it is theirs, else those of the first copy kept earlier.
 $userNames = @()
 if ($theirs -and $foundMembers) { $userNames = @($foundMembers | ForEach-Object { $_.name }) }
-elseif (Test-Path -LiteralPath $first -PathType Leaf) {
-    $firstText = [IO.File]::ReadAllText($first)
+elseif ((Test-Path -LiteralPath $first -PathType Leaf) -or (Test-Path -LiteralPath ($settings + '.before-lorisse') -PathType Leaf)) {
+    # The first copy, else the one an install of the old name kept (settings.json.before-lorisse).
+    $firstFile = if (Test-Path -LiteralPath $first -PathType Leaf) { $first } else { $settings + '.before-lorisse' }
+    $firstText = [IO.File]::ReadAllText($firstFile)
     if (Read-Object $firstText) { try { $userNames = @(Get-JsonMembers $firstText | ForEach-Object { $_.name }) } catch { } }
 }
 
@@ -174,7 +176,8 @@ if ($foundMembers) {
             $listsEnvText = Get-Raw $text $ours
             $listsEnv = Get-JsonMembers $listsEnvText
             $foundEnv = Get-JsonMembers $raw
-            $theirsOnly = @($foundEnv | Where-Object { -not (Find-Member $listsEnv $_.name) })
+            # The install's own values under their old names (LORISSE_*) are the install's too: replaced, never carried.
+            $theirsOnly = @($foundEnv | Where-Object { -not (Find-Member $listsEnv $_.name) -and $_.name -cnotmatch '^LORISSE_(PUSH_REPOS|DATA_FOLDERS|DOC_HOSTS)$' })
             if (-not $theirsOnly.Count) { continue }
             $parts = @($listsEnv | ForEach-Object { $listsEnvText.Substring($_.start, $_.end - $_.start) })
             $parts += @($theirsOnly | ForEach-Object { $raw.Substring($_.start, $_.end - $_.start) })

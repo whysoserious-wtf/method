@@ -28,7 +28,7 @@ parts:
 #                         in a worktree; the owner merges or deletes the branch
 #                ask    → the first edit under the path in a session is a permission prompt;
 #                         the owner's yes covers the row for that session (the hook keeps a
-#                         marker under %LOCALAPPDATA%\lorisse-grants)
+#                         marker under %LOCALAPPDATA%\method-grants)
 #                locked → refused, whatever the request; only this row unlocks it. A feature on
 #                         a locked part is a design pass first (the contract clause, the
 #                         VALIDATION step, then the code and its tests), never a patch.
@@ -45,7 +45,7 @@ parts:
 #   changed:    the date this row last changed
 #   path:        what the hook guards; a file under no row is open
 #   method:      r<n>, the method's revision the part was last aligned to (the `revision:` line
-#                of lorisse/method/README.md); absent = never aligned, the page shows it behind
+#                of the method's method/README.md); absent = never aligned, the page shows it behind
 #   review:      the owner's mark on each of the part's three documents, one word each
 #                (read, ok, to rework, not yet); written by his reader on his click;
 #                the pages' review lines stay the source

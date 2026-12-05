@@ -6,11 +6,11 @@
 .DESCRIPTION
     The sources name no folder of a machine. Two placeholders stand for the two folders the install knows
     when it runs:
-      <LORISSE>      the repository the install runs from (the clone, wherever it is)
+      <METHOD>       the repository the install runs from (the clone, wherever it is)
       <USER_SKILLS>  the user-level skills folder the install makes its junctions in (~/.claude/skills)
     Each is written in the slash style written around it: followed by a backslash, the Windows form with
-    backslashes (C:\x\lorisse); right after a slash, that slash included, the Git Bash form (/c/x/lorisse);
-    else the Windows form with forward slashes (C:/x/lorisse). In a shell text (a rule `Bash(...)` or
+    backslashes (C:\x\method); right after a slash, that slash included, the Git Bash form (/c/x/method);
+    else the Windows form with forward slashes (C:/x/method). In a shell text (a rule `Bash(...)` or
     `PowerShell(...)`, a hook's command, a call of claude-code/lists/everyday_calls.txt), a word holding a placeholder
     whose folder holds a space is put between double quotes, unless a double quote opens it already, so
     the written call is one a shell runs and the rule the text that call is.
@@ -25,7 +25,7 @@
     Windows PowerShell 5.1. Reads and writes nothing. The source stays ASCII.
 #>
 
-$ListsPlaceholders = @('<LORISSE>', '<USER_SKILLS>')
+$ListsPlaceholders = @('<METHOD>', '<USER_SKILLS>')
 
 # A folder in one of the three styles: 'back' (C:\x), 'bash' (/c/x), else forward (C:/x).
 function ConvertTo-FolderStyle([string] $Folder, [string] $Style) {
@@ -37,7 +37,7 @@ function ConvertTo-FolderStyle([string] $Folder, [string] $Style) {
 
 # One line, the placeholders written; -Shell quotes a word whose folder holds a space.
 function Expand-ListsLine([string] $Text, [string] $Repo, [string] $Skills, [switch] $Shell) {
-    $values = @{ '<LORISSE>' = $Repo; '<USER_SKILLS>' = $Skills }
+    $values = @{ '<METHOD>' = $Repo; '<USER_SKILLS>' = $Skills }
     foreach ($token in $ListsPlaceholders) {
         $folder = $values[$token]
         if (-not $folder -or $Text.IndexOf($token) -lt 0) { continue }

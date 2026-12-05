@@ -16,9 +16,10 @@
       CLAUDE.md                   the dev guide: what to read first, the method and its revision, the
                                   review line and the notes, the gate, the passes, nothing pushed unasked
       docs/contract_spec.md       a copy of method/contract_spec.md
+      docs/review_line.md         a copy of method/review_line.md
       scripts/                    a copy of each file of method/checks/ and of the feedback reader
                                   (claude-code/skills/feedback/scripts/read_feedback.ps1); comment_paths.txt
-                                  with no path yet; verify.ps1, the gate (claude-code/install/project/verify.ps1)
+                                  with no path yet; verify.ps1, the gate (start/project/verify.ps1)
       scripts/hooks/guard_edits.ps1  a copy of claude-code/hooks/guard_edits.ps1, wired in .claude/settings.json
                                   before an edit and after it
       .gitignore, .gitattributes  target/ and .claude/worktrees/ ignored; line endings by git (text=auto)
@@ -40,7 +41,7 @@
     writes nothing, and ends on `nothing written`.
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/install/new-project.ps1 -Path ../my-project -Name my-project
+    powershell -NoProfile -ExecutionPolicy Bypass -File start/new-project.ps1 -Path ../my-project -Name my-project
 
 .NOTES
     Windows PowerShell 5.1. No download. The source stays ASCII. Exit 0 when the project is ready (or the
@@ -53,9 +54,9 @@ param(
     [switch] $Preview
 )
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '..\hooks\repo_root.ps1')
-# The script sits in claude-code/install/: the repository is two levels up.
-$repo = Split-Path -Parent (Split-Path -Parent (Resolve-RealPath $PSScriptRoot))
+. (Join-Path $PSScriptRoot '..\claude-code\hooks\repo_root.ps1')
+# The script sits in start/: the repository is one level up.
+$repo = Split-Path -Parent (Resolve-RealPath $PSScriptRoot)
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
 function Stop-Refused([string] $why) {
@@ -79,13 +80,14 @@ if (Test-Path -LiteralPath $folder -PathType Leaf) { Stop-Refused ('{0} is a fil
 # The method's pieces, read here and now.
 $method = Join-Path $repo 'method'
 $spec = Join-Path $method 'contract_spec.md'
+$reviewLine = Join-Path $method 'review_line.md'
 $header = Join-Path $method 'status_header.yaml'
 $readme = Join-Path $method 'README.md'
 $guard = Join-Path $repo 'claude-code\hooks\guard_edits.ps1'
 $checks = Join-Path $method 'checks'
 $reader = Join-Path $repo 'claude-code\skills\feedback\scripts\read_feedback.ps1'
 $gate = Join-Path $PSScriptRoot 'project\verify.ps1'
-foreach ($piece in @($spec, $header, $readme, $guard, $reader, $gate)) {
+foreach ($piece in @($spec, $reviewLine, $header, $readme, $guard, $reader, $gate)) {
     if (-not (Test-Path -LiteralPath $piece -PathType Leaf)) { Stop-Refused ('the method''s piece {0} is not here' -f $piece) }
 }
 $checkFiles = @()
@@ -152,8 +154,8 @@ $guide = @(
     '',
     '## The rules',
     '',
-    ('- **The method**: this repository follows the method''s revision {0}. A part is a folder with README, CONTRACT, VALIDATION on top, written by `docs/contract_spec.md`; `status.yaml` is the table, and its `edits` column is enforced on every edit by `scripts/hooks/guard_edits.ps1`, wired in `.claude/settings.json`. The method''s copies (`docs/contract_spec.md`, the method''s scripts in `scripts/`, the edit guard, the comment lines of `status.yaml`) are compared by the gate; a copy that differs is ported from the method, never mended here.' -f $revision),
-    ('- **The review line**: under every page''s title, `> written by <who> <date> {0} reviewed by the owner: <not yet, or his date and his word>`. Only the owner writes his mark.' -f [char] 0x00B7),
+    ('- **The method**: this repository follows the method''s revision {0}. A part is a folder with README, CONTRACT, VALIDATION on top, written by `docs/contract_spec.md`; `status.yaml` is the table, and its `edits` column is enforced on every edit by `scripts/hooks/guard_edits.ps1`, wired in `.claude/settings.json`. The method''s copies (`docs/contract_spec.md`, `docs/review_line.md`, the method''s scripts in `scripts/`, the edit guard, the comment lines of `status.yaml`) are compared by the gate; a copy that differs is ported from the method, never mended here.' -f $revision),
+    ('- **The review line**: under every page''s title, `> written by <who> <date> {0} reviewed by the owner: <not yet, or his date and his word>`, as `docs/review_line.md` says. Only the owner writes his mark.' -f [char] 0x00B7),
     '- **The notes**: a `// ` line of the owner''s in a page is a note; the answer goes right under it on a `// agent: ` line, the two one thread, his never removed; `// ok` under the answer is his go.',
     '- **The gate**: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` at the repository root, its last line `green` before any commit. The project''s own checks go at the place marked in it.',
     '- **A pass** works in its own worktree, `.claude/worktrees/<name>` inside this repository, on its branch `agent/<name>`, one part at a time, and commits once when the gate is green. At the merge its worktree is removed and its branch deleted.',
@@ -204,6 +206,7 @@ Add-Text 'CONTRACT.md' $pages['CONTRACT']
 Add-Text 'VALIDATION.md' $pages['VALIDATION']
 Add-Text 'CLAUDE.md' $guideText
 Add-Copy 'docs/contract_spec.md' $spec
+Add-Copy 'docs/review_line.md' $reviewLine
 foreach ($f in $checkFiles) { Add-Copy ('scripts/' + $f.Name) $f.FullName }
 Add-Copy 'scripts/read_feedback.ps1' $reader
 Add-Text 'scripts/comment_paths.txt' "# The paths the short-comment rule sweeps beside the table's parts (scripts/check_comments.ps1), one a line.`n"

@@ -1,11 +1,10 @@
 <#
 .SYNOPSIS
-    A page the kit ships carries no history: no pass number, no revision number, no date, no quotation of
-    the owner, over every markdown file of `$fromLorisse` in start/export-kit.ps1 (in a repository made from
-    the kit, which has no export: every markdown file but me/, target/ and vscode/).
+    A page of the repository carries no history: no pass number, no revision number, no date, no quotation
+    of the owner, over every tracked markdown file but those under me/, target/ and vscode/.
 
 .DESCRIPTION
-    Reads each exported .md file and looks, line by line, for:
+    Reads each tracked .md file and looks, line by line, for:
       pass       `pass <n>`, `passes <n>` (a pass number)
       revision   `since r<n>`, `(r<n>)`, `the method's r<n>`
       date       `20yy-mm-dd`
@@ -24,7 +23,7 @@
     The repository to read. Default: the one this script sits in (two levels up).
 
 .PARAMETER Paths
-    The files to read, relative to Root, in place of the kit's list (the cases use it).
+    The files to read, relative to Root, in place of the tracked files (the cases use it).
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/check_history.ps1
@@ -55,11 +54,10 @@ $kinds = [ordered]@{
     'words'    = '(?i)\b(the owner''s|his) words?(\)|:\s*' + $q + '|,\s*' + $q + ')|\bin (his|the owner''s) words,\s*' + $q + '|\((the owner|Owner),\s*(20\d\d|' + $q + ')'
 }
 
-# The files the kit exports, as the gate reads them (pages_lib.ps1; in a repository made from the kit, every text
-# file but me/, target/ and vscode/); the markdown ones are read below.
+# The repository's tracked files, as the page checks read them (pages_lib.ps1); the markdown ones are read below.
 . (Join-Path $PSScriptRoot 'pages_lib.ps1')
-$files = if ($Paths) { $Paths } else { Get-KitFiles $repoRoot }
-if (-not $files) { Write-Host 'history: no $fromLorisse table in start/export-kit.ps1, and no markdown file'; exit 1 }
+$files = if ($Paths) { $Paths } else { Get-PageFiles $repoRoot }
+if (-not $files) { Write-Host 'history: no file to read'; exit 1 }
 $files = @($files | Where-Object { $_ -match '\.md$' })
 
 # The review line: its two allowed dates taken out (the writer's, the owner's read), then any of these is history.

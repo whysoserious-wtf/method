@@ -873,7 +873,7 @@ Put (Join-Path $cv 'data/x.csv') @(1..50 | ForEach-Object { "$_,$_" })
 CommitAt $cv '2026-11-18T10:00:00+01:00'
 $vc = ViewOf $cv
 Check 'no name: in the road file: the name shown is the repository''s folder' ($vc -and $vc.project.name -eq 'csv') $(if ($vc) { $vc.project.name } else { 'no view' })
-Check 'no agent: in the road file: the agent''s name is the agent, the kit''s one name' ($vc -and ($vc.agent -eq 'the agent') -and ($vc.by -eq 'the agent')) $(if ($vc) { '{0} {1}' -f $vc.agent, $vc.by } else { 'no view' })
+Check 'no agent: in the road file: the agent''s name is the agent, one name everywhere' ($vc -and ($vc.agent -eq 'the agent') -and ($vc.by -eq 'the agent')) $(if ($vc) { '{0} {1}' -f $vc.agent, $vc.by } else { 'no view' })
 Check 'a CSV committed counts no line, in the tree and in the weeks alike' ($vc -and ($vc.tree.total -eq 2) -and (@($vc.growth)[-1].total -eq 2)) $(if ($vc) { 'tree {0}, last week {1}' -f $vc.tree.total, @($vc.growth)[-1].total } else { 'no view' })
 
 # the tokens: a cache write priced by its kind, a pass priced by its exact model, a message in two transcripts counted

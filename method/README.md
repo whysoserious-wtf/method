@@ -22,25 +22,25 @@ The pages an owner reads sit at the root of the folder; the scripts sit in `chec
 
 ```
 method/
-├── README.md            this page
-├── CONTRACT.md          what the method's checks promise
-├── VALIDATION.md        how those promises are checked, step by step
-├── contract_spec.md     how a part's README, CONTRACT and VALIDATION are written: the rules, three templates
-├── review_line.md       the line under every title, and the notes under the text
-├── status_header.yaml   the top of a table: the lines that say what each column means
 ├── checks/
-│   ├── check_reviews.ps1      the review report, the one judge: one row per page, its state, the owner's word; -Json for its data
-│   ├── test_reviews.ps1       its cases, run by the gate
-│   ├── review_cases.json      the same cases as data, for a reader that cannot run the script
 │   ├── check_comments.ps1     the short-comment rule on the code
-│   └── check_method.ps1       compares a project's copies with this folder, prints the revision
-├── gate/                this repository's own gate; a project has its own, started from the example project's
-│   ├── verify.ps1       every check in one command
+│   ├── check_method.ps1       compares a project's copies with this folder, prints the revision
+│   ├── check_reviews.ps1      the review report, the one judge: one row per page, its state, the owner's word; -Json for its data
+│   ├── review_cases.json      the same cases as data, for a reader that cannot run the script
+│   └── test_reviews.ps1       its cases, run by the gate
+├── gate/                this repository's own gate; a project gets its own from start/new-project.ps1
+│   ├── check_colours.ps1  no colour outside the stylesheet's tokens
 │   ├── check_history.ps1 · test_history.ps1   a page carries no history, and its cases
 │   ├── check_pages.ps1 · test_pages.ps1       a page stays true: no literal count, every path there, every clause covered
 │   ├── check_scripts.ps1 · test_scripts.ps1   every script read as Windows PowerShell 5.1 reads it, on its help block, and its cases
-│   ├── pages_lib.ps1    what the page checks and the gate share: the files, the paths
-│   └── check_colours.ps1  no colour outside the stylesheet's tokens
+│   ├── pages_lib.ps1    what the page checks share: the tracked files, the paths
+│   └── verify.ps1       every check in one command
+├── contract_spec.md     how a part's README, CONTRACT and VALIDATION are written: the rules, three templates
+├── CONTRACT.md          what the method's checks promise
+├── README.md            this page
+├── review_line.md       the line under every title, and the notes under the text
+├── status_header.yaml   the top of a table: the lines that say what each column means
+└── VALIDATION.md        how those promises are checked, step by step
 ```
 
 The guards, for Claude Code (one command per call, the edit guard, the asks log), sit in `claude-code/hooks/`, with their own three pages; the two process pages, how a screen is reviewed on a canvas and the feedback key an app carries, sit in `practices/`.
@@ -49,17 +49,17 @@ This folder is a part like any other, so it has its own three pages: its `CONTRA
 
 ## What a project takes from this folder
 
-A project that follows the method does not point at this folder: it carries its own copy of each piece it uses. So it keeps working when this repository changes, and a check says when a copy has fallen behind.
+A project that follows the method does not point at this folder: it carries its own copy of each piece it uses, and `start/new-project.ps1` puts each in place. So it keeps working when this repository changes, and a check says when a copy has fallen behind.
 
 | Piece | What a project does with it |
 |---|---|
 | `contract_spec.md` | copies it as `docs/contract_spec.md` |
 | `status_header.yaml` | puts its lines at the top of its own `status.yaml`; the rows are the project's |
-| `review_line.md` | uses it as it is: nothing to copy |
+| `review_line.md` | copies it as `docs/review_line.md` |
 | the scripts of `checks/` | copies them to `scripts/`; its own swept paths go in `scripts/comment_paths.txt` |
 | the feedback reader, `read_feedback.ps1` (in the `/feedback` skill's `scripts/`, under `claude-code/skills/feedback/scripts/`) | copies it to `scripts/` |
 | `claude-code/hooks/guard_edits.ps1` | copies it to `scripts/hooks/` and wires it in `.claude/settings.json`, before an edit and after it; the other two guards are set for the whole machine by `claude-code/install/` |
-| `gate/verify.ps1` | does not copy it: a project starts from the example project's gate (`start/example-project/scripts/verify.ps1`), which runs the review report and the copies check, and adds its own checks |
+| `gate/verify.ps1` | does not copy it: a project gets its own gate from `start/new-project.ps1` (`start/project/verify.ps1`), which runs the review report and the copies check, and adds its own checks |
 | `practices/design_review.md`, `practices/feedback.md` | reads them: nothing to copy |
 
 A piece is copied whole, never edited in place. The copies check says, for each, `same`, `differs`, `missing here` or `missing in the method`: a `differs` is a port waiting, or a rule to bring here. A rule learned in a project is written here first, then ported.

@@ -108,7 +108,7 @@
     name and its globs, the first match wins; without the key rust, front, docs, yaml, scripts; `other` last. Left out
     of every count: what git ignores, the worktrees, target/, node_modules/, dist/ and the lock files (areas.ps1).
 
-    With -Public only, the placeholders of start/placeholders.psd1 (kit/ in an older layout) are applied to every string of the
+    With -Public only, the placeholders of the data file -NamesFile names are applied to every string of the
     object (the `replace` pairs in order, ignoring case); then any `watch` word left anywhere stops the generation,
     the word and the file (or the key) named, nothing written. Without -Public the repository's words stay as they are.
 
@@ -118,8 +118,11 @@
     Write target/project_page.html: the template with its sample data replaced by the data. The default when
     neither switch is given.
 .PARAMETER Public
-    The copy for the site: `public` is true in the data, and the kit's placeholders replace the private names (a
-    watched word left stops the generation). Nothing of me/ is on either copy.
+    The copy for the site: `public` is true in the data, and the placeholders of -NamesFile replace the private
+    names (a watched word left stops the generation). Nothing of me/ is on either copy.
+.PARAMETER NamesFile
+    A PowerShell data file holding `replace` (pairs, a name and what stands for it) and `watch` (the names that must
+    not be left), read with -Public only. Empty (the default): no placeholder applies. Read from the caller's folder.
 .PARAMETER NoTokens
     Do not run page/usage.ps1 and page/passes.ps1: read their last JSON when there is one.
 .PARAMETER Open
@@ -129,7 +132,7 @@
     when a copy of this script runs from elsewhere (the VS Code extension's media/page/): the
     template, the stylesheet, the two token scripts, their rates, the areas and the review check are still found
     beside the script (the check, else method/checks/ of the repository the script lives in). Nothing of the
-    repository read is run. In a repository without start/ or kit/ no placeholder applies. Read from the caller's folder.
+    repository read is run. Read from the caller's folder.
 .PARAMETER Out
     The folder written in place of the repository's target/ (the JSON, the page, the two token logs), so another
     repository's page is made without a file written into it. Empty (the default): <Root>/target. Read from the
@@ -150,7 +153,8 @@ param(
     [switch] $NoTokens,
     [switch] $Open,
     [string] $Root = '',
-    [string] $Out = ''
+    [string] $Out = '',
+    [string] $NamesFile = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -161,6 +165,8 @@ $script:emDash = [string] [char] 0x2014
 # Every path given is read from the caller's folder, before the script moves into the repository it reads.
 if ($Root) { $root = (Resolve-Path -LiteralPath $Root).Path } else { $root = Split-Path -Parent $PSScriptRoot }
 if ($Out) { $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out) }
+$placeholdersFile = ''
+if ($NamesFile) { $placeholdersFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($NamesFile) }
 Set-Location $root
 # .NET's own calls ([IO.File]) read a relative path from the process's folder: it follows the script's.
 [Environment]::CurrentDirectory = $root
@@ -182,7 +188,7 @@ function Inside([string] $rel) {
 # The agent's own folder: no row in status.yaml, never on the page (the tree counts its lines).
 $private = @('me/')
 $placeholders = @{ replace = @(); watch = @() }
-foreach ($k in 'start\placeholders.psd1', 'kit\placeholders.psd1') { if (-not $placeholders.watch.Count -and (Test-Path -LiteralPath (Join-Path $root $k))) { $placeholders = Import-PowerShellDataFile -LiteralPath (Join-Path $root $k) } }
+if ($placeholdersFile -and (Test-Path -LiteralPath $placeholdersFile -PathType Leaf)) { $placeholders = Import-PowerShellDataFile -LiteralPath $placeholdersFile }
 
 # Git's output, read as UTF-8, with its paths unquoted (a tracked `mu.docx`, its first letter the micro sign, comes back as `"\302\265.docx"` under
 # git's default core.quotepath, and Test-Path refuses the quote): every call passes `-c core.quotepath=off`, the
@@ -272,7 +278,7 @@ if ($common) {
     if ((Split-Path -Leaf $common) -eq '.git') { $name = Split-Path -Leaf (Split-Path -Parent $common) }
 }
 # The name shown and the agent's name: the road file's keys `name:` and `agent:` (`road.yaml`, else `docs/road.yaml`);
-# without them the folder's name above and the agent (the kit's rule: one name everywhere).
+# without them the folder's name above and the agent (one name everywhere).
 $agent = 'the agent'
 foreach ($rel in @('road.yaml', 'docs/road.yaml')) {
     if (-not (Test-Path -LiteralPath $rel -PathType Leaf)) { continue }

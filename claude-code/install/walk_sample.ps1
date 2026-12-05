@@ -79,7 +79,7 @@ $pointer = @(
     '---',
     'description: The disk keeper: what the builds weigh, and prune what is safe',
     '---',
-    'Read `C:\software\lorisse\.claude\commands\disk.md` and follow it exactly.',
+    'Read `C:\software\method\.claude\commands\disk.md` and follow it exactly.',
     ''
 ) -join "`r`n"
 [IO.File]::WriteAllText((Join-Path $walk 'commands\disk.md'), $pointer, (New-Object System.Text.UTF8Encoding $true))

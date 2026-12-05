@@ -15,9 +15,9 @@ How a screen or a page is designed with the owner before it is built. It is a st
 
 ## The colours
 
-Synced with the kit's roles (`page/lorisse.css`), one added for the canvas.
+Synced with the roles of the project page's stylesheet (`page/lorisse.css`), one added for the canvas.
 
-| Colour | On a sticky | The kit's role |
+| Colour | On a sticky | The stylesheet's role |
 |---|---|---|
 | blue | decided and drawn | ok, selection, primary |
 | orange | a question for the owner, not settled | attention, running |
@@ -25,7 +25,7 @@ Synced with the kit's roles (`page/lorisse.css`), one added for the canvas.
 | purple | booked for a later pass, not drawn | none: added for the canvas |
 | gray | information: what changed in this version, an answer to a comment, the legend | none: the muted text |
 
-The kit's yellow-green (a warning) and its verdict green are not sticky colours: a sticky never says pass or fail.
+The stylesheet's yellow-green (a warning) and its verdict green are not sticky colours: a sticky never says pass or fail.
 
 ## A round
 

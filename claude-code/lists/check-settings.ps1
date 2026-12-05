@@ -16,13 +16,13 @@
     the shell hook and the edit guard on PreToolUse, each blocking on its own failure) and each
     hook file exists; the kinds the asks hook never grants are each in its list and named in the
     ask, deny or hard_deny lists (a git call given a configuration aside: the shell hook asks for it
-    itself), the data folders named once in env.LORISSE_DATA_FOLDERS, read by the hook, each named
+    itself), the data folders named once in env.METHOD_DATA_FOLDERS, read by the hook, each named
     in deny or hard_deny too; the layer's own files are under `ask` rows of status.yaml; and every line
     of claude-code/lists/everyday_calls.txt gets the verdict it expects from the rules, matched as Claude Code
     matches them, and the shell hook together. Prints one line per finding and exits 1; or
     "settings: N checks green" and exits 0. Run by claude-code/install/sync-claude.ps1, which installs nothing
     on a finding, and by the gate.
-    The lint reads the file as the install writes it: the placeholders <LORISSE> and <USER_SKILLS>
+    The lint reads the file as the install writes it: the placeholders <METHOD> and <USER_SKILLS>
     written by claude-code/lists/placeholder.ps1 with the folders given (-Folder, -Skills), so what is checked
     is what lands on the machine. It also checks that the source names its repository only by the
     placeholder, that a rule naming a skill's script in the repository's folder has its twin in
@@ -30,7 +30,7 @@
     install or the grant (a script there is no prompt's business).
 
 .PARAMETER Folder
-    The repository written for <LORISSE>. Default: the repository this script sits in, at its real
+    The repository written for <METHOD>. Default: the repository this script sits in, at its real
     place (any junction on its way followed).
 .PARAMETER Skills
     The user-level skills folder written for <USER_SKILLS>. Default: ~/.claude/skills.
@@ -61,15 +61,15 @@ try { $s = (Expand-ListsJson $raw $Folder $Skills) | ConvertFrom-Json }
 catch { $m = ($_.Exception.Message -split "`r?`n")[0]; if ($m.Length -gt 200) { $m = $m.Substring(0, 200) + $ellipsis }; Write-Output ("settings: not valid JSON: {0}" -f $m); exit 1 }
 $checks++
 
-# No fixed folder: the source names its repository only as <LORISSE>, in no spelling of the folder.
+# No fixed folder: the source names its repository only as <METHOD>, in no spelling of the folder.
 $checks++
 foreach ($form in @($fwdFolder, $Folder.Replace('/', '\'), (ConvertTo-FolderStyle $Folder 'bash'))) {
     $esc = $form.Replace('\', '\\')
     $hit = $false
     foreach ($f in @($form, $esc)) { if ([regex]::IsMatch($raw, [regex]::Escape($f) + '(?![A-Za-z0-9_.-])', 'IgnoreCase')) { $hit = $true } }
-    if ($hit) { $findings += ('placeholder: the source names the folder {0}; write <LORISSE>' -f $form) }
+    if ($hit) { $findings += ('placeholder: the source names the folder {0}; write <METHOD>' -f $form) }
 }
-if ($raw.IndexOf('<LORISSE>') -lt 0) { $findings += 'placeholder: the source holds no <LORISSE>' }
+if ($raw.IndexOf('<METHOD>') -lt 0) { $findings += 'placeholder: the source holds no <METHOD>' }
 
 # The twins: the Bash tool and the PowerShell tool are two tools; a rule covers one.
 $ask = @($s.permissions.ask)
@@ -96,7 +96,7 @@ foreach ($r in $deny) {
 # yes given ahead; the ask list names each on both shells in the prefix form.
 foreach ($script in 'claude-code/install/sync-claude.ps1', 'claude-code/hooks/grant.ps1') {
     $checks++
-    $line = Expand-ListsLine ('powershell -NoProfile -ExecutionPolicy Bypass -File <LORISSE>/{0} *' -f $script) $Folder $Skills -Shell
+    $line = Expand-ListsLine ('powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/{0} *' -f $script) $Folder $Skills -Shell
     foreach ($shell in @('Bash', 'PowerShell')) {
         if ($ask -notcontains ('{0}({1})' -f $shell, $line)) { $findings += ('ask: {0} is not in the {1} ask list in the prefix form' -f $script, $shell) }
     }
@@ -162,7 +162,7 @@ foreach ($r in $allow) {
     if (-not (Test-Path -LiteralPath $onDisk)) { $findings += ('allow: {0} names {1}, which does not exist' -f $r, $onDisk) }
 }
 
-# A skill's script in both folders: a rule naming <LORISSE>/claude-code/skills/<name>/... has its twin
+# A skill's script in both folders: a rule naming <METHOD>/claude-code/skills/<name>/... has its twin
 # naming <USER_SKILLS>/<name>/... (the same tool, the same quoting), and back, since the text a skill's
 # call carries may be the junction's path or the repository's.
 $inRepo = $fwdFolder + '/claude-code/skills/'
@@ -245,16 +245,16 @@ foreach ($k in $kinds) {
     if ($never -and $never -notmatch $k.hook) { $findings += ('never: {0} is not in asks.ps1''s list' -f $k.name) }
     if ($settingsText -notmatch $k.settings) { $findings += ('never: {0} is not named in ask, deny or hard_deny' -f $k.name) }
 }
-# The data folders are named once, in env.LORISSE_DATA_FOLDERS (`;` between them, an empty value naming none): the
+# The data folders are named once, in env.METHOD_DATA_FOLDERS (`;` between them, an empty value naming none): the
 # asks hook reads them there, so the value must be present, and each folder is named in the deny or hard_deny
 # lists too, by its path or its name. No folder name sits in the hook's pattern.
 $checks++
-$hasData = $s.env -and ($s.env.PSObject.Properties.Name -contains 'LORISSE_DATA_FOLDERS')
-if (-not $hasData) { $findings += 'never: a data folder: env.LORISSE_DATA_FOLDERS is absent (an empty value names none); without it the asks hook grants nothing' }
-if ($never -and (Test-Path -LiteralPath $asksHook) -and ([IO.File]::ReadAllText($asksHook)).IndexOf('Get-DataFolders') -lt 0) { $findings += 'never: a data folder: asks.ps1 does not read env.LORISSE_DATA_FOLDERS (Get-DataFolders)' }
+$hasData = $s.env -and ($s.env.PSObject.Properties.Name -contains 'METHOD_DATA_FOLDERS')
+if (-not $hasData) { $findings += 'never: a data folder: env.METHOD_DATA_FOLDERS is absent (an empty value names none); without it the asks hook grants nothing' }
+if ($never -and (Test-Path -LiteralPath $asksHook) -and ([IO.File]::ReadAllText($asksHook)).IndexOf('Get-DataFolders') -lt 0) { $findings += 'never: a data folder: asks.ps1 does not read env.METHOD_DATA_FOLDERS (Get-DataFolders)' }
 if ($hasData) {
     $denyText = (@($s.permissions.deny) + @($s.autoMode.hard_deny)) -join "`n"
-    foreach ($d in @(([string] $s.env.LORISSE_DATA_FOLDERS) -split ';' | Where-Object { $_.Trim() })) {
+    foreach ($d in @(([string] $s.env.METHOD_DATA_FOLDERS) -split ';' | Where-Object { $_.Trim() })) {
         $checks++
         $d = $d.Trim().Replace('\', '/').TrimEnd('/')
         $leaf = ($d -split '/')[-1]

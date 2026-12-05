@@ -34,7 +34,7 @@ A skill never calls a model by itself: it is read by the agent you are already t
 
 ## Your own commands
 
-A file you put in `commands/` is yours: a prompt you type as `/<its name>`, in the folder that holds it. The kit ships none.
+A file you put in `commands/` is yours: a prompt you type as `/<its name>`, in the folder that holds it. This repository ships none.
 
 ## Where the rules are
 

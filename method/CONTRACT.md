@@ -38,11 +38,10 @@ When a project copies a piece of the method and one side changes later, the two 
 
 ## 5. This repository's gate
 
-We want one command that says this repository is green, and a record the project page reads. The clauses: the one command (C-5.1), its record (C-5.2), no watched name shipped (C-5.3), every script read as written (C-5.4).
+We want one command that says this repository is green, and a record the project page reads. The clauses: the one command (C-5.1), its record (C-5.2), every script read as written (C-5.4).
 
 - **C-5.1** The gate is one command. It runs every check this repository has, in a fixed order, stops at the first red and prints that check's name last.
 - **C-5.2** Each run writes `target/gate.json`, small on purpose, the project page drawing its gate from it: `state` (green or red), `at` (when), `seconds` (how long), `quick` (the short run or the full one), `steps` (each check's name, state and seconds) and `tests` (how many cases each suite ran).
-- **C-5.3** A watched name left in an exported file, the placeholders applied, is red; nothing is written outside `target/`.
 - **C-5.4** Every script of this repository is one Windows PowerShell 5.1 reads as written, and it opens on its help block. A script that is not is named with its line, and the gate is red.
 
 ## 6. The pages stay true
@@ -91,9 +90,7 @@ We want to see at a glance which pages the owner has read since they last change
 | this repository in another folder than the one the checks expect | a setting of the machine names it |
 | a check run outside a git checkout | it falls back to the folder above its own |
 | a review line lower than a page's first eight lines | it is not seen: the page reads as having no line |
-| a file the export leaves out | the checks on shipped pages skip it, as the export does |
 | a history word that is the thing itself ("a force push", the text of a feedback note) | the pattern is narrowed, never a file left out |
-| the list of watched names cannot be read | that check is red, with the words of what failed: a list read as nothing would watch nothing |
 | a count that is a real promise ("a comment block longer than six lines") | it stays: it is no count of what a script prints; a list's count is named in the page, or the page points at the script |
 
 ## 11. Wanted, not promised yet

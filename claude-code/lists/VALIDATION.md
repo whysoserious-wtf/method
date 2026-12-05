@@ -2,9 +2,6 @@
 
 > written by the agent 2026-10-24 · reviewed by the owner: not yet
 
-Human file; format: `../../method/contract_spec.md`.
-
-
 This part is validated two ways:
 
 - **By the gate**: the lint on the lists as they are, the everyday calls among its checks; the lint again on four copies made for the walk, one green and three with one thing wrong; and inside the install's cases, on a copy of the repository in a folder with a space. Promise by promise, it is in the table at the end.

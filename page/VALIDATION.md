@@ -2,9 +2,6 @@
 
 > written by the agent 2026-11-04 · reviewed by the owner: not yet
 
-Human file; format: `../method/contract_spec.md`.
-
-
 This part is validated two ways:
 
 - **By the gate**: `page/test_page.ps1`, for what a look cannot show, what the generator reads and writes and the shape of the template. Promise by promise, it is in the table at the end.

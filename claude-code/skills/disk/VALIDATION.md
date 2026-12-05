@@ -2,9 +2,6 @@
 
 > written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
-Human file; format: `method/contract_spec.md`.
-
-
 This part is validated two ways:
 
 - **By the gate**: the disk's cases (`scripts/test_disk.ps1`, the gate's disk step), over made-up repositories and cargo folders: what a prune measures and frees, the cargo registry left while a pass is working, the branches and worktrees. Promise by promise, it is in the table at the end.

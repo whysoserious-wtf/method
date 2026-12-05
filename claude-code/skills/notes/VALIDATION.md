@@ -2,9 +2,6 @@
 
 > written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
 
-Human file; format: `method/contract_spec.md`.
-
-
 This part is validated two ways:
 
 - **By the gate**: the pages' own folder-free check, in the gate's open step. Promise by promise, it is in the table at the end.

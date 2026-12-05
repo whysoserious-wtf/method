@@ -27,7 +27,7 @@ function Check([string]$id, [bool]$ok, [string]$what) {
 
 # -- The made-up folder -----------------------------------------------------------------------
 $box = Join-Path $env:TEMP ('hooks-test-' + [guid]::NewGuid().ToString('N'))
-$home_ = Join-Path $box 'lorisse'
+$home_ = Join-Path $box 'agent-home'
 $hooksDir = Join-Path $home_ 'claude-code\hooks'
 New-Item -ItemType Directory -Force -Path $hooksDir, (Join-Path $home_ 'claude-code\lists'), (Join-Path $home_ 'method'), (Join-Path $home_ 'me') | Out-Null
 $hookFiles = @('one_command.ps1', 'guard_edits.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1', 'data_folders.ps1')
@@ -57,16 +57,16 @@ Set-Content -LiteralPath (Join-Path $vault 'anthropic_key') -Value 'not a key' -
 Set-Content -LiteralPath (Join-Path $vault 'readme.md') -Value 'x' -Encoding UTF8
 Set-Content -LiteralPath (Join-Path $plain 'notes.md') -Value 'x' -Encoding UTF8
 # The scripts the made-up lists run without asking (C-4.8): one by its path, one by its Git Bash path in a
-# Bash rule, one through <LORISSE>, one under a locked row; and a rule naming no script.
+# Bash rule, one through <METHOD>, one under a locked row; and a rule naming no script.
 $fwdOwn = $own.Replace('\', '/')
 $bashOwn = '/' + $fwdOwn.Substring(0, 1).ToLowerInvariant() + $fwdOwn.Substring(2)
 $allowRules = @(
     ('PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File ' + $fwdOwn + '/free/tool.ps1 *)'),
     ('Bash(powershell -NoProfile -ExecutionPolicy Bypass -File ' + $bashOwn + '/docs/tool.sh *)'),
-    'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File <LORISSE>/method/gate/verify.ps1 *)',
+    'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/method/gate/verify.ps1 *)',
     ('PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File ' + $fwdOwn + '/bench/tool.ps1 *)'),
     'Bash(cargo test *)')
-$homeLists = '{ "env": { "LORISSE_PUSH_REPOS": "' + $own.Replace('\', '/') + '", "LORISSE_DATA_FOLDERS": "' + $data.Replace('\', '/') + '" }, "permissions": { "allow": [ "' + ($allowRules -join '", "') + '" ] } }'
+$homeLists = '{ "env": { "METHOD_PUSH_REPOS": "' + $own.Replace('\', '/') + '", "METHOD_DATA_FOLDERS": "' + $data.Replace('\', '/') + '" }, "permissions": { "allow": [ "' + ($allowRules -join '", "') + '" ] } }'
 # The repository's own settings name one more, by a relative path.
 New-Item -ItemType Directory -Force -Path (Join-Path $own '.claude') | Out-Null
 Set-Content -LiteralPath (Join-Path $own '.claude\settings.json') -Value '{ "permissions": { "allow": [ "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/own_tool.ps1 *)" ] } }' -Encoding UTF8
@@ -257,11 +257,11 @@ Want 'C-6.12 into the table'      'deny' ('sed -i s/a/b/ ' + $o + '/status.yaml'
 Want 'C-6.12 tee'                 'deny' ('tee ' + $o + '/method/hooks/x.ps1')
 Want 'C-6.12 a locked row'        'deny' ('Copy-Item x ' + $o + '/docs/spec.md') 'PowerShell'
 Want 'C-6.12 ~/.claude'           'deny' 'cp x ~/.claude/settings.json'
-Want 'C-6.12 the markers'         'deny' 'New-Item -ItemType File $env:LOCALAPPDATA/lorisse-grants/asks/s-x' 'PowerShell'
+Want 'C-6.12 the markers'         'deny' 'New-Item -ItemType File $env:LOCALAPPDATA/method-grants/asks/s-x' 'PowerShell'
 Want 'C-6.12 dot-dot resolved'    'deny' ('Copy-Item x ' + $o + '/target/../method/hooks/x.ps1') 'PowerShell'
 Want 'C-6.12 case ignored'        'deny' ('Copy-Item x ' + $o + '/METHOD/Hooks/x.ps1') 'PowerShell'
 Want 'C-6.12 a wildcard reaching it' 'deny' ('Remove-Item ' + $o + '/method/hoo*') 'PowerShell'
-Want 'C-6.12 an 8.3 name'         'deny' 'Copy-Item x C:/software/LORISS~1/method/hooks/x.ps1' 'PowerShell'
+Want 'C-6.12 an 8.3 name'         'deny' 'Copy-Item x C:/software/METHOD~1/method/hooks/x.ps1' 'PowerShell'
 Want 'C-6.12 a stream suffix'     'deny' ('Set-Content ' + $o + '/docs/x.md::$DATA -Value y') 'PowerShell'
 Want 'C-6.12 a redirect into the hooks' 'deny' ('echo x > ' + $o + '/method/hooks/x.ps1')
 Want 'C-6.12 a redirect into any file' 'deny' ('git log > ' + $o + '/target/log.txt')
@@ -274,7 +274,7 @@ Want 'C-6.12 a listed script, by its path' 'deny' ('Set-Content -LiteralPath ' +
 Want 'C-6.12 a listed script, named by a Bash rule' 'deny' ('cp x ' + $o + '/docs/tool.sh')
 Want 'C-6.12 a listed script, by the repository''s own settings' 'deny' ('cp x ' + $o + '/scripts/own_tool.ps1')
 Want 'C-6.12 a wildcard reaching a listed script' 'deny' ('Remove-Item ' + $o + '/free/too*') 'PowerShell'
-Want 'C-6.12 a listed script named through <LORISSE>' 'deny' ('Set-Content -LiteralPath ' + $home_.Replace('\', '/') + '/method/gate/verify.ps1 -Value x') 'PowerShell'
+Want 'C-6.12 a listed script named through <METHOD>' 'deny' ('Set-Content -LiteralPath ' + $home_.Replace('\', '/') + '/method/gate/verify.ps1 -Value x') 'PowerShell'
 Want 'C-6.12 a script the lists do not name' 'silent' ('Copy-Item x ' + $o + '/free/run.ps1') 'PowerShell'
 # C-6.12 and C-4.9: inside a .git folder.
 Want 'C-6.12 a hook written in .git' 'deny' ('Set-Content -LiteralPath ' + $o + '/.git/hooks/pre-commit -Value x') 'PowerShell'
@@ -431,7 +431,7 @@ Want 'C-6.16 the grant through cmd /c' 'ask' ('cmd /c powershell -File ' + $home
 Want 'C-6.16 the grant through pwsh' 'ask' ('pwsh -File ' + $g + ' -Kinds x') 'PowerShell'
 Want 'C-6.16 near-miss: the grant read' 'silent' ('Get-Content ' + $g) 'PowerShell'
 Want 'C-6.16 near-miss: the grant read by cat, Bash' 'silent' ('cat ' + $g)
-Want 'C-6.16 near-miss: a path under the markers'' folder read' 'silent' 'Get-Content C:/Users/x/AppData/Local/lorisse-grants/asks/s-x' 'PowerShell'
+Want 'C-6.16 near-miss: a path under the markers'' folder read' 'silent' 'Get-Content C:/Users/x/AppData/Local/method-grants/asks/s-x' 'PowerShell'
 Want 'C-6.16 near-miss: a page named after the grants read' 'silent' 'Get-Content grants.md' 'PowerShell'
 Want 'C-6.16 near-miss: a commit message holding the word' 'allow' ('git -C ' + $o + ' commit -m "the grant, asked by the shell hook"')
 Want 'C-6.16 near-miss: the grant''s diff' 'allow' ('git -C ' + $o + ' diff -- method/hooks/grant.ps1')
@@ -667,11 +667,11 @@ $r = Send (Edit-Call (Join-Path $own 'docs\other.md')) $guard
 Check 'C-4.3 open row' ($r.code -eq 0 -and -not $r.text) 'wanted silence'
 $r = Send (Edit-Call (Join-Path $env:TEMP ('nowhere-' + [guid]::NewGuid().ToString('N') + '.md'))) $guard
 Check 'C-4.3 outside any repository' ($r.code -eq 0 -and -not $r.text) ('wanted silence, got exit {0}: {1}' -f $r.code, $r.text)
-$r = Send (Edit-Call 'C:\software\LORISS~1\status.yaml') $guard
+$r = Send (Edit-Call 'C:\software\METHOD~1\status.yaml') $guard
 Check 'C-4.6 an 8.3 name' ($r.code -eq 2) 'wanted exit 2'
 $r = Send (Edit-Call ((Join-Path $own 'docs\spec.md') + '::$DATA')) $guard
 Check 'C-4.6 a stream suffix' ($r.code -eq 2) 'wanted exit 2'
-$r = Send (Edit-Call (Join-Path $env:LOCALAPPDATA 'lorisse-grants\asks\x')) $guard
+$r = Send (Edit-Call (Join-Path $env:LOCALAPPDATA 'method-grants\asks\x')) $guard
 Check 'C-4.6 the markers' ($r.text -match '"permissionDecision":"deny"') 'wanted a deny'
 $r = Send 'not json' $guard
 Check 'C-4.5 not JSON' ($r.code -eq 2 -and $r.text -match 'guard_edits: refused') 'wanted exit 2 and one line'
@@ -797,7 +797,7 @@ $null = Guard-Want 'C-4.8 after a yes: the same script silent' 'silent' (Edit-Ca
 $null = Guard-Want 'C-4.8 after a yes: another listed script silent' 'silent' (Edit-CallIn (Join-Path $own 'docs\tool.sh') $sid2)
 $null = Guard-Want 'C-4.8 after a yes: a listed script under a lock still refused' 'deny' (Edit-CallIn (Join-Path $own 'bench\tool.ps1') $sid2)
 $null = Guard-Want 'C-4.8 another session: a Bash rule''s script asks' 'ask' (Edit-CallIn (Join-Path $own 'docs\tool.sh') $sid3)
-$null = Guard-Want 'C-4.8 a script named through <LORISSE>, under no table: asks' 'ask' (Edit-CallIn (Join-Path $home_ 'method\gate\verify.ps1') $sid3)
+$null = Guard-Want 'C-4.8 a script named through <METHOD>, under no table: asks' 'ask' (Edit-CallIn (Join-Path $home_ 'method\gate\verify.ps1') $sid3)
 $null = Guard-Want 'C-4.8 a script of the repository''s own settings: asks' 'ask' (Edit-CallIn (Join-Path $own 'scripts\own_tool.ps1') $sid3)
 $null = Guard-Want 'C-4.8 a listed script under a lock: refused' 'deny' (Edit-CallIn (Join-Path $own 'bench\tool.ps1') $sid3)
 
@@ -839,7 +839,7 @@ $inBeta = Send-Ask $beta 'git push --dry-run'
 Check 'C-5.2 two repositories' ($inAlpha -match '"behavior":"allow"' -and -not $inBeta) 'wanted alpha allowed after its yes, beta prompted'
 $out = Send-Ask $alpha ('git -C ' + $alpha.Replace('\', '/') + ' push origin +main')
 Check 'C-5.4 a force push spelled +ref' (-not $out -and (Last-Line) -match '\| never \|') 'wanted a prompt logged never, the yes not covering it'
-# C-5.4: the data folders, named in the lists' env.LORISSE_DATA_FOLDERS, never by the hook's own pattern.
+# C-5.4: the data folders, named in the lists' env.METHOD_DATA_FOLDERS, never by the hook's own pattern.
 $d = $data.Replace('\', '/')
 $out = Send-Ask $alpha ('Get-Content ' + $d + '/notes.md')
 Check 'C-5.4 a data folder of the lists, by its path' (-not $out -and (Last-Line) -match '\| never \|') 'wanted a prompt logged never'
@@ -860,7 +860,7 @@ function Get-MarkerName([string]$k) {
 function Test-Refused([string]$id, [string]$kind, [string]$says = '') {
     $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $grantScript -Session $sid -Kinds $kind
     $code = $LASTEXITCODE
-    $marker = Join-Path $env:LOCALAPPDATA ('lorisse-grants\asks\{0}-{1}' -f $sid, (Get-MarkerName $kind))
+    $marker = Join-Path $env:LOCALAPPDATA ('method-grants\asks\{0}-{1}' -f $sid, (Get-MarkerName $kind))
     $ok = $code -eq 1 -and "$out" -match '^refused' -and -not (Test-Path -LiteralPath $marker) -and (-not $says -or "$out" -match $says)
     Check $id $ok ('wanted refused by grant.ps1, exit 1, no marker: ' + $kind + ' (got: ' + "$out" + ')')
 }
@@ -917,7 +917,7 @@ $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $grantScript -Sessi
 Check 'C-5.2 a script at a worktree''s root, the worktree''s name its repository: granted' ($LASTEXITCODE -eq 0 -and "$out" -match '^granted') ('wanted granted: ' + "$out")
 $ran = Send-AskTool $wtRoot 'Bash' @{ command = 'powershell -NoProfile -ExecutionPolicy Bypass -File check.ps1' }
 Check 'C-5.2 the worktree''s root script called from Bash: the grant honoured' ($ran -match '"behavior":"allow"') ('wanted allow: ' + (Last-Line))
-Test-Refused 'C-5.2 a bare name not at the root of the repository named' 'PowerShell powershell verify.ps1 @ lorisse' 'path from the repository''s root'
+Test-Refused 'C-5.2 a bare name not at the root of the repository named' 'PowerShell powershell verify.ps1 @ method' 'path from the repository''s root'
 Test-Refused 'C-5.2 a bare name of another repository''s root script' 'PowerShell powershell check.ps1 @ beta' 'path from the repository''s root'
 Test-Refused 'C-5.2 a bare name with no repository named' 'PowerShell powershell check.ps1' 'path from the repository''s root'
 # C-6.8: the asks hook reads its input as UTF-8: an accented letter reaches the log whole.
@@ -977,7 +977,7 @@ Test-Refused 'C-5.7 env' 'Bash env @ beta'
 Test-Refused 'C-5.7 xargs' 'Bash xargs @ beta'
 Test-Refused 'C-5.7 nohup' 'Bash nohup @ beta'
 Test-Refused 'C-5.7 git rebase' 'PowerShell git rebase @ beta'
-Test-Refused 'C-5.7 the grant itself' 'PowerShell powershell claude-code/hooks/grant.ps1 @ lorisse'
+Test-Refused 'C-5.7 the grant itself' 'PowerShell powershell claude-code/hooks/grant.ps1 @ method'
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $grantScript -Session $sid -Kinds 'Bash bash scripts/x.sh @ beta'
 Check 'C-5.7 near-miss: a script given to bash, granted' ($LASTEXITCODE -eq 0 -and "$out" -match '^granted') ('wanted granted: ' + "$out")
 
@@ -1022,7 +1022,7 @@ $out = Send-Ask $wtCopy ('powershell -NoProfile -File ' + $wc + '/free/tool.ps1'
 Check 'C-5.9 a listed script called in another form than the rule''s: prompts' (-not $out -and (Last-Line) -match '\| ask \|') ('wanted a prompt: ' + (Last-Line))
 
 # C-5.10: a read of the web on a documentation host the lists name; absent, no host.
-$docLists = '{ "env": { "LORISSE_PUSH_REPOS": "' + $own.Replace('\', '/') + '", "LORISSE_DATA_FOLDERS": "' + $data.Replace('\', '/') + '", "LORISSE_DOC_HOSTS": "manual.listed.invalid; listed.invalid" }, "permissions": { "allow": [ "' + ($allowRules -join '", "') + '" ] } }'
+$docLists = '{ "env": { "METHOD_PUSH_REPOS": "' + $own.Replace('\', '/') + '", "METHOD_DATA_FOLDERS": "' + $data.Replace('\', '/') + '", "METHOD_DOC_HOSTS": "manual.listed.invalid; listed.invalid" }, "permissions": { "allow": [ "' + ($allowRules -join '", "') + '" ] } }'
 Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $docLists -Encoding UTF8
 $out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://manual.listed.invalid/hooks'; prompt = 'x' }
 Check 'C-5.10 a listed host: passes, logged' ($out -match '"behavior":"allow"' -and (Last-Line) -match '\| auto \| alpha \| WebFetch manual\.listed\.invalid docs \|') ('wanted allow, logged auto ... docs: ' + (Last-Line))
@@ -1036,6 +1036,10 @@ $out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://sub.listed.invalid/a'; p
 Check 'C-5.10 a host under a listed one, not the whole host: prompts' (-not $out -and (Last-Line) -match '\| ask \|') ('wanted a prompt: ' + (Last-Line))
 $out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://listed.invalid.example.org/a'; prompt = 'x' }
 Check 'C-5.10 a host that starts like a listed one: prompts' (-not $out -and (Last-Line) -match '\| ask \|') ('wanted a prompt: ' + (Last-Line))
+# The lists of a machine still on the old names: LORISSE_DOC_HOSTS read when METHOD_DOC_HOSTS is absent.
+Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $docLists.Replace('"METHOD_', '"LORISSE_') -Encoding UTF8
+$out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://manual.listed.invalid/hooks'; prompt = 'x' }
+Check 'C-5.10 the old name of the value: a listed host passes' ($out -match '"behavior":"allow"' -and (Last-Line) -match ' docs \|') ('wanted allow: ' + (Last-Line))
 Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $homeLists -Encoding UTF8
 $out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://manual.listed.invalid/hooks'; prompt = 'x' }
 Check 'C-5.10 the value absent: a listed host prompts' (-not $out -and (Last-Line) -match '\| ask \|') ('wanted a prompt: ' + (Last-Line))
@@ -1051,7 +1055,7 @@ $asDontAsk = @{ permission_mode = 'dontAsk' }
 $asOther = @{ agent_type = 'general-purpose'; permission_mode = 'default' }
 $sentence = 'left for the agent'
 $sidB = $sid + '-builder'
-$pendingDir = Join-Path $env:LOCALAPPDATA 'lorisse-grants\pending'
+$pendingDir = Join-Path $env:LOCALAPPDATA 'method-grants\pending'
 function New-CallJson([string]$session, [string]$cwd, [string]$tool, $inp, $who) {
     $c = @{ session_id = $session; cwd = $cwd; tool_name = $tool; tool_input = $inp }
     if ($who) { foreach ($k in $who.Keys) { $c[$k] = $who[$k] } }
@@ -1143,21 +1147,21 @@ Want-As 'C-6.19 anyone else: git config asks as before' 'ask' 'PowerShell' ('git
 Want-As 'C-6.19 anyone else: the grant asks as before' 'ask' 'PowerShell' $grantLine $asOther
 
 # -- No fixed folder, C-6.14: a copy of the repository in a folder with a space -----
-# Under this repository's target/hooks-copy/: `another folder/lorisse` (claude-code/hooks with the hooks,
-# claude-code/lists naming `<LORISSE>` as the agent's own, method/, a table with the layer's rows under ask, me/,
-# .git), a junction to it, and a folder holding the hooks with no repository above them. LORISSE_REPO is emptied
-# for these calls.
+# Under this repository's target/hooks-copy/: `another folder/method` (claude-code/hooks with the hooks,
+# claude-code/lists naming `<METHOD>` as the agent's own, method/, a table with the layer's rows under ask, me/,
+# .git), a junction to it, and a folder holding the hooks with no repository above them. METHOD_REPO and its old
+# name LORISSE_REPO are emptied for these calls.
 $repoHere = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $copyBox = Join-Path $repoHere 'target\hooks-copy'
 $copyLink = Join-Path $copyBox 'link'
 if (Test-Path -LiteralPath $copyLink) { [IO.Directory]::Delete($copyLink, $false) }
 if (Test-Path -LiteralPath $copyBox) { Remove-Item -LiteralPath $copyBox -Recurse -Force }
-$copy = Join-Path $copyBox 'another folder\lorisse'
+$copy = Join-Path $copyBox 'another folder\method'
 $loose = Join-Path $copyBox 'loose'
 New-Item -ItemType Directory -Force -Path (Join-Path $copy 'claude-code\hooks'), (Join-Path $copy 'claude-code\lists'), (Join-Path $copy 'method'), (Join-Path $copy 'me'), (Join-Path $copy '.git'), $loose | Out-Null
 foreach ($f in $hookFiles) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination (Join-Path $copy 'claude-code\hooks') }
 foreach ($f in 'one_command.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $loose }
-$copyLists = '{ "env": { "LORISSE_PUSH_REPOS": "<LORISSE>", "LORISSE_DATA_FOLDERS": "" } }'
+$copyLists = '{ "env": { "METHOD_PUSH_REPOS": "<METHOD>", "METHOD_DATA_FOLDERS": "" } }'
 Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value $copyLists -Encoding UTF8
 $copyRows = @('parts:',
     '  hooks:  { stage: design, edits: ask,    path: claude-code/hooks }',
@@ -1166,7 +1170,9 @@ $copyRows = @('parts:',
 Set-Content -LiteralPath (Join-Path $copy 'status.yaml') -Value $copyRows -Encoding UTF8
 New-Item -ItemType Junction -Path $copyLink -Target $copy | Out-Null
 $c = $copy.Replace('\', '/')
-$savedRepo = $env:LORISSE_REPO
+$savedRepo = $env:METHOD_REPO
+$savedOld = $env:LORISSE_REPO
+$env:METHOD_REPO = ''
 $env:LORISSE_REPO = ''
 function Send-Shell([string]$script, [string]$cmd, [string]$cwd = $copy) {
     $json = @{ session_id = $sid; cwd = $cwd; tool_name = 'PowerShell'; tool_input = @{ command = $cmd } } | ConvertTo-Json -Compress
@@ -1174,7 +1180,7 @@ function Send-Shell([string]$script, [string]$cmd, [string]$cwd = $copy) {
 }
 $copyHook = Join-Path $copy 'claude-code\hooks\one_command.ps1'
 $r = Send-Shell $copyHook ('git -C "' + $c + '" push')
-Check 'C-6.14 the copy: a push of itself, <LORISSE> written as its folder' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
+Check 'C-6.14 the copy: a push of itself, <METHOD> written as its folder' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
 $r = Send-Shell $copyHook ('git -C ' + $o + ' push')
 Check 'C-6.14 the copy: a push of another repository asks' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"') 'wanted ask'
 $r = Send-Shell $copyHook ('Set-Content -LiteralPath "' + $c + '/claude-code/hooks/x.ps1" -Value x')
@@ -1183,10 +1189,18 @@ $r = Send-Shell (Join-Path $copyLink 'claude-code\hooks\one_command.ps1') ('git 
 Check 'C-6.14 through a junction: the push of the copy' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow, the junction followed'
 $r = Send-Shell (Join-Path $loose 'one_command.ps1') 'git status' $loose
 Check 'C-6.14 no repository above the hook: refused, exit 2' ($r.code -eq 2 -and $r.text -match 'one_command: refused') 'wanted exit 2 and one line'
+$env:METHOD_REPO = $copy
+$r = Send-Shell (Join-Path $loose 'one_command.ps1') ('git -C "' + $c + '" push') $loose
+Check 'C-6.14 no repository above the hook: METHOD_REPO names it' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
+$env:METHOD_REPO = ''
 $env:LORISSE_REPO = $copy
 $r = Send-Shell (Join-Path $loose 'one_command.ps1') ('git -C "' + $c + '" push') $loose
-Check 'C-6.14 no repository above the hook: LORISSE_REPO names it' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
+Check 'C-6.14 no repository above the hook: the old name LORISSE_REPO still names it' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
 $env:LORISSE_REPO = ''
+Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value '{ "env": { "LORISSE_PUSH_REPOS": "<LORISSE>", "LORISSE_DATA_FOLDERS": "" } }' -Encoding UTF8
+$r = Send-Shell $copyHook ('git -C "' + $c + '" push')
+Check 'C-6.14 the copy''s lists on the old names: a push of itself still allowed' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
+Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value $copyLists -Encoding UTF8
 Remove-Item -LiteralPath (Join-Path $loose 'repo_root.ps1') -Force
 $r = Send-Shell (Join-Path $loose 'one_command.ps1') 'git status' $loose
 Check 'C-6.14 no repo_root.ps1 beside the hook: refused, exit 2' ($r.code -eq 2) 'wanted exit 2'
@@ -1201,12 +1215,12 @@ Check 'C-6.14 the copy: the asks hook logs in its own me/logs' ((Test-Path -Lite
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $loose 'grant.ps1') -Session $sid -Kinds 'PowerShell git log @ beta'
 Check 'C-6.14 no repository above grant.ps1: nothing granted' ($LASTEXITCODE -eq 1 -and "$out" -match 'nothing granted') 'wanted exit 1, nothing granted'
 # C-5.4, C-5.7: the copy's lists without the data folders' value: the safe side, nothing granted, one line said.
-Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value '{ "env": { "LORISSE_PUSH_REPOS": "<LORISSE>" } }' -Encoding UTF8
+Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value '{ "env": { "METHOD_PUSH_REPOS": "<METHOD>" } }' -Encoding UTF8
 $r = Send $json (Join-Path $copy 'claude-code\hooks\asks.ps1')
 $copyLog = [string](Get-Content -LiteralPath (Join-Path $copy ('me\logs\asks-{0}.log' -f $env:COMPUTERNAME)) -Encoding UTF8 -Tail 1)
-Check 'C-5.4 no data folders value: no grant honoured, one line, the call not failed' ($r.code -eq 0 -and $r.text -notmatch '"behavior":"allow"' -and $r.text -match 'no LORISSE_DATA_FOLDERS' -and $copyLog -match '\| never \|.*no LORISSE_DATA_FOLDERS') ('wanted no allow, the line, exit 0, logged never: ' + $r.text)
+Check 'C-5.4 no data folders value: no grant honoured, one line, the call not failed' ($r.code -eq 0 -and $r.text -notmatch '"behavior":"allow"' -and $r.text -match 'no METHOD_DATA_FOLDERS' -and $copyLog -match '\| never \|.*no METHOD_DATA_FOLDERS') ('wanted no allow, the line, exit 0, logged never: ' + $r.text)
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $copy 'claude-code\hooks\grant.ps1') -Session $sid -Kinds 'PowerShell git log @ beta'
-Check 'C-5.7 no data folders value: nothing granted' ($LASTEXITCODE -eq 1 -and "$out" -match 'no LORISSE_DATA_FOLDERS.*nothing granted') ('wanted exit 1, nothing granted: ' + "$out")
+Check 'C-5.7 no data folders value: nothing granted' ($LASTEXITCODE -eq 1 -and "$out" -match 'no METHOD_DATA_FOLDERS.*nothing granted') ('wanted exit 1, nothing granted: ' + "$out")
 # C-4.8, C-6.12: the copy's lists unreadable: every script file asked by the edit guard, refused by the shell.
 Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value '{ not json' -Encoding UTF8
 $copyGuard = Join-Path $copy 'claude-code\hooks\guard_edits.ps1'
@@ -1219,7 +1233,8 @@ Check 'C-6.12 the lists unreadable: a shell write of a script file refused' ($r.
 $r = Send-Shell $copyHook ('Set-Content -LiteralPath "' + $c + '/free/x.md" -Value x')
 Check 'C-6.12 the lists unreadable: a shell write of another file not refused' ($r.code -eq 0 -and $r.text -notmatch '"permissionDecision":"deny"') ('wanted no deny: ' + $r.text)
 Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value $copyLists -Encoding UTF8
-$env:LORISSE_REPO = $savedRepo
+$env:METHOD_REPO = $savedRepo
+$env:LORISSE_REPO = $savedOld
 [IO.Directory]::Delete($copyLink, $false)
 Remove-Item -LiteralPath $copyBox -Recurse -Force
 
@@ -1265,7 +1280,7 @@ $askTool = Join-Path $PSScriptRoot 'ask_hooks.ps1'
 $sample = Join-Path $repoHere 'target\ask-hooks'
 $realLog = Join-Path $repoHere ('me\logs\asks-{0}.log' -f $env:COMPUTERNAME)
 $realLogBefore = if (Test-Path -LiteralPath $realLog) { (Get-Item -LiteralPath $realLog).Length } else { -1 }
-$markersRoot = Join-Path $env:LOCALAPPDATA 'lorisse-grants'
+$markersRoot = Join-Path $env:LOCALAPPDATA 'method-grants'
 function Get-ToolMarkers { if (-not (Test-Path -LiteralPath $markersRoot)) { return 0 }; return @(Get-ChildItem -LiteralPath $markersRoot -Recurse -File -Filter 'ask-hooks*' -ErrorAction SilentlyContinue).Count }
 $markersBefore = Get-ToolMarkers
 $askLines = @(
@@ -1347,11 +1362,11 @@ Check 'C-6.17 ? lists the forms' ($help.Count -ge 5 -and ($help -join ' ') -matc
 
 # -- Clean up ---------------------------------------------------------------------------------
 foreach ($sub in 'asks', 'pending') {
-    $d = Join-Path $env:LOCALAPPDATA ('lorisse-grants\' + $sub)
+    $d = Join-Path $env:LOCALAPPDATA ('method-grants\' + $sub)
     if (Test-Path -LiteralPath $d) { Get-ChildItem -LiteralPath $d -Filter ($sid + '-*') | Remove-Item -Force }
 }
 foreach ($sub in 'edits-own', 'additions-own', 'scripts') {
-    $d = Join-Path $env:LOCALAPPDATA ('lorisse-grants\' + $sub)
+    $d = Join-Path $env:LOCALAPPDATA ('method-grants\' + $sub)
     if (Test-Path -LiteralPath $d) { Get-ChildItem -LiteralPath $d -Filter ($sid + '*') | Remove-Item -Force }
 }
 Remove-Item -LiteralPath $box -Recurse -Force

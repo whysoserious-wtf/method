@@ -5,9 +5,9 @@
 .DESCRIPTION
     Writes, for each kind given, the marker the asks hook (asks.ps1) writes after the owner's yes,
     so the hook lets a call of that kind through as `auto`, logged `<kind> granted`. A kind has the
-    hook's shape: `PowerShell git push @ lorisse`, `Bash cargo test @ app`, `Edit lorisse/page`,
+    hook's shape: `PowerShell git push @ method`, `Bash cargo test @ app`, `Edit method/page`,
     a script by its path from the repository's root (`PowerShell powershell method/gate/verify.ps1 @
-    lorisse`); a script given by its file name alone (the old form) is refused with one line that
+    method`); a script given by its file name alone (the old form) is refused with one line that
     says the new one, unless the file stands at the root of the repository the kind names (its file
     name is then its path from the root: `PowerShell powershell check.ps1 @ <repo>`, a worktree's
     folder name counting as its repository). The never-kinds are read by the shell hook's reader too (Get-NeverReason,
@@ -17,20 +17,20 @@
     Claude Code sets in its shells, the one its hooks receive as session_id); none -> it says so and
     exits 1, granting nothing. Refused, one line each, never written: a never-kind (the list
     `$never` of asks.ps1, read from that file, and a kind naming a data folder of the lists'
-    `env.LORISSE_DATA_FOLDERS`, data_folders.ps1 beside it; the value absent: nothing granted, one
+    `env.METHOD_DATA_FOLDERS`, data_folders.ps1 beside it; the value absent: nothing granted, one
     line, exit 1), WebFetch, and an edit kind (Edit, Write, MultiEdit,
     NotebookEdit) of a row whose `edits` is `locked`, or of a repository whose table is
     not found (the repository is looked for by its name beside this one, or as a worktree of
     one); any refusal -> exit 1. An edit kind of a row whose `edits` is `ask` is granted (C-5.12):
     besides the asks hook's marker, the one the edit guard writes after a yes for that row
-    (lorisse-grants\edits-<the folder holding the table>\<session>-<the row's name>), so the row is
+    (method-grants\edits-<the folder holding the table>\<session>-<the row's name>), so the row is
     silent for the session, a builder's edits included. The script itself is in the ask list on both shells: every run is
-    the owner's yes. The markers live under %LOCALAPPDATA%\lorisse-grants\asks, a folder the shell
+    the owner's yes. The markers live under %LOCALAPPDATA%\method-grants\asks, a folder the shell
     hook and the edit guard refuse to write, and die with the session, as a yes's do.
     Run by the agent on the owner's yes at a pass's launch (claude-code/skills/open/builders.md).
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File <the repository>/claude-code/hooks/grant.ps1 -Kinds "PowerShell git status @ lorisse","PowerShell cargo test @ app"
+    powershell -NoProfile -ExecutionPolicy Bypass -File <the repository>/claude-code/hooks/grant.ps1 -Kinds "PowerShell git status @ method","PowerShell cargo test @ app"
 
     The repository is found from this script's own folder by repo_root.ps1 beside it (Get-HookRepo,
     as the hooks find theirs); none found: one line, exit 1, nothing granted.
@@ -79,14 +79,14 @@ if (-not $never) {
 $repo = $null
 try { . (Join-Path $PSScriptRoot 'repo_root.ps1'); $repo = Get-HookRepo $PSScriptRoot } catch { $repo = $null }
 if (-not $repo) {
-    Write-Output 'grant: the repository of this script not found (no method/ and me/ above its folder, none named by LORISSE_REPO); nothing granted'
+    Write-Output 'grant: the repository of this script not found (no method/ and me/ above its folder, none named by METHOD_REPO); nothing granted'
     exit 1
 }
 # The data folders of the lists, as the asks hook reads them; the value absent: nothing granted.
 $dataFolders = $null
 try { . (Join-Path $PSScriptRoot 'data_folders.ps1'); $dataFolders = Get-DataFolders $repo } catch { $dataFolders = $null }
 if ($null -eq $dataFolders) {
-    Write-Output 'grant: no LORISSE_DATA_FOLDERS in the lists (an empty value names no data folder); nothing granted'
+    Write-Output 'grant: no METHOD_DATA_FOLDERS in the lists (an empty value names no data folder); nothing granted'
     exit 1
 }
 # The shell hook's reader of the never-kinds, loaded without running it; missing, nothing is granted.
@@ -97,7 +97,7 @@ if (-not $reader) {
     Write-Output 'grant: the shell hook''s reader (one_command.ps1 beside this script) not found; nothing granted'
     exit 1
 }
-# A kind's tool and words, as a call: `PowerShell powershell method/gate/verify.ps1 @ lorisse` is the run
+# A kind's tool and words, as a call: `PowerShell powershell method/gate/verify.ps1 @ method` is the run
 # `powershell -File method/gate/verify.ps1`, read by the never-kinds' reader.
 function Get-KindNever([string]$kind) {
     if ($kind -notmatch '^(Bash|PowerShell) (.+?)( @ .+)?$') { return '' }
@@ -191,7 +191,7 @@ function Get-EditPlace([string]$place) {
     return $out
 }
 
-$grantsRoot = Join-Path $env:LOCALAPPDATA 'lorisse-grants'
+$grantsRoot = Join-Path $env:LOCALAPPDATA 'method-grants'
 $grants = Join-Path $grantsRoot 'asks'
 # The edit guard's marker of a yes for a row, by the session as the guard makes it a file name.
 $sessionSafe = $Session -replace '[^A-Za-z0-9._-]', '_'
@@ -204,7 +204,7 @@ foreach ($kind in $list) {
     elseif ($neverWhy) { $why = ('a never-kind ({0}), prompted every time' -f $neverWhy) }
     elseif (Test-DataFolder $kind $dataFolders) { $why = 'a data folder, a never-kind, prompted every time' }
     elseif ($kind -match '^WebFetch\b') { $why = 'a fetch of the network, prompted every time' }
-    elseif (Test-OldScriptKind $kind) { $why = 'a script is named by its path from the repository''s root, never by its file name alone: write it as `PowerShell powershell method/gate/verify.ps1 @ lorisse`' }
+    elseif (Test-OldScriptKind $kind) { $why = 'a script is named by its path from the repository''s root, never by its file name alone: write it as `PowerShell powershell method/gate/verify.ps1 @ method`' }
     elseif ($kind -match '^(Edit|Write|MultiEdit|NotebookEdit) (.+)$') {
         $placed = Get-EditPlace $Matches[2].Trim()
         $why = $placed.why

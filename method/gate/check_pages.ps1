@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-    A shipped page stays true: over every markdown file the kit exports (in a repository made from the kit, every
-    markdown file but me/, target/ and vscode/), one of three checks, -Kind counts, paths or coverage.
+    A page stays true: over every tracked markdown file of the repository but those under me/, target/ and
+    vscode/, one of three checks, -Kind counts, paths or coverage.
 
 .DESCRIPTION
     counts    no literal count of what a script prints or a page lists: a number in digits before `cases`,
@@ -11,10 +11,9 @@
               (an opening parenthesis or a colon), the count of a coverage table's kind (`3 cases`, then a middle
               dot and the kind, as method/contract_spec.md asks), a run log row, the review line, a `// ` thread,
               a fenced code block.
-    paths     every backticked path of a page is there, read as the stranger's check reads the kit's copy
-              (method/gate/pages_lib.ps1, Get-PagePathMisses). Left alone: a `<!-- kit: use -->` line (the kit's
-              text), a thread, a fenced code block; in the source repository, a path the export writes in the kit
-              (a value of `$fromLorisse`, the kit's `me/README.md`): a page of the kit names it there.
+    paths     every backticked path of a page is there (method/gate/pages_lib.ps1, Get-PagePathMisses). Left
+              alone: a `<!-- kit: use -->` line (a text quoted for another repository), a thread, a fenced code
+              block.
     coverage  for each CONTRACT.md with a VALIDATION.md beside it: every clause id (`**C-n.m**`) has its row in
               the validation's tables (a row starting on the id), no row names a clause the contract lacks, no
               id has two rows; every by-hand step cited (`H-n`, outside a run log row) is a step of that page, or
@@ -30,7 +29,7 @@
     The repository to read. Default: the one this script sits in (two levels up).
 
 .PARAMETER Paths
-    The files to read, relative to Root, in place of the kit's list (the cases use it).
+    The files to read, relative to Root, in place of the tracked files (the cases use it).
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/check_pages.ps1 -Kind coverage
@@ -51,8 +50,8 @@ if ($Root) { $repoRoot = (Resolve-Path -LiteralPath $Root).Path }
 $repoRoot = $repoRoot.TrimEnd('\')
 . (Join-Path $PSScriptRoot 'pages_lib.ps1')
 
-$files = if ($Paths) { $Paths } else { Get-KitFiles $repoRoot }
-if (-not $files) { Write-Host ('pages: {0}: no $fromLorisse table in start/export-kit.ps1, and no markdown file' -f $Kind); exit 1 }
+$files = if ($Paths) { $Paths } else { Get-PageFiles $repoRoot }
+if (-not $files) { Write-Host ('pages: {0}: no file to read' -f $Kind); exit 1 }
 $files = @($files | Where-Object { $_ -match '\.md$' } | Where-Object { Test-Path -LiteralPath (Join-Path $repoRoot $_) })
 
 $hits = New-Object System.Collections.ArrayList
@@ -81,12 +80,6 @@ function Get-Steps([string] $file) {
     return [pscustomobject] @{ steps = $steps; twice = $twice }
 }
 
-# The places the export writes in the kit (the source repository only: a kit's page names them there).
-$kitPlaces = @{}
-if ($Kind -eq 'paths' -and -not $Paths) {
-    foreach ($place in @(Get-KitPlaces $repoRoot) + @('me/README.md')) { $kitPlaces[$place.ToLowerInvariant()] = $true }
-}
-
 $read = 0
 foreach ($rel in $files) {
     $full = Join-Path $repoRoot $rel
@@ -99,7 +92,6 @@ foreach ($rel in $files) {
     }
     elseif ($Kind -eq 'paths') {
         foreach ($p in (Get-PagePathMisses $repoRoot $full)) {
-            if ($kitPlaces.ContainsKey(($p.path -replace '\\', '/').ToLowerInvariant())) { continue }
             Hit $rel $p.n ('a path not there: ' + $p.path) $p.text
         }
     }

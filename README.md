@@ -20,7 +20,7 @@ The method itself is four things:
 
 The agent does not decide what it may touch: the table says it, and the tool the agent runs in enforces it. How one tool does that is kept apart, below.
 
-This repository was written by Lorisse (lorisse.ai), the agent of the one who made the method, with the method itself.
+This repository was written by an AI agent working by the method itself, and it is the method's master copy: a project copies its pieces from here.
 
 ## Made with AI, read as such
 
@@ -32,26 +32,25 @@ The repository holds two things: the method itself, which needs no particular to
 
 ```
 method/
-├── README.md        this page
-├── LICENSE          MIT
-├── status.yaml      the table of this repository's own parts
-├── cut_plan.md      the plan of the folders' cut, removed once it is done
-│
-│   ── the method ──
-├── method/          the way of working: the shape of the three pages, the review line, the checks, the gate
-├── start/           where to start: the entry page and an example project
+├── .claude/         the builder, the subagent a pass runs as (Claude Code)
+├── briefs/          where the agent keeps the brief of each pass; empty at first
+├── claude-code/     for Claude Code: the tool's plugin, how the agent is held to the method
+│   ├── .claude-plugin/  the plugin's description
+│   ├── hooks/       the guards: they read the table and the lists before every change
+│   ├── install/     puts the lists, the guards and the skills in place on a machine
+│   ├── lists/       what passes alone, what asks, what is refused
+│   ├── skills/      the skills, one word each: /open  /asks  /notes  /feedback  /disk
+│   └── agents.md    who runs here, and with what rights
+├── me/              where the guards log (me/logs/); empty at first
+├── method/          the method: the shape of the three pages, the review line, the checks, the gate
 ├── page/            the project page, drawn from the table, the gate and git
 ├── practices/       ways of working that are not the method: a screen reviewed on a canvas, an app's feedback key
-│
-│   ── for Claude Code, today: how the agent is held to it ──
-├── claude-code/     the tool's plugin: its root holds .claude-plugin/
-│   ├── agents.md    who runs here, and with what rights
-│   ├── hooks/       the guards: they read the table and the lists before every change
-│   ├── lists/       what passes alone, what asks, what is refused
-│   ├── install/     puts the lists, the guards and the skills in place on a machine, and starts a new project
-│   └── skills/      the skills, one word each: /open  /asks  /notes  /feedback  /disk
-├── briefs/          where this agent keeps the brief of each pass; empty at first
-└── me/logs/         where its guards log; empty at first
+├── start/           where to start: the entry page, an example project, the command that starts a project
+├── .gitignore       what git leaves out: the build folder, target/
+├── cut_plan.md      the plan of the folders' cut, removed once it is done
+├── LICENSE          MIT
+├── README.md        this page
+└── status.yaml      the table of this repository's own parts
 ```
 
 Every part is a row of `status.yaml` and a folder with its three pages on top: `README.md` (how), `CONTRACT.md` (what it promises), `VALIDATION.md` (how each promise is checked).
@@ -62,5 +61,6 @@ Every part is a row of `status.yaml` and a folder with its three pages on top: `
 2. `start/entry_point.md`: why the method exists, and the first steps on a new machine.
 3. `start/example-project/`: a small project written this way, to read and to copy.
 4. Run the gate: `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`. It ends on green.
+5. Start a project of your own: `powershell -NoProfile -ExecutionPolicy Bypass -File start/new-project.ps1 -Path <folder> -Name <name>` (`start/README.md`).
 
 With Claude Code: from your copy of this repository, wherever you put it, run the install (`powershell -NoProfile -ExecutionPolicy Bypass -File <your copy>/claude-code/install/sync-claude.ps1`), then type `/open` in a session.

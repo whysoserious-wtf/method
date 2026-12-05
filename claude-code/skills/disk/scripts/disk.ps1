@@ -30,7 +30,7 @@ param([switch]$Prune, [switch]$Hard, [string[]]$Repos, [string]$CargoHome)
 $ErrorActionPreference = 'SilentlyContinue'
 $home_ = $env:USERPROFILE
 . (Join-Path $PSScriptRoot 'repo_root.ps1')
-$lorisse = Get-SkillRepo $PSScriptRoot
+$agentRepo = Get-SkillRepo $PSScriptRoot
 
 # The owner's other repositories (me/repositories.txt): one folder a line, then ` | ` and its uses; none without the file.
 function Read-Repositories([string] $file) {
@@ -44,7 +44,7 @@ function Read-Repositories([string] $file) {
   }
 }
 $builds = @()
-if ($lorisse) { $builds = @(Read-Repositories (Join-Path $lorisse 'me\repositories.txt') | Where-Object { $_.uses -contains 'disk' } | ForEach-Object { $_.folder }) }
+if ($agentRepo) { $builds = @(Read-Repositories (Join-Path $agentRepo 'me\repositories.txt') | Where-Object { $_.uses -contains 'disk' } | ForEach-Object { $_.folder }) }
 
 function Bytes([string]$p) {
   if (-not (Test-Path -LiteralPath $p)) { return [double]0 }
@@ -143,7 +143,7 @@ function Show-RepoState($s) {
 }
 
 # Under -File the list comes as one string: the commas split it.
-$repoList = if ($Repos) { @($Repos | ForEach-Object { $_ -split ',' } | Where-Object { $_ }) } else { @(@($builds) + @($lorisse) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }) }
+$repoList = if ($Repos) { @($Repos | ForEach-Object { $_ -split ',' } | Where-Object { $_ }) } else { @(@($builds) + @($agentRepo) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }) }
 
 $cargo = if ($CargoHome) { $CargoHome } elseif (-not $Repos) { "$home_\.cargo" } else { $null }
 
@@ -158,7 +158,7 @@ function Test-WayIn([string]$p, [string[]]$defaults) {
 }
 if ($Repos) {
   foreach ($r in $repoList) {
-    if (-not (Test-WayIn $r (@($builds) + @($lorisse)))) { "disk: -Repos $r refused: only the default repositories or a test folder under target\disk-test"; exit 1 }
+    if (-not (Test-WayIn $r (@($builds) + @($agentRepo)))) { "disk: -Repos $r refused: only the default repositories or a test folder under target\disk-test"; exit 1 }
   }
 }
 if ($CargoHome -and -not (Test-WayIn $CargoHome @("$home_\.cargo"))) { "disk: -CargoHome $CargoHome refused: only ~/.cargo or a test folder under target\disk-test"; exit 1 }

@@ -37,7 +37,7 @@
       6. git, wherever -C and the options sit: allow for the read verbs and the local changes
          (add, commit, fetch, pull --ff-only, merge, worktree, branch, switch, checkout of a
          branch), allow for a plain push of a repository the lists name as the agent's own
-         (`env.LORISSE_PUSH_REPOS` of claude-code/lists/settings.user.json); ask for everything else: any
+         (`env.METHOD_PUSH_REPOS` of claude-code/lists/settings.user.json); ask for everything else: any
          other push, any force in any spelling, an explicit address, clone, config, -c, rebase,
          reset, clean, filter-*, branch -D, remote add|set-url. A git call piped into anything but
          a read-only filter asks. An allow stands only when the whole line is that one git call:
@@ -52,8 +52,9 @@
     the error stream and exit 2 (a block whatever the rule lists say).
     The hook names no folder of a machine: its repository is found from its own folder by
     repo_root.ps1 beside it (Get-HookRepo: above claude-code/hooks, the plugin's, through
-    any junction, else LORISSE_REPO), and `<LORISSE>` in the lists' LORISSE_PUSH_REPOS is that
-    folder. No repository found, or no repo_root.ps1: every shell call refused, exit 2.
+    any junction, else METHOD_REPO), and `<METHOD>` in the lists' METHOD_PUSH_REPOS is that
+    folder (the old names LORISSE_REPO, LORISSE_PUSH_REPOS and `<LORISSE>` read when the new ones are
+    absent). No repository found, or no repo_root.ps1: every shell call refused, exit 2.
 
 .EXAMPLE
     one_command.ps1 -Command 'git status; git log'                  # the test entry: the decision, or nothing
@@ -63,7 +64,7 @@
 param([string]$Command, [string]$Cwd, [string]$Tool = 'Bash', [switch]$Lib)
 $ErrorActionPreference = 'Stop'
 $OneCommandRoot = $PSScriptRoot
-$GrantsRoot = Join-Path $env:LOCALAPPDATA 'lorisse-grants'
+$GrantsRoot = Join-Path $env:LOCALAPPDATA 'method-grants'
 # The repository this hook belongs to, from its own folder: its lists name the agent's own repositories,
 # the folder above it holds the repositories. None found (or no repo_root.ps1 beside the hook): refused.
 $HookRepo = $null
@@ -957,16 +958,18 @@ function Get-DeleteRefusal($seg, [string]$base, $before = @()) {
 }
 
 # -- 6. Git -----------------------------------------------------------------------------------
-# The repositories a plain push of the agent's own may go to: `env.LORISSE_PUSH_REPOS` of the
-# lists file of this hook's repository, `;`-separated, `<LORISSE>` in it that repository's folder;
-# each resolved through its junctions. Missing or unreadable: none, every push asks.
+# The repositories a plain push of the agent's own may go to: `env.METHOD_PUSH_REPOS` of the
+# lists file of this hook's repository (its old name LORISSE_PUSH_REPOS when it is absent),
+# `;`-separated, `<METHOD>` in it that repository's folder; each resolved through its junctions.
+# Missing or unreadable: none, every push asks.
 function Get-OwnRepos {
     try {
         if (-not $HookRepo) { return @() }
         $f = Join-Path $HookRepo 'claude-code\lists\settings.user.json'
         if (-not (Test-Path -LiteralPath $f)) { return @() }
         $s = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json
-        $v = ([string]$s.env.LORISSE_PUSH_REPOS).Replace('<LORISSE>', $HookRepo.Replace('\', '/'))
+        $raw = if ($s.env -and (@($s.env.PSObject.Properties.Name) -contains 'METHOD_PUSH_REPOS')) { [string]$s.env.METHOD_PUSH_REPOS } else { [string]$s.env.LORISSE_PUSH_REPOS }
+        $v = $raw.Replace('<METHOD>', $HookRepo.Replace('\', '/')).Replace('<LORISSE>', $HookRepo.Replace('\', '/'))
         return @($v -split ';' | Where-Object { $_.Trim() } | ForEach-Object { Resolve-RealPath (ConvertTo-WinPath $_.Trim()) })
     } catch { return @() }
 }
@@ -1455,7 +1458,7 @@ function Get-NeverReason([string]$cmd, [string]$tool = 'Bash') {
 }
 
 function Get-Decision([string]$tool, [string]$cmd, [string]$cwd, [int]$depth = 0) {
-    if (-not $HookRepo) { return Get-Verdict 'deny' 'the shell hook found no repository of its own (no method/ and me/ above its folder, none named by LORISSE_REPO): every shell call is refused until it is found' }
+    if (-not $HookRepo) { return Get-Verdict 'deny' 'the shell hook found no repository of its own (no method/ and me/ above its folder, none named by METHOD_REPO): every shell call is refused until it is found' }
     $found = Find-OneCommand $cmd $tool
     if ($found) {
         return Get-Verdict 'deny' ("one command per call: this line holds {0}. Rewrite as separate calls: a filter is a second call, a loop is a script under scripts/, a file goes through Write or Edit, a value is written out, not computed in the line." -f $found)
@@ -1526,7 +1529,7 @@ try {
     if (-not $raw -or -not $raw.Trim()) { Stop-Refused 'the hook got no input' }
     try { $call = $raw | ConvertFrom-Json } catch { Stop-Refused 'the hook input is not JSON' }
     if ([string]$call.tool_name -notmatch '^(Bash|PowerShell)$') { exit 0 }
-    if (-not $HookRepo) { Stop-Refused 'the repository of this hook not found (no method/ and me/ above its folder, none named by LORISSE_REPO)' }
+    if (-not $HookRepo) { Stop-Refused 'the repository of this hook not found (no method/ and me/ above its folder, none named by METHOD_REPO)' }
     if (-not $call.tool_input -or -not [string]$call.tool_input.command) { Stop-Refused 'a shell call with no command' }
     $builder = $false
     if (Get-Command Test-BuilderCall -ErrorAction SilentlyContinue) { $builder = [bool](Test-BuilderCall $call) }

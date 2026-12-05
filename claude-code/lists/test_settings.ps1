@@ -15,7 +15,7 @@
                      and one "everyday: wanted ask, got allow: Bash <call>" for each call of the copy's
                      everyday list a Bash rule `npm run *` lets through and the list wants asked
          each broken copy with no other finding: the lines expected are read off the copy's own lists, never
-         a count, so the cases hold on the kit's lists as on the source's
+         a count, so the cases hold on any clone's lists as on these
       3. walk_sample.ps1 copied into a made-up repository under target/lists-test/, its folder made a junction to
          another, then its target/ made a junction to another: refused each time, nothing removed or written
          through it; the junctions removed as links, never followed

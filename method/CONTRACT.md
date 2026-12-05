@@ -87,13 +87,15 @@ We want to see at a glance which documents the owner has read since they last ch
 
 | Situation | Reaction |
 |---|---|
-| this repository elsewhere than `C:\software\lorisse` | `LORISSE_REPO` names it |
+| this repository in another folder than the one the checks expect | one variable of the machine names it (`LORISSE_REPO` today) |
 | a check run outside a git checkout | it falls back to the folder above its own |
 | a review line lower than a page's first eight lines | it is not seen: the page reads as `no line` |
 | an exported file missing | the placeholders step skips it, as the export does; so does the history step |
 | a history word that is the thing itself ("a force push", "passes.json", the text of a feedback note) | the pattern is narrowed, never a file left out |
 | `kit/placeholders.psd1` does not parse, or lacks its `replace` or `watch` key | the placeholders step is red with the parser's words; a file read as nothing would watch nothing |
 | a count that is a real promise ("a comment block longer than six lines") | it is not a count of `cases`, `checks` or the like, and stays; a list's count is named in the page, or the page points at the script |
+// Mettre le nom de mon emplacement à moi c'est utile ?
+// agent: no. The first row no longer names a folder of your machine: "another folder than the one the checks expect". The variable takes the method's name at the cut.
 
 ## 11. Wanted, not promised yet
 

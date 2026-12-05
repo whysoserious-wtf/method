@@ -6,11 +6,11 @@
 
 .DESCRIPTION
     Copies what the install reads and its rules name (claude-code/: the skills, install/, lists/, hooks/; start/, method/, page/,
-    status.yaml, an empty me/ and an empty .git/) to target/install-test/another folder/lorisse, then runs, in their own processes:
+    status.yaml, an empty me/ and an empty .git/) to target/install-test/another folder/method, then runs, in their own processes:
       1. this repository's install -To target/install-test/home a
       2. the copy's install -To target/install-test/home b
       3. the copy's install with its lists broken (a comma after the first brace) -To target/install-test/home c
-      4. twice from a second copy, target/install-test/twins/lorisse, -To target/install-test/home-d (no space, so a plain rule and its quoted twin stay two texts): its lists
+      4. twice from a second copy, target/install-test/twins/method, -To target/install-test/home-d (no space, so a plain rule and its quoted twin stay two texts): its lists
          with one rule of a skill's script cut, first the user skills folder's twin, then the repository's; then
          twice more, its lists' data folders value cut, then naming a folder no deny list names
       5. this repository's install into made-up user folders that are someone else's: their own settings with
@@ -63,7 +63,7 @@ function Copy-Repo([string] $dest) {
     Copy-Item -LiteralPath (Join-Path $repo 'status.yaml') -Destination (Join-Path $dest 'status.yaml')
     New-Item -ItemType Directory -Force -Path (Join-Path $dest 'me'), (Join-Path $dest '.git') | Out-Null
 }
-$copy = Join-Path $base 'another folder\lorisse'
+$copy = Join-Path $base 'another folder\method'
 Copy-Repo $copy
 
 $script:cases = 0
@@ -93,11 +93,11 @@ function Test-Install([string] $label, [string] $from, [string] $to) {
     if (-not (Test-Path -LiteralPath $file)) { Case ($label + ': settings.json written') $false; return }
     $text = [IO.File]::ReadAllText($file)
     $s = $text | ConvertFrom-Json
-    Case ($label + ': no placeholder left') ($text.IndexOf('<LORISSE>') -lt 0 -and $text.IndexOf('<USER_SKILLS>') -lt 0)
+    Case ($label + ': no placeholder left') ($text.IndexOf('<METHOD>') -lt 0 -and $text.IndexOf('<USER_SKILLS>') -lt 0)
     $p = if ($q) { '"' + $fwd + '/claude-code/hooks/one_command.ps1"' } else { $fwd + '/claude-code/hooks/one_command.ps1' }
     $cmds = @($s.hooks.PreToolUse | ForEach-Object { $_.hooks } | ForEach-Object { $_.command })
     Case ($label + ': the shell hook''s command names its folder') ($cmds -contains ('powershell -NoProfile -ExecutionPolicy Bypass -File ' + $p))
-    $push = [string] $s.env.LORISSE_PUSH_REPOS
+    $push = [string] $s.env.METHOD_PUSH_REPOS
     Case ($label + ': the push repositories name its folder') ($push -eq $fwd -or $push.StartsWith($fwd + ';'))
     $ask = @($s.permissions.ask)
     $sc = if ($q) { '"' + $fwd + '/claude-code/install/sync-claude.ps1"' } else { $fwd + '/claude-code/install/sync-claude.ps1' }
@@ -108,7 +108,7 @@ function Test-Install([string] $label, [string] $from, [string] $to) {
     Case ($label + ': the Edit rules in their two other spellings') (($allow -contains ('Edit(' + $back + '\**)')) -and ($allow -contains ('Edit(' + $bash + '/**)')))
     Case ($label + ': a skill''s script in the repository, quoted') ($allow -contains ('PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File "' + $fwd + '/claude-code/skills/disk/scripts/disk.ps1" *)'))
     Case ($label + ': a skill''s script in the user folder, quoted') ($allow -contains ('PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File "' + $skills + '/disk/scripts/disk.ps1" *)'))
-    # Its own folder in every spelling taken out, no folder named lorisse is left (the owner's checkout, a worktree).
+    # Its own folder in every spelling taken out, no folder of the checkout the method once came from is left.
     $rest = $text
     foreach ($form in @($fwd, $back.Replace('\', '\\'), $bash, $skills)) { $rest = [regex]::Replace($rest, [regex]::Escape($form), '', 'IgnoreCase') }
     Case ($label + ': no other folder of an agent''s repository') (-not [regex]::IsMatch($rest, '(?i)[\\/]lorisse(?![A-Za-z0-9_.-])(?!/(scripts|SKILL)\b)[\\/"]'))
@@ -136,7 +136,7 @@ Case 'broken lists: nothing written' (-not (Test-Path -LiteralPath (Join-Path $b
 
 # A skill's script named in one folder only: the lint goes red naming the rule left alone, in both directions.
 # A copy whose folder holds no space, so a plain rule and its quoted twin stay two texts.
-$twins = Join-Path $base 'twins\lorisse'
+$twins = Join-Path $base 'twins\method'
 Copy-Repo $twins
 $tLists = Join-Path $twins 'claude-code\lists\settings.user.json'
 $tGood = [IO.File]::ReadAllText($tLists)
@@ -144,11 +144,11 @@ $tFwd = (Resolve-RealPath $twins).Replace('\', '/')
 $tSkills = (Join-Path $base 'home-d\skills').Replace('\', '/')
 $twinCases = @(
     @{ label = 'the user skills folder''s twin left out'; cut = '<USER_SKILLS>/disk/scripts/disk.ps1'; alone = ($tFwd + '/claude-code/skills/disk/scripts/disk.ps1'); missing = ($tSkills + '/disk/scripts/disk.ps1') }
-    @{ label = 'the repository''s twin left out'; cut = '<LORISSE>/claude-code/skills/disk/scripts/disk.ps1'; alone = ($tSkills + '/disk/scripts/disk.ps1'); missing = ($tFwd + '/claude-code/skills/disk/scripts/disk.ps1') }
+    @{ label = 'the repository''s twin left out'; cut = '<METHOD>/claude-code/skills/disk/scripts/disk.ps1'; alone = ($tSkills + '/disk/scripts/disk.ps1'); missing = ($tFwd + '/claude-code/skills/disk/scripts/disk.ps1') }
 )
 foreach ($c in $twinCases) {
     $rule = 'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File ' + $c.cut + ' *)'
-    # The rule and the comma before it, on one line or on its own (the kit's file has one rule a line).
+    # The rule and the comma before it, on one line or on its own (the lists' file has one rule a line).
     $cutText = ',\s*"' + [regex]::Escape($rule) + '"'
     Case ('twins, ' + $c.label + ': the rule is in the source to cut') ([regex]::IsMatch($tGood, $cutText))
     [IO.File]::WriteAllText($tLists, [regex]::Replace($tGood, $cutText, ''), (New-Object System.Text.UTF8Encoding $false))
@@ -160,11 +160,11 @@ foreach ($c in $twinCases) {
     Case ('twins, ' + $c.label + ': the lint names the rule left alone') ($hit.Count -eq 1)
     Case ('twins, ' + $c.label + ': nothing written') (-not (Test-Path -LiteralPath (Join-Path $base 'home-d\settings.json')))
 }
-# The data folders, named once in env.LORISSE_DATA_FOLDERS: the value cut, then a folder named there and nowhere in
+# The data folders, named once in env.METHOD_DATA_FOLDERS: the value cut, then a folder named there and nowhere in
 # the deny lists; each time the lint names it and nothing is installed.
 $dataCases = @(
-    @{ label = 'the data folders'' value cut'; from = ',\s*"LORISSE_DATA_FOLDERS":\s*"[^"]*"'; to = ''; want = 'never: a data folder: env.LORISSE_DATA_FOLDERS is absent' }
-    @{ label = 'a data folder named in no deny list'; from = '"LORISSE_DATA_FOLDERS":\s*"'; to = '"LORISSE_DATA_FOLDERS": "C:/x/unnamed-data;'; want = 'never: the data folder C:/x/unnamed-data is not named in deny or hard_deny' }
+    @{ label = 'the data folders'' value cut'; from = ',\s*"METHOD_DATA_FOLDERS":\s*"[^"]*"'; to = ''; want = 'never: a data folder: env.METHOD_DATA_FOLDERS is absent' }
+    @{ label = 'a data folder named in no deny list'; from = '"METHOD_DATA_FOLDERS":\s*"'; to = '"METHOD_DATA_FOLDERS": "C:/x/unnamed-data;'; want = 'never: the data folder C:/x/unnamed-data is not named in deny or hard_deny' }
 )
 foreach ($c in $dataCases) {
     [IO.File]::WriteAllText($tLists, [regex]::Replace($tGood, $c.from, $c.to), (New-Object System.Text.UTF8Encoding $false))
@@ -194,13 +194,13 @@ function Snapshot([string] $dir) {
 function Last($r) { if ($r.lines.Count) { return $r.lines[$r.lines.Count - 1] } else { return '' } }
 function Has($r, [string] $start) { return [bool] (@($r.lines | Where-Object { $_.StartsWith($start) }).Count) }
 function Show([string] $label, $r, [string] $start) { foreach ($l in @($r.lines | Where-Object { $_.StartsWith($start) })) { Write-Output ('  {0}: {1}' -f $label, $l) } }
-$listsData = [string] ([IO.File]::ReadAllText((Join-Path $repo 'claude-code\lists\settings.user.json')) | ConvertFrom-Json).env.LORISSE_DATA_FOLDERS
+$listsData = [string] ([IO.File]::ReadAllText((Join-Path $repo 'claude-code\lists\settings.user.json')) | ConvertFrom-Json).env.METHOD_DATA_FOLDERS
 $fwdRepo = $repo.Replace('\', '/')
 $theirsJson = @'
 {
   "model": "sonnet",
   "theme": "dark",
-  "env": { "FOO": "bar", "LORISSE_PUSH_REPOS": "C:/elsewhere" },
+  "env": { "FOO": "bar", "METHOD_PUSH_REPOS": "C:/elsewhere" },
   "permissions": {
     "allow": [ "Bash(npm test *)", "Read" ],
     "deny": [ "Read(./secret/**)" ]
@@ -239,9 +239,9 @@ $sE = $null
 try { $sE = [IO.File]::ReadAllText((Join-Path $homeE 'settings.json')) | ConvertFrom-Json } catch { }
 Case 'with -Replace: the install exits 0, the last line installed' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> '))
 Case 'with -Replace: the file written reads as JSON' ($null -ne $sE)
-Case 'with -Replace: the first copy holds the file found, to the byte' ((Hash (Join-Path $homeE 'settings.json.before-lorisse')) -eq $theirsHash)
+Case 'with -Replace: the first copy holds the file found, to the byte' ((Hash (Join-Path $homeE 'settings.json.before-method')) -eq $theirsHash)
 Case 'with -Replace: their other keys carried as they were' ($sE -and $sE.theme -eq 'dark' -and $sE.model -eq 'sonnet' -and $sE.env.FOO -eq 'bar')
-Case 'with -Replace: the install''s own environment values from the lists' ($sE -and ([string] $sE.env.LORISSE_PUSH_REPOS).StartsWith($fwdRepo) -and ([string] $sE.env.LORISSE_DATA_FOLDERS) -ceq $listsData)
+Case 'with -Replace: the install''s own environment values from the lists' ($sE -and ([string] $sE.env.METHOD_PUSH_REPOS).StartsWith($fwdRepo) -and ([string] $sE.env.METHOD_DATA_FOLDERS) -ceq $listsData)
 Case 'with -Replace: their rules and hooks not carried' ($sE -and (@($sE.permissions.allow) -notcontains 'Bash(npm test *)') -and -not (@($sE.hooks.PreToolUse | ForEach-Object { $_.hooks } | ForEach-Object { $_.command }) -contains 'echo mine'))
 Case 'with -Replace: each rule and hook of theirs named' ((Has $r '  not carried, a rule of its own -> allow: Bash(npm test *)') -and (Has $r '  not carried, a rule of its own -> deny: Read(./secret/**)') -and (Has $r '  not carried, a hook of its own -> PreToolUse (Bash): echo mine') -and -not (Has $r '  not carried, a rule of its own -> allow: Read'))
 Case 'with -Replace: the lists'' rules and the five junctions in place' ($sE -and (@($sE.permissions.allow) -contains 'Glob') -and @($names | Where-Object { Test-Path -LiteralPath (Join-Path $homeE ('skills\' + $_)) }).Count -eq $names.Count)
@@ -252,7 +252,7 @@ foreach ($run in 'second', 'third') {
     $sE = $null
     try { $sE = [IO.File]::ReadAllText((Join-Path $homeE 'settings.json')) | ConvertFrom-Json } catch { }
     Case ('a ' + $run + ' run: installed with no question') ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and -not (Has $r 'the settings file is someone'))
-    Case ('a ' + $run + ' run: the first copy the same bytes') ((Hash (Join-Path $homeE 'settings.json.before-lorisse')) -eq $theirsHash)
+    Case ('a ' + $run + ' run: the first copy the same bytes') ((Hash (Join-Path $homeE 'settings.json.before-method')) -eq $theirsHash)
     Case ('a ' + $run + ' run: their keys still carried') ($sE -and $sE.theme -eq 'dark' -and $sE.model -eq 'sonnet' -and $sE.env.FOO -eq 'bar')
     Case ('a ' + $run + ' run: nothing of the lists'' own named as not carried') (-not (Has $r '  not carried'))
 }
@@ -314,14 +314,14 @@ $r = Install $repo $homeK @('-Replace')
 $sK = $null
 try { $sK = [IO.File]::ReadAllText((Join-Path $homeK 'settings.json')) | ConvertFrom-Json } catch { }
 $fK = $null
-try { $fK = [IO.File]::ReadAllText((Join-Path $homeK 'settings.json.before-lorisse')) | ConvertFrom-Json } catch { }
+try { $fK = [IO.File]::ReadAllText((Join-Path $homeK 'settings.json.before-method')) | ConvertFrom-Json } catch { }
 $listsMode = ([IO.File]::ReadAllText((Join-Path $repo 'claude-code\lists\settings.user.json')) | ConvertFrom-Json).permissions.defaultMode
 $dirsLine = @($r.lines | Where-Object { $_.StartsWith('  not carried, a permissions entry of its own -> additionalDirectories: ') })
 Case 'the switch: installed, disableAllHooks not carried' ($r.code -eq 0 -and $sK -and -not ($sK.PSObject.Properties.Name -contains 'disableAllHooks') -and $sK.theme -eq 'light')
 Case 'the switch: named with its reason' (Has $r '  not carried, a key that switches the hooks off -> disableAllHooks: true (every hook of the layer would stop running)')
 Case 'their permissions entries: not carried' ($sK -and -not ($sK.permissions.PSObject.Properties.Name -contains 'additionalDirectories') -and $sK.permissions.defaultMode -eq $listsMode)
 Case 'their permissions entries: each named, a long value shortened' ((Has $r '  not carried, a permissions entry of its own -> defaultMode: plan') -and $dirsLine.Count -eq 1 -and $dirsLine[0].EndsWith('...'))
-Case 'the switch and their entries: readable in the first copy' ((Hash (Join-Path $homeK 'settings.json.before-lorisse')) -eq $offHash -and $fK -and $fK.disableAllHooks -eq $true -and @($fK.permissions.additionalDirectories).Count -eq 3 -and (Has $r ('  they stay readable in ' + (Join-Path $homeK 'settings.json.before-lorisse'))))
+Case 'the switch and their entries: readable in the first copy' ((Hash (Join-Path $homeK 'settings.json.before-method')) -eq $offHash -and $fK -and $fK.disableAllHooks -eq $true -and @($fK.permissions.additionalDirectories).Count -eq 3 -and (Has $r ('  they stay readable in ' + (Join-Path $homeK 'settings.json.before-method'))))
 $homeL = Join-Path $base 'home l'
 New-Item -ItemType Directory -Force -Path $homeL | Out-Null
 [IO.File]::WriteAllText((Join-Path $homeL 'settings.json'), "{ `"disableAllHooks`": false, `"theme`": `"dark`" }", $enc)
@@ -339,9 +339,9 @@ $ownCmd = Join-Path $homeF 'commands\notes.md'
 [IO.File]::WriteAllText($ownCmd, "---`r`ndescription: my notes`r`n---`r`nList my notes.`r`n", $enc)
 $ownHash = Hash $ownCmd
 $bom = New-Object System.Text.UTF8Encoding $true
-[IO.File]::WriteAllText((Join-Path $homeF 'commands\disk.md'), "---`r`ndescription: The disk keeper: what the builds weigh, and prune what is safe`r`n---`r`nRead ``C:\software\lorisse\.claude\commands\disk.md`` and follow it exactly.`r`n", $bom)
-[IO.File]::WriteAllText((Join-Path $homeF 'commands\feedback.md'), "---`r`ndescription: Read the feedback notes, from any folder`r`n---`r`nRead ``C:\software\lorisse\.claude\commands\feedback.md`` and follow it exactly. That file is`r`nthe source; this one only points to it so ``/open`` works from every folder on this machine.`r`n", $bom)
-[IO.File]::WriteAllText((Join-Path $homeF 'commands\asks.md'), "---`r`ndescription: mine`r`n---`r`nRead ``C:\software\lorisse\.claude\commands\asks.md`` and follow it exactly.`r`nThen also do my own thing.`r`n", $enc)
+[IO.File]::WriteAllText((Join-Path $homeF 'commands\disk.md'), "---`r`ndescription: The disk keeper: what the builds weigh, and prune what is safe`r`n---`r`nRead ``C:\software\method\.claude\commands\disk.md`` and follow it exactly.`r`n", $bom)
+[IO.File]::WriteAllText((Join-Path $homeF 'commands\feedback.md'), "---`r`ndescription: Read the feedback notes, from any folder`r`n---`r`nRead ``C:\software\method\.claude\commands\feedback.md`` and follow it exactly. That file is`r`nthe source; this one only points to it so ``/open`` works from every folder on this machine.`r`n", $bom)
+[IO.File]::WriteAllText((Join-Path $homeF 'commands\asks.md'), "---`r`ndescription: mine`r`n---`r`nRead ``C:\software\method\.claude\commands\asks.md`` and follow it exactly.`r`nThen also do my own thing.`r`n", $enc)
 $r = Install $repo $homeF
 Show 'commands' $r 'kept'
 Show 'commands' $r 'removed the old pointer'
@@ -370,7 +370,7 @@ $homeH = Join-Path $base 'home h'
 [IO.Directory]::Delete((Join-Path $homeH 'skills\notes'), $false)
 New-Item -ItemType Junction -Path (Join-Path $homeH 'skills\notes') -Target (Join-Path (Resolve-RealPath $copy) 'claude-code\skills\notes') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $homeH 'commands') | Out-Null
-[IO.File]::WriteAllText((Join-Path $homeH 'commands\asks.md'), "---`r`ndescription: x`r`n---`r`nRead ``C:\software\lorisse\.claude\commands\asks.md`` and follow it exactly.`r`n", $bom)
+[IO.File]::WriteAllText((Join-Path $homeH 'commands\asks.md'), "---`r`ndescription: x`r`n---`r`nRead ``C:\software\method\.claude\commands\asks.md`` and follow it exactly.`r`n", $bom)
 $before = Snapshot $homeH
 foreach ($n in 1, 7, 13) {
     $r = Install $repo $homeH @('-FailAfter', "$n")
@@ -386,14 +386,14 @@ Case 'a failure in an empty user folder: nothing left' ($r.code -ne 0 -and -not 
 $homeI = Join-Path $base 'home i'
 New-Item -ItemType Directory -Force -Path (Join-Path $homeI 'commands') | Out-Null
 [IO.File]::WriteAllBytes((Join-Path $homeI 'settings.json'), $theirsBytes)
-[IO.File]::WriteAllText((Join-Path $homeI 'commands\disk.md'), "---`r`ndescription: d`r`n---`r`nRead ``C:\software\lorisse\.claude\commands\disk.md`` and follow it exactly.`r`n", $bom)
+[IO.File]::WriteAllText((Join-Path $homeI 'commands\disk.md'), "---`r`ndescription: d`r`n---`r`nRead ``C:\software\method\.claude\commands\disk.md`` and follow it exactly.`r`n", $bom)
 $before = Snapshot $homeI
 $r = Install $repo $homeI @('-Preview')
 Show 'the preview' $r 'would'
 Show 'the preview' $r 'first:'
 Show 'the preview' $r 'nothing changed'
 Case 'the preview: nothing written' ($r.code -eq 0 -and (Snapshot $homeI) -eq $before)
-Case 'the preview: the settings'' writes printed' ((Has $r ('would back up -> ' + (Join-Path $homeI 'settings.json.bak'))) -and (Has $r ('would keep the first copy -> ' + (Join-Path $homeI 'settings.json.before-lorisse'))) -and (Has $r ('would replace -> ' + (Join-Path $homeI 'settings.json'))) -and (Has $r 'would carry -> model, theme, env (FOO)'))
+Case 'the preview: the settings'' writes printed' ((Has $r ('would back up -> ' + (Join-Path $homeI 'settings.json.bak'))) -and (Has $r ('would keep the first copy -> ' + (Join-Path $homeI 'settings.json.before-method'))) -and (Has $r ('would replace -> ' + (Join-Path $homeI 'settings.json'))) -and (Has $r 'would carry -> model, theme, env (FOO)'))
 Case 'the preview: each junction and pointer printed' ((@($r.lines | Where-Object { $_.StartsWith('would make the junction -> ') }).Count -eq $names.Count) -and (Has $r ('would create the folder -> ' + (Join-Path $homeI 'skills'))) -and (Has $r ('would remove the old pointer -> ' + (Join-Path $homeI 'commands\disk.md'))))
 Case 'the preview: the yes still needed said, the last line nothing changed (preview)' ((Has $r 'first: the settings file is someone''s own') -and (Last $r) -eq 'nothing changed (preview)')
 
@@ -401,15 +401,15 @@ Case 'the preview: the yes still needed said, the last line nothing changed (pre
 # before the folders' cut): no question.
 $homeJ = Join-Path $base 'home j'
 New-Item -ItemType Directory -Force -Path $homeJ | Out-Null
-$oldOurs = "{`r`n  `"env`": { `"LORISSE_PUSH_REPOS`": `"C:/old/place`", `"LORISSE_DATA_FOLDERS`": `"C:/old/data`" },`r`n  `"hooks`": { `"PreToolUse`": [ { `"matcher`": `"Bash|PowerShell`", `"hooks`": [ { `"type`": `"command`", `"command`": `"powershell -NoProfile -ExecutionPolicy Bypass -File C:/software/lorisse/method/hooks/one_command.ps1`", `"timeout`": 10 } ] } ] },`r`n  `"permissions`": { `"allow`": [ `"Bash(ls *)`" ] }`r`n}`r`n"
+$oldOurs = "{`r`n  `"env`": { `"LORISSE_PUSH_REPOS`": `"C:/old/place`", `"LORISSE_DATA_FOLDERS`": `"C:/old/data`" },`r`n  `"hooks`": { `"PreToolUse`": [ { `"matcher`": `"Bash|PowerShell`", `"hooks`": [ { `"type`": `"command`", `"command`": `"powershell -NoProfile -ExecutionPolicy Bypass -File C:/software/method/method/hooks/one_command.ps1`", `"timeout`": 10 } ] } ] },`r`n  `"permissions`": { `"allow`": [ `"Bash(ls *)`" ] }`r`n}`r`n"
 [IO.File]::WriteAllText((Join-Path $homeJ 'settings.json'), $oldOurs, $enc)
 $oldHash = Hash (Join-Path $homeJ 'settings.json')
 $r = Install $repo $homeJ
 $sJ = $null
 try { $sJ = [IO.File]::ReadAllText((Join-Path $homeJ 'settings.json')) | ConvertFrom-Json } catch { }
 Case 'a file of ours: installed with no question' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and -not (Has $r 'the settings file is someone'))
-Case 'a file of ours: no first copy, the old one in .bak' (-not (Test-Path -LiteralPath (Join-Path $homeJ 'settings.json.before-lorisse')) -and (Hash (Join-Path $homeJ 'settings.json.bak')) -eq $oldHash)
-Case 'a file of ours: the lists'' values in place' ($sJ -and ([string] $sJ.env.LORISSE_PUSH_REPOS).StartsWith($fwdRepo) -and ([string] $sJ.env.LORISSE_DATA_FOLDERS) -ceq $listsData)
+Case 'a file of ours: no first copy, the old one in .bak' (-not (Test-Path -LiteralPath (Join-Path $homeJ 'settings.json.before-method')) -and (Hash (Join-Path $homeJ 'settings.json.bak')) -eq $oldHash)
+Case 'a file of ours: the lists'' values in place, the old names of those values not carried' ($sJ -and ([string] $sJ.env.METHOD_PUSH_REPOS).StartsWith($fwdRepo) -and ([string] $sJ.env.METHOD_DATA_FOLDERS) -ceq $listsData -and -not (@($sJ.env.PSObject.Properties.Name) -contains 'LORISSE_PUSH_REPOS'))
 
 
 if (-not $Keep) { Remove-Box }

@@ -2,9 +2,6 @@
 
 > written by the agent 2026-10-24 · reviewed by the owner: not yet
 
-Human file; format: `../../method/contract_spec.md`.
-
-
 This part is validated two ways:
 
 - **By the gate**: the install's cases (`claude-code/install/test_install.ps1`), each in a folder made for it under `target/`, never in a user's profile. Promise by promise, it is in the table at the end.
@@ -20,7 +17,7 @@ This part is validated two ways:
 ## On someone else's machine
 
 - [ ] **H-1** Settings that are someone's own are never replaced unasked.
-  It proves C-4.6 and C-4.7: a person who tries the kit keeps their setup until they say yes, and knows before that what they would lose.
+  It proves C-4.6 and C-4.7: a person who tries the method keeps their setup until they say yes, and knows before that what they would lose.
   1. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/install/sync-claude.ps1 -To target/install-walk`.
      - See: `the settings file is someone's own`, then a line `found:` with its rules, its hook and its other keys, then a line `would do:`.
   2. Read the lines that start with `not carried`.
@@ -42,10 +39,10 @@ This part is validated two ways:
 - [ ] **H-4** With the yes, the install goes in and their first file is kept.
   It proves C-4.2, C-4.3 and C-4.7: what was theirs is carried or kept readable, their own command stays, and only a pointer of ours is removed.
   1. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/install/sync-claude.ps1 -To target/install-walk -Replace`.
-     - See: `kept, a command of its own ->` with `notes.md`; `first copy ->` with `settings.json.before-lorisse`; `carried -> model, theme, env (SAMPLE_TOOL_HOME)`; a `junction ->` line for each skill; `removed the old pointer ->` with `disk.md`.
+     - See: `kept, a command of its own ->` with `notes.md`; `first copy ->` with `settings.json.before-method`; `carried -> model, theme, env (SAMPLE_TOOL_HOME)`; a `junction ->` line for each skill; `removed the old pointer ->` with `disk.md`.
   2. Read the last line.
      - See: `installed ->` with the sample's `settings.json` and this repository's folder.
-  3. Open `target/install-walk/settings.json.before-lorisse` as text.
+  3. Open `target/install-walk/settings.json.before-method` as text.
      - See: their settings as they were: `Bash(npm test *)`, `disableAllHooks`, `acceptEdits`.
   4. Open `target/install-walk/settings.json` as text.
      - See: their `model` and `theme`, and under `hooks` the commands of `claude-code/hooks`.
@@ -65,15 +62,6 @@ This part is validated two ways:
   2. Read the last line.
      - See: `installed ->` with your `settings.json` and the folder of this clone.
 
-## A new project
-
-- [ ] **H-7** A new project follows the method from its first minute.
-  It proves C-6.1 and C-6.2: without it, a new repository lives outside the method until someone notices.
-  1. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/install/new-project.ps1 -Path target/install-walk/new-project -Name sample`.
-     - See: one `wrote ->` line a file, and its last line, `project ready ->` with the folder.
-  2. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File target/install-walk/new-project/scripts/verify.ps1`.
-     - See: its last line, `green`.
-
 ## For the gate: one row a promise
 
 For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow what you run; this table follows the contract.
@@ -89,12 +77,6 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.8 | 10 cases · refused (a folder of the user's own under a skill's name: refused, nothing written, the last line nothing changed; a failure forced after the first write, after some, after the last: every file and junction back to the byte, the last line nothing changed; in an empty user folder, nothing left) | H-3 |
 | C-4.9 | 4 cases · output (the preview writes nothing; it prints the backup, the first copy, the carried keys and the settings, each junction, the folder and the pointer; it says the yes is still needed and ends on nothing changed) | H-2 |
 | C-4.10 | 7 cases · writes (the sample the same files and bytes at two runs, its last line the folder; its settings hold the two allow rules, the deny rule, the hook, model, theme, one env name, `disableAllHooks` true and a default mode; the install finds it someone's own, the switch and the default mode named, the command of their own kept and the pointer of ours removed; its folder a junction to another: refused, nothing removed there) | every step but H-6 |
-| C-6.1 | 12 cases · writes (an empty folder: the table, the three pages, the dev guide, the copies, the edit guard wired, the gate, each in its place; six refusals: no name, a name that is no folder name, no folder) | H-7 |
-| C-6.2 | 3 cases · output (the new project's own gate run right after: green; its copies check says every copy the same) | H-7 |
-| C-6.3 | 4 cases · output (the table's header the method's, the row's revision the method's current one; the three pages hold the name and the templates' sections; the templates and the revision read when the command runs) | — |
-| C-6.4 | 4 cases · writes (a second run changes no byte and names each file kept; a folder with a table of its own: the table kept to the byte, the missing pieces added) | — |
-| C-6.5 | 3 cases · output (the preview names each file and writes none) | — |
-| C-6.6 | 3 cases · writes (nothing outside the folder; no commit, no remote; a folder not under git made a git folder) | — |
 
 ## Run log
 

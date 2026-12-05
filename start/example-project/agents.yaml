@@ -11,7 +11,7 @@
 
 agents:
 
-  lorisse:
+  main-thread:
     role:        "the owner's main thread: designs, launches a build pass, keeps the table"
     where:       the project's root
     writes:      [docs/*.md but the locked page, status.yaml (ask), agents.yaml]

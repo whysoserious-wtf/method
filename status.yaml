@@ -6,11 +6,11 @@ parts:
   # design: being built; your walk of a part's steps on your machine moves it to test
   commands:            { stage: design,    edits: open,   next: "", what: "the skills' home and the walkthrough of the five skills", path: claude-code/skills, method: r5 }
   hooks:               { stage: design,    edits: ask,    next: "", what: "the three hooks that stop or force a prompt: the shell hook, the edit guard, the asks log", path: claude-code/hooks, method: r5 }
-  install:             { stage: design,    edits: open,   next: "", what: "one script that puts the lists, the hooks and the skills on a machine, one that starts a new project", path: claude-code/install, method: r5 }
-  kit:                 { stage: design,    edits: open,   next: "", what: "the entry page, the page of this folder, the example project, your placeholders", path: start, method: r5 }
+  install:             { stage: design,    edits: open,   next: "", what: "one script that puts the lists, the hooks and the skills on a machine, and its cases", path: claude-code/install, method: r5 }
   lists:               { stage: design,    edits: ask,    next: "", what: "the allow / ask / deny lists every session runs under, one rule per script, and their lint", path: claude-code/lists, method: r5 }
   method:              { stage: design,    edits: open,   next: "", what: "the way of working every project follows: the table, the contract spec, the review line, the gate", path: method, method: r5 }
   page:                { stage: design,    edits: open,   next: "", what: "the project page: where the repository stands, on one page a person reads in a browser or in the extension", path: page, method: r5 }
+  start:               { stage: design,    edits: open,   next: "", what: "where a newcomer begins: the entry page, the example project, and the command that makes a folder a project on the method", path: start, method: r5 }
   table:               { stage: design,    edits: ask,    next: "", what: "this file: your table of the parts, what an agent may do in each", path: status.yaml, method: r5 }
   skill-asks:          { stage: design,    edits: open,   next: "", what: "the skill /asks: the permission prompts read by kind, a rule proposed for each, nothing applied unasked", path: claude-code/skills/asks, method: r5 }
   skill-disk:          { stage: design,    edits: open,   next: "", what: "the skill /disk: what the builds weigh, the merged branches and leftover worktrees, the safe ones pruned on a word", path: claude-code/skills/disk, method: r5 }
@@ -40,7 +40,7 @@ parts:
 #                         in a worktree; the owner merges or deletes the branch
 #                ask    → the first edit under the path in a session is a permission prompt;
 #                         the owner's yes covers the row for that session (the hook keeps a
-#                         marker under %LOCALAPPDATA%\lorisse-grants)
+#                         marker under %LOCALAPPDATA%\method-grants)
 #                locked → refused, whatever the request; only this row unlocks it. A feature on
 #                         a locked part is a design pass first (the contract clause, the
 #                         VALIDATION step, then the code and its tests), never a patch.
@@ -57,7 +57,7 @@ parts:
 #   changed:    the date this row last changed
 #   path:        what the hook guards; a file under no row is open
 #   method:      r<n>, the method's revision the part was last aligned to (the `revision:` line
-#                of lorisse/method/README.md); absent = never aligned, the page shows it behind
+#                of the method's method/README.md); absent = never aligned, the page shows it behind
 #   review:      the owner's mark on each of the part's three documents, one word each
 #                (read, ok, to rework, not yet); written by his reader on his click;
 #                the pages' review lines stay the source

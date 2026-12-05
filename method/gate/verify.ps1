@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
     The gate of this repository: the hooks' cases, the settings lint, the feedback reader's cases,
-    the page's checks, the open's cases, the review report, the placeholders check, the history
-    check, the disk's cases, the colours, the install's and the new project's cases, the three page checks (counts,
-    paths, coverage), the lists' walk and the scripts' check, one exit code.
+    the page's checks, the open's cases, the review report, the history check, the disk's cases,
+    the colours, the install's and the new project's cases, the three page checks (counts, paths,
+    coverage), the lists' walk and the scripts' check, one exit code.
 
 .DESCRIPTION
     The shape of the code repository's gate (one step at a time, the first red stops, the run's
@@ -26,41 +26,38 @@
                                                never red), then method/checks/test_reviews.ps1 (its
                                                cases, review_cases.json, over made-up repositories
                                                under target/; red on a non-zero exit)
-      7. the placeholders                      (every file the kit exports, the replacements of
-                                               start/placeholders.psd1 applied in memory: a
-                                               watched name still there is red; nothing written)
-      8. method/gate/test_history.ps1          (the history check's cases over made-up pages under
+      7. method/gate/test_history.ps1          (the history check's cases over made-up pages under
                                                target/history-test/, then check_history.ps1 over
-                                               every markdown file the kit exports: no pass number,
+                                               every tracked markdown file: no pass number,
                                                revision, date or quotation; red on one)
-      9. claude-code/skills/disk/scripts/test_disk.ps1  (the branches and worktrees of disk.ps1 over made-up
+      8. claude-code/skills/disk/scripts/test_disk.ps1  (the branches and worktrees of disk.ps1 over made-up
                                                repositories under target/disk-test/: the report
                                                and the prune; red on a non-zero exit)
-     10. method/gate/check_colours.ps1         (no colour literal in page/ outside the stylesheet's
+      9. method/gate/check_colours.ps1         (no colour literal in page/ outside the stylesheet's
                                                tokens; red on one; the extension's copies are held
                                                by its own repository's check)
-     11. claude-code/install/test_install.ps1  (the install run from this repository and from a copy
+     10. claude-code/install/test_install.ps1  (the install run from this repository and from a copy
                                                in a folder with a space, each into a made-up user
                                                folder under target/install-test/, never ~/.claude,
                                                red on a non-zero exit), then
-                                               claude-code/install/test_new_project.ps1 (the new project's
+                                               start/test_new_project.ps1 (the new project's
                                                command on made-up folders under
                                                target/new-project-test/, the project's own gate
                                                run there; red on a non-zero exit)
-     12. method/gate/test_pages.ps1 -Kind counts    (no literal count in a page: its cases under
+     11. method/gate/test_pages.ps1 -Kind counts    (no literal count in a page: its cases under
                                                target/pages-test/, then check_pages.ps1; red on one)
-     13. method/gate/test_pages.ps1 -Kind paths     (every backticked path of a page is there)
-     14. method/gate/test_pages.ps1 -Kind coverage  (each CONTRACT's clauses have their rows in its
+     12. method/gate/test_pages.ps1 -Kind paths     (every backticked path of a page is there)
+     13. method/gate/test_pages.ps1 -Kind coverage  (each CONTRACT's clauses have their rows in its
                                                VALIDATION, every step cited is there, none ticked)
-     15. claude-code/lists/test_settings.ps1   (the lists' walk: the four copies of walk_sample.ps1
+     14. claude-code/lists/test_settings.ps1   (the lists' walk: the four copies of walk_sample.ps1
                                                under target/lists-walk/, each copy's own lint and
                                                the finding it names; red on a non-zero exit)
-     16. method/gate/test_scripts.ps1          (every script read as Windows PowerShell 5.1 reads it and
+     15. method/gate/test_scripts.ps1          (every script read as Windows PowerShell 5.1 reads it and
                                                opening on its help block: its cases under
                                                target/scripts-test/, then check_scripts.ps1 over the
                                                repository's scripts; red on one finding)
-    Steps 7, 8 and 12 to 14 read the files the kit exports (method/gate/pages_lib.ps1); in a
-    repository made from the kit, which has no export, every text file but me/, target/ and vscode/.
+    Steps 7 and 11 to 13 read every file git tracks in the repository but me/, target/ and vscode/
+    (method/gate/pages_lib.ps1).
 
     The record carries `tests`, one line built from what the counting steps print, in the shape
     "hooks <n> cases, settings <n> checks, feedback reader <n> checks, ..." (the numbers parsed,
@@ -169,53 +166,6 @@ function Read-Count {
     Stop-Red -Name $Name -Why 'its green line was not printed' -Seconds $last.seconds
 }
 
-# The files the kit exports from this repository: the keys of `$fromLorisse` in export-kit.ps1, read
-# off the script's syntax tree (the script is never run); in a repository without the export (a copy
-# made from the kit): every text file but me/, target/, .git/, vscode/, the license and the placeholders
-# file itself. One reader for the gate and the page checks: pages_lib.ps1 (Get-KitFiles).
-. (Join-Path $PSScriptRoot 'pages_lib.ps1')
-
-# The placeholders step: every exported file's text, the replacements applied in memory, then every watched word looked for.
-function Test-Placeholders {
-    $name = 'placeholders (the kit''s files)'
-    Write-Banner -Name $name -Line 'start/placeholders.psd1 over the $fromLorisse files of start/export-kit.ps1, in memory'
-    $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    # The data file must parse and hold both keys: read as nothing, it would watch nothing and say ok
-    # (a trailing comma makes it unreadable to PowerShell 5.1).
-    $data = $null
-    try { $data = Import-PowerShellDataFile -LiteralPath (Join-Path $repoRoot 'start\placeholders.psd1') -ErrorAction Stop }
-    catch { $sw.Stop(); Stop-Red -Name $name -Why ('start/placeholders.psd1 does not parse: ' + $_.Exception.Message) -Seconds ([int] $sw.Elapsed.TotalSeconds) }
-    if ($null -eq $data -or -not $data.ContainsKey('replace') -or -not $data.ContainsKey('watch')) {
-        $sw.Stop(); Stop-Red -Name $name -Why 'start/placeholders.psd1 has no replace or no watch key' -Seconds ([int] $sw.Elapsed.TotalSeconds)
-    }
-    $files = @(Get-KitFiles $repoRoot)
-    if (-not $files.Count) { $sw.Stop(); Stop-Red -Name $name -Why 'no $fromLorisse table in export-kit.ps1, and no file to read' -Seconds ([int] $sw.Elapsed.TotalSeconds) }
-    $hits = @(); $read = 0
-    foreach ($rel in $files) {
-        $full = Join-Path $repoRoot $rel
-        if (-not (Test-Path -LiteralPath $full)) { Write-Host ("  missing, skipped (as the export does): {0}" -f $rel); continue }
-        $text = [IO.File]::ReadAllText($full)
-        foreach ($pair in $data.replace) { $text = [regex]::Replace($text, [regex]::Escape($pair[0]), $pair[1], 'IgnoreCase') }
-        $read++
-        $lines = $text -split "`n"
-        for ($i = 0; $i -lt $lines.Count; $i++) {
-            foreach ($w in $data.watch) {
-                if ($lines[$i].IndexOf($w, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $hits += ('  {0}:{1}: {2}: {3}' -f $rel, ($i + 1), $w, $lines[$i].Trim()) }
-            }
-        }
-    }
-    $sw.Stop()
-    $seconds = [int][Math]::Round($sw.Elapsed.TotalSeconds)
-    if ($hits.Count) {
-        Write-Host 'STILL NAMED after the replacements:'
-        $hits | ForEach-Object { Write-Host $_ }
-        Stop-Red -Name $name -Why ('{0} watched name(s) left' -f $hits.Count) -Seconds $seconds
-    }
-    Write-Host ("placeholders: {0} files read, no watched name left" -f $read)
-    [void] $script:steps.Add([ordered]@{ name = $name; state = 'green'; seconds = $seconds })
-    Write-Host ("ok: {0} ({1:n0} s)" -f $name, $sw.Elapsed.TotalSeconds) -ForegroundColor Green
-}
-
 $total = [System.Diagnostics.Stopwatch]::StartNew()
 
 Invoke-Step -Name 'hooks (test_hooks.ps1)' -Script (Join-Path $repoRoot 'claude-code\hooks\test_hooks.ps1') -Capture
@@ -245,9 +195,7 @@ Invoke-Step -Name 'review report (check_reviews.ps1)' -Script (Join-Path $repoRo
 Invoke-Step -Name 'review cases (test_reviews.ps1)' -Script (Join-Path $repoRoot 'method\checks\test_reviews.ps1') -Capture
 $script:tests['review cases'] = ('{0} checks' -f (Read-Count -Name 'review cases (test_reviews.ps1)' -Pattern '^review cases: ALL GREEN \((\d+) checks\)'))
 
-Test-Placeholders
-
-# A shipped page carries no history (method/CONTRACT.md C-8.5): the check's cases, then the check over every exported page.
+# A page carries no history (method/CONTRACT.md C-8.5): the check's cases, then the check over every tracked page.
 Invoke-Step -Name 'history (test_history.ps1, check_history.ps1)' -Script (Join-Path $repoRoot 'method\gate\test_history.ps1') -Arguments @('-Root', $repoRoot) -Capture
 $script:tests['history'] = ('{0} cases' -f (Read-Count -Name 'history (test_history.ps1, check_history.ps1)' -Pattern '^history: ALL GREEN \((\d+) cases\)'))
 
@@ -263,7 +211,7 @@ Invoke-Step -Name 'install (test_install.ps1)' -Script (Join-Path $repoRoot 'cla
 $script:tests['install'] = ('{0} cases' -f (Read-Count -Name 'install (test_install.ps1)' -Pattern '^install: ALL GREEN \((\d+) cases\)'))
 
 # A new project on the method: the command on made-up folders under target/new-project-test/, the project's own gate run.
-Invoke-Step -Name 'new project (test_new_project.ps1)' -Script (Join-Path $repoRoot 'claude-code\install\test_new_project.ps1') -Capture
+Invoke-Step -Name 'new project (test_new_project.ps1)' -Script (Join-Path $repoRoot 'start\test_new_project.ps1') -Capture
 $script:tests['new project'] = ('{0} cases' -f (Read-Count -Name 'new project (test_new_project.ps1)' -Pattern '^new project: ALL GREEN \((\d+) cases\)'))
 
 # The pages stay true (method/CONTRACT.md section 6): no literal count, every path there, every clause covered.

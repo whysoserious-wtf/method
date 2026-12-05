@@ -11,7 +11,7 @@
                               target/gate/reviews/checks/ (the script looks for its root two
                               folders above itself, so its scratch folder stays under target/)
       2. the method's copies  scripts/check_method.ps1: red when a copy differs or is missing, or
-                              when no method folder is found to compare with (LORISSE_REPO names
+                              when no method folder is found to compare with (METHOD_REPO names
                               it when it is elsewhere); the table's comment lines against the
                               method's head are said on the line, never red
       3. the comment rule     scripts/check_comments.ps1, over the table's paths and
@@ -88,7 +88,7 @@ $off = @($off | Where-Object { $_ -notmatch '^status\.yaml\s' })
 $last = Get-Last $r.lines
 if ($table.Count) { $last = '{0}; status.yaml''s comment lines differ from the method''s head (noted, not red)' -f $last }
 if ($none.Count) {
-    Write-Check 'red' 'method copies' ('{0}; set LORISSE_REPO to the method''s repository' -f $last)
+    Write-Check 'red' 'method copies' ('{0}; set METHOD_REPO to the method''s repository' -f $last)
 } elseif ($off.Count -eq 0 -and $r.code -eq 0) {
     Write-Check 'ok' 'method copies' $last
 } else {

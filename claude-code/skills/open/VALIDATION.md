@@ -2,8 +2,6 @@
 
 > written by Claude (Opus 5.5) 2026-11-28 · reviewed by the owner: not yet
 
-Human file; format: `method/contract_spec.md`.
-
 | Last run | Where it stands | Waiting on |
 |---|---|---|
 | never | no step walked yet | your walk of H-1 to H-3 |

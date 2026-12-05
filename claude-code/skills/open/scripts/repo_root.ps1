@@ -12,7 +12,8 @@
     above `skills/`. A folder found must hold `method/`, else none is found.
     A hook's folder is resolved the same way; its repository is the folder above `claude-code/hooks`
     (the plugin's root is `claude-code/`), or, with `hooks/` at a folder's root, the folder above
-    `hooks/`, and must hold `method/` and `me/`; else the folder LORISSE_REPO names, holding both;
+    `hooks/`, and must hold `method/` and `me/`; else the folder METHOD_REPO names, holding both
+    (LORISSE_REPO, the setting's old name, read when METHOD_REPO is absent: Get-MethodRepoSetting);
     else none.
 
 .EXAMPLE
@@ -65,18 +66,26 @@ function Get-SkillRepo([string] $ScriptsDir) {
     return $up
 }
 
-# The repository of a hook's folder (claude-code/hooks, the plugin's), else LORISSE_REPO's, or $null.
-function Test-LorisseRepo([string] $Dir) {
+# The folder the machine's setting names: METHOD_REPO, else LORISSE_REPO (its old name), else ''.
+function Get-MethodRepoSetting {
+    if ($env:METHOD_REPO) { return $env:METHOD_REPO }
+    if ($env:LORISSE_REPO) { return $env:LORISSE_REPO }
+    return ''
+}
+
+# The repository of a hook's folder (claude-code/hooks, the plugin's), else METHOD_REPO's, or $null.
+function Test-MethodRepo([string] $Dir) {
     return [bool] ($Dir -and (Test-Path -LiteralPath (Join-Path $Dir 'method') -PathType Container) -and (Test-Path -LiteralPath (Join-Path $Dir 'me') -PathType Container))
 }
 function Get-HookRepo([string] $HooksDir) {
     $real = Resolve-RealPath $HooksDir
     $up = Split-Path -Parent $real
     if ((Split-Path -Leaf $real) -eq 'hooks' -and $up -and (Split-Path -Leaf $up) -eq 'claude-code') { $up = Split-Path -Parent $up }
-    if (Test-LorisseRepo $up) { return $up }
-    if ($env:LORISSE_REPO) {
-        $named = Resolve-RealPath $env:LORISSE_REPO
-        if (Test-LorisseRepo $named) { return $named }
+    if (Test-MethodRepo $up) { return $up }
+    $setting = Get-MethodRepoSetting
+    if ($setting) {
+        $named = Resolve-RealPath $setting
+        if (Test-MethodRepo $named) { return $named }
     }
     return $null
 }

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     The cases of check_pages.ps1 for one kind (counts, paths or coverage) over made-up pages under
-    target/pages-test/<kind>/, then the check itself over every page the kit exports.
+    target/pages-test/<kind>/, then the check itself over every tracked page of the repository.
 
 .DESCRIPTION
     Each case writes its pages, runs check_pages.ps1 -Kind <kind> -Paths on them, and reads the exit code and the

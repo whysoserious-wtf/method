@@ -8,19 +8,20 @@
     repository the call runs in or names; `Edit <repo>` or, under a row of its status.yaml,
     `Edit <repo>/<the part's path>`),
     writes one line to me/logs/asks-<machine>.log in the agent's repo, then: a kind the owner answered
-    yes to earlier in this session (a marker under %LOCALAPPDATA%\lorisse-grants\asks\<session>-<kind>,
+    yes to earlier in this session (a marker under %LOCALAPPDATA%\method-grants\asks\<session>-<kind>,
     a folder the shell hook and the edit guard refuse to write) -> allow, no prompt (logged `auto`;
     `auto` and `<kind> granted` when the marker was written up front by grant.ps1); else nothing,
     so the prompt happens (logged `ask`), and a pending marker holding the call's text. Before that
     prompt, two clauses let a call pass (logged `auto`, the kind followed by the clause's word):
     `worktree` (C-5.9), a script run from <repository>/.claude/worktrees/<name>/ whose same script of the
     repository an allow rule of the lists lets run for that tool (the rule's text read in the prefix
-    form, `<LORISSE>` expanded, slashes and capitals made one; no ask or deny rule hit), the two files
-    the same bytes; `docs` (C-5.10), a WebFetch whose whole host is one of `env.LORISSE_DOC_HOSTS`.
+    form, `<METHOD>` expanded, slashes and capitals made one; no ask or deny rule hit), the two files
+    the same bytes; `docs` (C-5.10), a WebFetch whose whole host is one of `env.METHOD_DOC_HOSTS`
+    (`env.LORISSE_DOC_HOSTS`, its old name, read when it is absent).
     PostToolUse (-Grant): the call ran; if its text is the pending one, the owner said yes: the grant
     is written for the kind (logged `yes`).
     A script is named in its kind by its path from the repository's root (`PowerShell powershell
-    method/gate/verify.ps1 @ lorisse`), a read of the web by its host (`WebFetch docs.example.com`).
+    method/gate/verify.ps1 @ method`), a read of the web by its host (`WebFetch docs.example.com`).
     The input is read as the UTF-8 bytes Claude Code sends.
     Never granted, prompted every time (logged `never`): a download or an install, an interpreter,
     a force push in any spelling, a git call given a configuration (-c), a history rewrite, a
@@ -28,10 +29,11 @@
     powershell -Command, bash -c, env, xargs, nohup), grant.ps1 itself (the list `$never`, and the
     shell hook's reader Get-NeverReason, one_command.ps1 -Lib beside this hook, which knows each
     however it is written; that reader missing, every prompt is a never), and anything naming a data folder: the
-    folders `env.LORISSE_DATA_FOLDERS` of the repository's lists names (`;` between them, `<LORISSE>`
-    the repository's folder), by their name or their path (data_folders.ps1 beside this hook). The
+    folders `env.METHOD_DATA_FOLDERS` of the repository's lists names (`;` between them, `<METHOD>`
+    the repository's folder; the old name `env.LORISSE_DATA_FOLDERS` read when it is absent), by their
+    name or their path (data_folders.ps1 beside this hook). The
     value absent from the lists, or the lists unreadable: no prompt is ever granted (every one
-    logged `never`, the note `no LORISSE_DATA_FOLDERS`), and one line on the error stream says so;
+    logged `never`, the note `no METHOD_DATA_FOLDERS`), and one line on the error stream says so;
     the value empty: no data folder.
     A builder never prompts (C-5.11): for a call whose JSON names its agent `builder` or its permission
     mode `dontAsk` (Test-BuilderCall, data_folders.ps1 beside this hook), a kind granted up front (or said
@@ -45,7 +47,7 @@
         powershell -NoProfile -ExecutionPolicy Bypass -File <the repository>/claude-code/hooks/asks.ps1
 
     The repository (its me/logs/, its lists) is found from this hook's own folder by repo_root.ps1 beside it
-    (Get-HookRepo: above claude-code/hooks, the plugin's, else LORISSE_REPO). None found:
+    (Get-HookRepo: above claude-code/hooks, the plugin's, else METHOD_REPO). None found:
     nothing logged and nothing let through, the prompt happens.
 #>
 param([switch]$Grant)
@@ -61,7 +63,7 @@ try { . (Join-Path $PSScriptRoot 'data_folders.ps1'); $dataFolders = Get-DataFol
 $reader = $false
 try { . (Join-Path $PSScriptRoot 'one_command.ps1') -Lib; $reader = [bool](Get-Command Get-NeverReason -ErrorAction SilentlyContinue) } catch { $reader = $false }
 $ErrorActionPreference = 'Stop'
-$grantsRoot = Join-Path $env:LOCALAPPDATA 'lorisse-grants'
+$grantsRoot = Join-Path $env:LOCALAPPDATA 'method-grants'
 # The ellipsis of a shortened line in the log, by its code: the source stays ASCII.
 $ellipsis = [string] [char] 0x2026
 
@@ -250,7 +252,7 @@ function ConvertTo-RuleText([string]$s) { return (($s -replace '\s+', ' ').Trim(
 function Test-RuleHit([string]$rule, [string]$tool, [string]$line, [string]$repoFwd, [string]$skillsFwd) {
     if ($rule -notmatch '^(Bash|PowerShell)\((.*)\)$') { return $false }
     if ($Matches[1] -ne $tool) { return $false }
-    $body = $Matches[2].Replace('<LORISSE>', $repoFwd).Replace('<USER_SKILLS>', $skillsFwd)
+    $body = $Matches[2].Replace('<METHOD>', $repoFwd).Replace('<LORISSE>', $repoFwd).Replace('<USER_SKILLS>', $skillsFwd)
     $cmp = [StringComparison]::OrdinalIgnoreCase
     if ($body.EndsWith(' *')) {
         $prefix = ConvertTo-RuleText $body.Substring(0, $body.Length - 2)
@@ -310,15 +312,19 @@ function Test-WorktreeCopy([string]$tool, [string]$cmd, [string]$cwd) {
 }
 
 # -- C-5.10: the documentation hosts ----------------------------------------------------------
-# env.LORISSE_DOC_HOSTS of the repository's lists, `;` between them, lower case; read as the data
-# folders' value is read. Absent, empty or unreadable: no host.
+# env.METHOD_DOC_HOSTS of the repository's lists (its old name LORISSE_DOC_HOSTS read when it is absent),
+# `;` between them, lower case; read as the data folders' value is read. Absent, empty or unreadable: no host.
 function Get-DocHosts([string]$r) {
     try {
         $f = Join-Path $r 'claude-code\lists\settings.user.json'
         if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return @() }
         $s = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json
-        if (-not $s.env -or -not ($s.env.PSObject.Properties.Name -contains 'LORISSE_DOC_HOSTS')) { return @() }
-        return @(([string]$s.env.LORISSE_DOC_HOSTS -split ';') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
+        if (-not $s.env) { return @() }
+        $names = @($s.env.PSObject.Properties.Name)
+        if ($names -contains 'METHOD_DOC_HOSTS') { $v = [string]$s.env.METHOD_DOC_HOSTS }
+        elseif ($names -contains 'LORISSE_DOC_HOSTS') { $v = [string]$s.env.LORISSE_DOC_HOSTS }
+        else { return @() }
+        return @(($v -split ';') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
     } catch { return @() }
 }
 # True when the address is http or https and its whole host is one of the hosts, capitals ignored.
@@ -355,7 +361,7 @@ if ($tool -match '^(Bash|PowerShell)$') {
 }
 $noData = ($null -eq $dataFolders)
 if ($noData) {
-    [Console]::Error.WriteLine('asks: no LORISSE_DATA_FOLDERS in the lists: no prompt is granted until the value is there (an empty value names no data folder)')
+    [Console]::Error.WriteLine('asks: no METHOD_DATA_FOLDERS in the lists: no prompt is granted until the value is there (an empty value names no data folder)')
     $fixed = $true
 }
 elseif (Test-DataFolder $text $dataFolders) { $fixed = $true }
@@ -398,8 +404,8 @@ function Write-BuilderRefusal([string]$note) {
 }
 
 if ($fixed) {
-    if ($builder) { if ($noData) { Write-BuilderRefusal 'never no LORISSE_DATA_FOLDERS' } else { Write-BuilderRefusal 'never' } }
-    if ($noData) { Log 'never' 'no LORISSE_DATA_FOLDERS' } else { Log 'never' }; exit 0
+    if ($builder) { if ($noData) { Write-BuilderRefusal 'never no METHOD_DATA_FOLDERS' } else { Write-BuilderRefusal 'never' } }
+    if ($noData) { Log 'never' 'no METHOD_DATA_FOLDERS' } else { Log 'never' }; exit 0
 }
 if (Test-Path -LiteralPath $grantFile) {
     # A marker grant.ps1 wrote up front starts with the word `granted`; a yes's holds only its time.

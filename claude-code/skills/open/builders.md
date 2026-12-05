@@ -39,8 +39,7 @@ order last. Every brief repeats:
   A helper script goes under the worktree's `target/`.
 - **No variable prefix**: `X=... cmd` and `$env:X=...; cmd` both prompt.
 - **The names**: the company the owner works for, its products and his work account never appear in what
-  a builder writes (the watch list of `start/placeholders.psd1`); "another user", never
-  "colleague".
+  a builder writes; "another user", never "colleague".
 
 ## The asks, up front
 
@@ -49,8 +48,8 @@ X, because Y"), so the owner answers before the builder starts, never twice for 
 in a session.
 
 Every brief names, in its launch fields, the kinds the pass will raise in the asks hook's shape
-(`PowerShell git push @ lorisse`, `Edit app/crates/store`; a script by its path from the
-repository's root, `PowerShell powershell method/gate/verify.ps1 @ lorisse`, never its bare file
+(`PowerShell git push @ method`, `Edit app/crates/store`; a script by its path from the
+repository's root, `PowerShell powershell method/gate/verify.ps1 @ method`, never its bare file
 name, which the grant refuses; in a worktree the repository is the worktree's folder name, and a
 part under an `ask` row cannot be granted: its first edit prompts). On the owner's yes at the
 launch I run `powershell -NoProfile -ExecutionPolicy Bypass -File <the repository>/claude-code/hooks/grant.ps1 -Kinds "<kind>","<kind>"`

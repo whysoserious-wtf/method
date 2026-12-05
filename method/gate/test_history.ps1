@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     The cases of check_history.ps1 over made-up pages under target/history-test/, then the check itself
-    over every page the kit exports.
+    over every tracked page of the repository.
 
 .DESCRIPTION
     Each case writes one page, runs check_history.ps1 -Paths on it, and looks at the exit code and the

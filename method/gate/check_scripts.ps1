@@ -4,8 +4,8 @@
     block (method/CONTRACT.md C-5.4).
 
 .DESCRIPTION
-    The scripts are the .ps1 files git tracks in the repository; in a folder where git tracks none (a copy
-    made from the kit, before its first commit), every .ps1 file but me/, target/, .git/ and vscode/.
+    The scripts are the .ps1 files git tracks in the repository; in a folder where git tracks none (a fresh
+    copy, before its first commit), every .ps1 file but me/, target/, .git/ and vscode/.
     For each, three findings, one line each, `  <file>:<line>: <what>`:
       encoding   a character outside ASCII in a file without its UTF-8 byte order mark (5.1 reads such a
                  file in the system codepage, not as UTF-8)

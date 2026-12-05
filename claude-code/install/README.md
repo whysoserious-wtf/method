@@ -25,14 +25,14 @@ Its switches:
 | `-To <folder>` | writes the settings and the junctions into that folder in place of `~/.claude` |
 | `-FailAfter <n>` | the cases' switch: a failure forced after the n-th write, to see everything put back |
 
-Nothing is edited first: the install's repository is the folder it runs from, any junction on the way followed, and the lists name it as `<LORISSE>` (the user skills folder as `<USER_SKILLS>`), written with that folder before the lint and the copy (`../lists/placeholder.ps1`). The hooks are registered by that folder too, and the junctions point into it. `test_install.ps1` runs it from this repository and from a copy in a folder with a space, under `../../target/install-test/` (the gate's step 11).
+Nothing is edited first: the install's repository is the folder it runs from, any junction on the way followed, and the lists name it as `<METHOD>` (the user skills folder as `<USER_SKILLS>`), written with that folder before the lint and the copy (`../lists/placeholder.ps1`). The hooks are registered by that folder too, and the junctions point into it. `test_install.ps1` runs it from this repository and from a copy in a folder with a space, under `../../target/install-test/` (the gate's step 10).
 
 ## Ours or someone's own
 
 A settings file is the install's own when one of its hooks runs `claude-code/hooks/one_command.ps1`, or the same script in the method folder's hooks, where an older install found it: every install of this repository writes that hook, so a machine installed before goes through with no question. Any other file, or one that does not read as a JSON object, is someone's own: the install says what it found (`found: <n> rules (<a> allow, <k> ask, <d> deny), <h> hooks, other keys: ...`), what it would do, writes nothing, and ends on `nothing changed: the settings file is someone's own; run again with -Replace ...`. With `-Replace` it goes on.
 
-- **The first copy.** The file found the first time it is someone's own is kept as `settings.json.before-lorisse`, beside the settings file, to the byte. No later run writes or removes it. Every run's previous file is `settings.json.bak`.
-- **What is carried.** Every top-level key but `permissions`, `autoMode` (the lists' rules in words) and `hooks` is carried as its text was. A key the lists hold too keeps the user's value when it is the user's (it is in the file found, or in the first copy), else the lists' value. In `env`, the names the lists hold are the install's own values and come from the lists; every other name is carried. One line `carried -> ...` names them.
+- **The first copy.** The file found the first time it is someone's own is kept as `settings.json.before-method`, beside the settings file, to the byte. No later run writes or removes it; a first copy an older install kept as `settings.json.before-lorisse` is still read for the user's own keys. Every run's previous file is `settings.json.bak`.
+- **What is carried.** Every top-level key but `permissions`, `autoMode` (the lists' rules in words) and `hooks` is carried as its text was. A key the lists hold too keeps the user's value when it is the user's (it is in the file found, or in the first copy), else the lists' value. In `env`, the names the lists hold are the install's own values and come from the lists, and so are their old names (`LORISSE_PUSH_REPOS`, `LORISSE_DATA_FOLDERS`, `LORISSE_DOC_HOSTS`), dropped; every other name is carried. One line `carried -> ...` names them.
 - **What is not.** Each of these is named in one line, and the line after names the file it stays readable in (the first copy, or the `.bak` on a file of ours):
   - each rule and hook of the file found that the lists do not hold (`not carried, a rule of its own -> allow: ...`, `not carried, a hook of its own -> PreToolUse (Bash): ...`);
   - every other entry of its `permissions`, any name but `allow`, `ask` and `deny` (`defaultMode`, `additionalDirectories`, ...), its value cut at eighty characters (`not carried, a permissions entry of its own -> defaultMode: plan`); the found line lists their names too;
@@ -48,22 +48,6 @@ Every check runs before the first write. Each write is noted with what was there
 
 It always prompts (in the lists' ask list, `../lists/README.md`): it rewrites the agent's own permissions. Then reload the window once: the lists and the hooks are read at the start of a session.
 
-## A new project
-
-`new-project.ps1 -Path <folder> -Name <name>` makes a folder a project on the method, each piece where `../../method/README.md` ("In a project") puts it, taken from this repository at the moment it runs, so a project always starts on the method as it stands:
-
-| In the project | What it is |
-|---|---|
-| `status.yaml` | the comment lines of `../../method/status_header.yaml`, and one row for the root named `<name>`: stage design, edits open, `path: .`, the `revision:` line of `../../method/README.md`, the day |
-| `README.md`, `CONTRACT.md`, `VALIDATION.md` | the three templates of `../../method/contract_spec.md`, read from that page, the name in place of `<part>`; the review line left as the template has it, for its writer to fill |
-| `CLAUDE.md` | the dev guide: what to read first, the method and its revision, the review line and the notes, the gate, a pass on its own branch in its own worktree, nothing pushed without the owner's word |
-| `docs/contract_spec.md`, `scripts/` | copies of the contract spec, of every file of `../../method/checks/`, and of the feedback reader; `comment_paths.txt` with no path yet |
-| `scripts/hooks/guard_edits.ps1` | a copy of the edit guard, wired in the project's Claude Code settings before an edit and after it |
-| `scripts/verify.ps1` | the gate, a copy of `project/verify.ps1`: the review report and its cases, the copies check, the comment rule, every script plain ASCII with a help block, every clause of a contract with its row; one marked place for the project's own checks; its last line `green` or `red` |
-| `.gitignore`, `.gitattributes` | the build folder and the worktrees ignored; line endings by git |
-
-A file already there is never replaced: `kept -> <file>`; each file written: `wrote -> <file>`; the last line `project ready -> <folder>`. A folder that is not a git folder of its own (none, or a folder inside another repository) is made one; no commit, no remote, nothing written outside the folder. `-Preview` prints `would write -> <file>` for each missing file and ends on `nothing written`. No folder, no name, or a name that is no folder name: one line `refused: ...; nothing written`.
-
-The gate's review cases run from a copy under the project's `target/`: the review cases look for their root two folders above themselves, so run from `scripts/` they would write beside the project. The copies check compares with the method of the repository `LORISSE_REPO` names, else the default place `check_method.ps1` names; none found, the gate is red. `test_new_project.ps1` holds the cases, on made-up folders under `../../target/new-project-test/`, the project's own gate run there.
+Starting a new project on the method is not the install's: it is `../../start/new-project.ps1`, with its own three pages in `../../start/`.
 
 What it promises: `CONTRACT.md`. How each promise is checked: `VALIDATION.md`.

@@ -1,19 +1,17 @@
 <#
 .SYNOPSIS
-    What the page checks share: dot-sourced, it defines Get-KitFiles (the files the kit exports), Get-PageLines
+    What the page checks share: dot-sourced, it defines Get-PageFiles (the repository's tracked files), Get-PageLines
     (a page's lines, each with what it is), Get-PathOf and Get-PagePathMisses (a backticked path that is not
-    there). Read by the gate (method/gate/verify.ps1), the history check, the page checks and the stranger's
-    check (start/check_kit.ps1), so the four read the same files and the same paths.
+    there). Read by the history check and the page checks, so they read the same files and the same paths.
 
 .DESCRIPTION
-    Get-KitFiles <root>: the keys of `$fromLorisse` in start/export-kit.ps1, read off the script's syntax tree (the
-    script is never run); in a repository made from the kit, which has no export, every text file but me/,
-    target/, .git/, vscode/, the license and start/placeholders.psd1. Get-KitPlaces <root>: where the export writes
-    each of those files in the kit (the table's values), nothing without the export.
+    Get-PageFiles <root>: every file git tracks in the repository (`git ls-files`, the index included), forward
+    slashes turned to the system's, those still on disk, but me/, target/ and vscode/; outside a git checkout, every
+    text file under the folder but those and .git/.
     Get-PageLines <file>: one object per line, `n` its number, `text`, and `kind`: `fence` (a fenced code block
     and its fences), `review` (the review line), `thread` (a `// ` note or its answer), `runlog` (a table row
-    starting on a date, a run log's), `kituse` (a `<!-- kit: use ... -->` line, the kit's text, not this
-    repository's), else `text`.
+    starting on a date, a run log's), `kituse` (a `<!-- kit: use ... -->` line, a text quoted for another
+    repository), else `text`.
     Get-PagePathMisses <top> <file>: every backticked path of the page that is not there. A path is read from the
     page's folder, its project's root (the nearest folder above it holding a status.yaml, up to <top>) and <top>;
     it counts as a path of the repository only when its first folder is one of the project's root or of <top>
@@ -25,34 +23,18 @@
     Windows PowerShell 5.1. Reads only. The source stays ASCII.
 #>
 
-function Get-KitFiles([string] $Root) {
-    $path = Join-Path $Root 'start\export-kit.ps1'
-    if (-not (Test-Path -LiteralPath $path)) {
-        $top = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
-        $skip = '^(me|target|\.git|vscode)(\\|$)'
-        return @(Get-ChildItem -LiteralPath $top -Recurse -File -Force | Where-Object { $_.Extension -in @('.md', '.ps1', '.json', '.yaml', '.yml', '.txt', '.html', '.css', '.psd1') } | ForEach-Object { $_.FullName.Substring($top.Length + 1) } | Where-Object { $_ -notmatch $skip -and $_ -ne 'start\placeholders.psd1' -and $_ -ne 'LICENSE' })
+function Get-PageFiles([string] $Root) {
+    $top = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
+    $skip = '^(me|target|\.git|vscode)(\\|$)'
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $listed = @(& git -C $top -c core.quotepath=off ls-files 2>$null)
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $prevPref
+    if ($code -eq 0 -and $listed.Count) {
+        return @($listed | ForEach-Object { ([string] $_).Replace('/', '\') } | Where-Object { $_ -notmatch $skip -and (Test-Path -LiteralPath (Join-Path $top $_) -PathType Leaf) })
     }
-    $table = Get-ExportTable $path
-    if (-not $table) { return $null }
-    return @($table.KeyValuePairs | ForEach-Object { $_.Item1.Value })
-}
-
-# The `$fromLorisse` table of the export, off its syntax tree; $null when there is none.
-function Get-ExportTable([string] $Path) {
-    $tokens = $null; $errors = $null
-    $ast = [System.Management.Automation.Language.Parser]::ParseFile($Path, [ref] $tokens, [ref] $errors)
-    $assign = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$fromLorisse' }, $true) | Select-Object -First 1
-    if (-not $assign) { return $null }
-    return ($assign.Right.FindAll({ param($n) $n -is [System.Management.Automation.Language.HashtableAst] }, $true) | Select-Object -First 1)
-}
-
-# Where the export writes each of those files in the kit, forward slashes; nothing in a repository without the export.
-function Get-KitPlaces([string] $Root) {
-    $path = Join-Path $Root 'start\export-kit.ps1'
-    if (-not (Test-Path -LiteralPath $path)) { return @() }
-    $table = Get-ExportTable $path
-    if (-not $table) { return @() }
-    return @($table.KeyValuePairs | ForEach-Object { $_.Item2.Extent.Text.Trim().Trim("'").Replace('\', '/') })
+    return @(Get-ChildItem -LiteralPath $top -Recurse -File -Force | Where-Object { $_.Extension -in @('.md', '.ps1', '.json', '.yaml', '.yml', '.txt', '.html', '.css', '.psd1') } | ForEach-Object { $_.FullName.Substring($top.Length + 1) } | Where-Object { $_ -notmatch $skip })
 }
 
 function Get-PageLines([string] $File) {

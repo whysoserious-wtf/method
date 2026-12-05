@@ -190,15 +190,17 @@ foreach ($helper in (Join-Path $PSScriptRoot 'repo_root.ps1'), (Join-Path $repo 
     Case ('no fixed folder, ' + $who + '''s helper: a folder in neither layout finds none') ($null -eq (Get-SkillRepo (Join-Path $lay 'loose\scripts')))
 }
 
-# The open itself, LORISSE_REPO unset: it reads the me/ of the repository its folder belongs to.
+# The open itself, METHOD_REPO and its old name LORISSE_REPO unset: it reads the me/ of the repository its folder belongs to.
 function RunAt([string] $script) {
     $prev = [Console]::OutputEncoding
-    $saved = $env:LORISSE_REPO
+    $saved = $env:METHOD_REPO
+    $savedOld = $env:LORISSE_REPO
     try {
         [Console]::OutputEncoding = $utf8
+        Remove-Item Env:\METHOD_REPO -ErrorAction SilentlyContinue
         Remove-Item Env:\LORISSE_REPO -ErrorAction SilentlyContinue
         $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -Root $bare -NoPull 2>&1
-    } finally { [Console]::OutputEncoding = $prev; if ($saved) { $env:LORISSE_REPO = $saved } }
+    } finally { [Console]::OutputEncoding = $prev; if ($saved) { $env:METHOD_REPO = $saved }; if ($savedOld) { $env:LORISSE_REPO = $savedOld } }
     return [pscustomobject] @{ code = $LASTEXITCODE; lines = @($out | ForEach-Object { "$_" }) }
 }
 $o = RunAt (Join-Path $linkScripts 'open.ps1')

@@ -33,7 +33,7 @@ parts:
 #                         in a worktree; the owner merges or deletes the branch
 #                ask    → the first edit under the path in a session is a permission prompt;
 #                         the owner's yes covers the row for that session (the hook keeps a
-#                         marker under %LOCALAPPDATA%\lorisse-grants)
+#                         marker under %LOCALAPPDATA%\method-grants)
 #                locked → refused, whatever the request; only this row unlocks it. A feature on
 #                         a locked part is a design pass first (the contract clause, the
 #                         VALIDATION step, then the code and its tests), never a patch.
@@ -46,7 +46,7 @@ parts:
 #   changed:    the date this row last changed
 #   path:        what the hook guards; a file under no row is open
 #   method:      r<n>, the method's revision the part was last aligned to (the `revision:` line
-#                of lorisse/method/README.md); absent = never aligned, the page shows it behind
+#                of the method's method/README.md); absent = never aligned, the page shows it behind
 # The review state is never typed in a row: the owner's marks on the three documents' review
 # lines (check_reviews.ps1 reports them) and VALIDATION.md's run log for the by-hand runs.
 # A "-" (quoted: a bare dash is a list to YAML) means the column does not apply. One row per

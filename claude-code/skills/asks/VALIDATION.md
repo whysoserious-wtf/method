@@ -2,9 +2,6 @@
 
 > written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
-Human file; format: `method/contract_spec.md`.
-
-
 This part is validated two ways:
 
 - **By the gate**: the pages' own folder-free check, in the gate's open step; the log's lines themselves are the hooks' cases (`claude-code/hooks/VALIDATION.md`). Promise by promise, it is in the table at the end.

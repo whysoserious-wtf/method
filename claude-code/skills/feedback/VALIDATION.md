@@ -2,9 +2,6 @@
 
 > written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
-Human file; format: `method/contract_spec.md`.
-
-
 This part is validated two ways:
 
 - **By the gate**: the feedback reader's cases (`scripts/test_read_feedback.ps1`, the gate's feedback reader step), over a made-up folder given by `-Root`. Promise by promise, it is in the table at the end.

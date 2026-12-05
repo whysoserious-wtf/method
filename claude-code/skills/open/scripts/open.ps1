@@ -26,7 +26,8 @@
 .PARAMETER Root
     The folder the open is made in. Default: the current folder.
 .PARAMETER AgentRepo
-    The agent's repository (its me/). Default: LORISSE_REPO, else the repository this skill belongs to, found
+    The agent's repository (its me/). Default: METHOD_REPO (else LORISSE_REPO, its old name, with one line
+    saying so), else the repository this skill belongs to, found
     from the script's own folder by repo_root.ps1 (through the install's junction, or the plugin's skills/).
 .PARAMETER NoPull
     No pull and no came-in block (the tests).
@@ -90,7 +91,9 @@ function Read-Repositories([string] $file) {
 function Test-Under([string] $p, [string] $top) { return ($p -ieq $top) -or $p.StartsWith($top + '/', [StringComparison]::OrdinalIgnoreCase) }
 
 try { if ($Root) { $Root = (Resolve-Path -LiteralPath $Root).Path } else { $Root = (Get-Location).Path } } catch { $Root = (Get-Location).Path }
-if (-not $AgentRepo) { $AgentRepo = $env:LORISSE_REPO }
+$oldName = $false
+if (-not $AgentRepo -and $env:METHOD_REPO) { $AgentRepo = $env:METHOD_REPO }
+elseif (-not $AgentRepo -and $env:LORISSE_REPO) { $AgentRepo = $env:LORISSE_REPO; $oldName = $true }
 . (Join-Path $PSScriptRoot 'repo_root.ps1')
 # The skills beside this one (the feedback reader's among them), at their real place.
 $skillsDir = Split-Path -Parent (Split-Path -Parent (Resolve-RealPath $PSScriptRoot))
@@ -106,7 +109,8 @@ $me = $AgentRepo + '/me'
 $others = @(Read-Repositories ($me + '/repositories.txt'))
 Say ('# The agent, the open of ' + $Root + ', ' + (Get-Date).ToString('yyyy-MM-dd HH:mm'))
 if ($skillRepo) { Say ('the repository: ' + (Fwd $skillRepo)) }
-if (-not $found) { Say 'the agent''s repository not found from the skill''s folder: LORISSE_REPO names it; the open reads this folder''s me/' }
+if ($oldName) { Say 'METHOD_REPO is not set: LORISSE_REPO, its old name, is read in its place (rename the setting)' }
+if (-not $found) { Say 'the agent''s repository not found from the skill''s folder: METHOD_REPO names it; the open reads this folder''s me/' }
 
 # -- the pulls, then what came in --------------------------------------------------------------------------------
 if (-not $NoPull) {

@@ -16,12 +16,12 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 
 ```text
 open/
-├── SKILL.md            the skill's header (its pre-approved call) and the steps of a start
 ├── scripts/
-│   ├── repo_root.ps1   how a script finds its repository from its own folder
 │   ├── open.ps1        prints the open
+│   ├── repo_root.ps1   how a script finds its repository from its own folder
 │   └── test_open.ps1   its cases, over made-up folders under target/open-test/
 ├── builders.md         a pass: the worktree, the brief, the asks up front, the six fields
+├── SKILL.md            the skill's header (its pre-approved call) and the steps of a start
 └── thread.md           while the session lives: the notes, the shell, compaction, the asks, the tour
 ```
 

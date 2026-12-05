@@ -12,7 +12,7 @@
     sample's target/ are read), and its path printed.
 
     What the sample holds, the states a step of the walk shows:
-      parts     alpha (desk: three pages ok, unchanged, two steps run green); beta (design: CONTRACT.md ok then C-4.2
+      parts     alpha (test: three pages ok, unchanged, two steps run green); beta (design: CONTRACT.md ok then C-4.2
                 reworded the same afternoon, after the hour of the mark the reader's record gives; README.md ok,
                 unchanged, a note of the owner answered and not okayed; VALIDATION.md never read: H-1 run green then
                 its words changed, H-2 never run, H-3 failed); gamma (design: three pages never read, one step, no run);
@@ -112,7 +112,7 @@ $runLog = @('## Run log', '', '| Date | Who | Steps | Verdict | Notes |', '|---|
 $status = @(
     '# The sample''s table, made by page/walk_sample.ps1: the same at each run.',
     'parts:',
-    ('  alpha:      {{ stage: desk, edits: open, path: alpha, changed: {0}, what: "The sample''s finished part: its three pages okayed, its two steps walked green", last: "both steps walked green", next: "nothing waits" }}' -f (Day $M 0)),
+    ('  alpha:      {{ stage: test, edits: open, path: alpha, changed: {0}, what: "The sample''s finished part: its three pages okayed, its two steps walked green", last: "both steps walked green", next: "nothing waits" }}' -f (Day $M 0)),
     ('  beta:       {{ stage: design, edits: open, path: beta, changed: {0}, what: "A part under way: a promise changed since your ok, your note answered, a step failed", last: "C-4.2 reworded; H-1 reworded after its run", next: "your read of its contract; H-3 walked again" }}' -f (Day $M 0)),
     ('  gamma:      {{ stage: design, edits: open, path: gamma, changed: {0}, what: "A new part: its three pages never read", last: "its pages written", next: "your first read" }}' -f (Day $M 0)),
     ('  tool_one:   {{ stage: design, edits: open, path: tools/one, changed: {0}, what: "The first of the three tools" }}' -f (Day $M 0)),

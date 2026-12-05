@@ -44,7 +44,7 @@ Put 'status.yaml' @'
 # a made-up table
 parts:
   alpha:   { stage: design, edits: open, next: "alpha next one; alpha next two", last: "alpha last one; alpha last two", path: a }
-  beta:    { stage: desk,   edits: ask,  next: "beta next one; beta next two", last: "beta last one", path: b }
+  beta:    { stage: test,   edits: ask,  next: "beta next one; beta next two", last: "beta last one", path: b }
   gamma:   { stage: parked, edits: locked, next: "gamma next one", last: "gamma last one; gamma last two", path: c }
 '@
 Put 'me/memory/MEMORY.md' @'
@@ -97,7 +97,7 @@ $rows = @($table | Where-Object { $_.Trim() })
 Case 'the exit code is 0' ($r.code -eq 0)
 Case 'the table has three lines' ($rows.Count -eq 3)
 Case 'the table: the first clause of next and of last' ((Has $rows 'next: alpha next one') -and (Has $rows 'last: alpha last one') -and -not (Has $rows 'alpha next two') -and -not (Has $rows 'gamma last two'))
-Case 'the table: the stage and the edits' ((Has $rows 'beta') -and (Has $rows 'desk') -and (Has $rows 'locked'))
+Case 'the table: the stage and the edits' ((Has $rows 'beta') -and (Has $rows 'test') -and (Has $rows 'locked'))
 $mem = Block $r.lines 'memory'
 Case 'the memory holds the [all] file' (Has $mem 'MEMORY-ALL-BODY')
 Case 'the memory leaves the [work] file out' (-not (Has $mem 'MEMORY-WORK-BODY'))

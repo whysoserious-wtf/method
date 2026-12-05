@@ -894,7 +894,7 @@ function toReadLine() {
 }
 
 // ── the parts, one row each: parts[{name, path, stage, looks, validation, steps, waits, quiet}] ──
-const STAGE_LIFE = ["design", "desk", "validated", "released"];
+const STAGE_LIFE = ["design", "test", "validated", "released", "parked"];
 const loud = () => (D.parts || []).filter((p) => !p.quiet);
 const toRead = (p) => (p.waits || []).length;
 const owed = (p) => (p.validation && p.validation.state === "ok" ? Number(p.validation.owed || 0) : 0);

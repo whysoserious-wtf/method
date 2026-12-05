@@ -171,7 +171,7 @@ Case 'C-6.6' 'a folder inside another repository, not under git of its own: made
 # ---- b: a folder with a table and a README of its own ----
 $b = Join-Path $base 'b'
 [void] [IO.Directory]::CreateDirectory($b)
-$ownTable = "# a table of its own`nparts:`n  mine: { stage: desk, edits: ask, path: src }`n"
+$ownTable = "# a table of its own`nparts:`n  mine: { stage: test, edits: ask, path: src }`n"
 [IO.File]::WriteAllText((Join-Path $b 'status.yaml'), $ownTable, $utf8)
 [IO.File]::WriteAllText((Join-Path $b 'README.md'), "# mine`n", $utf8)
 $tableBefore = (Get-FileHash -LiteralPath (Join-Path $b 'status.yaml') -Algorithm SHA256).Hash

@@ -26,7 +26,7 @@ it. In the repository you are in, one shell command per call:
    The date is his act, written for him.
 5. One line in the reply per note handled, the file and the heading named.
 6. A part whose three documents now carry his ok and whose walk is green in its run log: move
-   its row of `status.yaml` to the desk, and say so.
+   its row of `status.yaml` to `validated`, and say so.
 
 Answer in one line per note, per okay and per read mark, then "nothing new" when there is
 none. The repository's changes wait for the owner's `/save`.

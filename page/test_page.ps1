@@ -197,7 +197,7 @@ if ($v) {
 
 # -- what waits for the owner: his marks, their hour, the text since -----------------------------------------------
 $mk = Join-Path $base 'marks'
-Put (Join-Path $mk 'status.yaml') @('parts:', '  okay:    { stage: desk, edits: locked, path: okay, changed: 2026-11-10 }',
+Put (Join-Path $mk 'status.yaml') @('parts:', '  okay:    { stage: test, edits: locked, path: okay, changed: 2026-11-10 }',
     '  moved:   { stage: design, edits: open, path: moved, changed: 2026-11-12 }', '  nextday: { stage: design, edits: open, path: nextday, changed: 2026-11-11 }',
     '  sameday: { stage: design, edits: open, path: sameday, changed: 2026-11-10 }', '  stale:   { stage: design, edits: open, path: stale, changed: 2026-09-29, next: "the owner''s walk of H-1" }',
     '  fresh:   { stage: design, edits: open, path: fresh, changed: 2026-11-10 }', '  writer:  { stage: design, edits: open, path: writer, changed: 2026-11-12 }')
@@ -235,6 +235,19 @@ if ($v) {
     $rv = ReportOf $mk
     Check 'each page as the review report judges it: its state, mark, day, hour and since as the report gives them' ($rv -and ((SameAsReport $v $rv) -eq '')) $(if ($rv) { SameAsReport $v $rv } else { 'no report' })
 } else { Check 'the generator ran on the marks' $false }
+
+# -- a table not ported yet: the stage once named desk is shown as test, and said once ------------------------------
+$od = Join-Path $base 'olddesk'
+Put (Join-Path $od 'status.yaml') @('parts:', '  first:  { stage: desk, edits: open, path: first }', '  second: { stage: desk, edits: ask, path: second }', '  third:  { stage: design, edits: open, path: third }')
+Put (Join-Path $od 'first/README.md') @('# first')
+$null = & git.exe -C $od init -q 2>$null
+$null = & git.exe -C $od add -A 2>$null
+$v = ViewOf $od
+if ($v) {
+    $st = @($v.parts | ForEach-Object { '{0}={1}' -f $_.name, $_.stage }) -join ','
+    $said = @($v.warnings | Where-Object { "$_" -eq 'stage "desk" is now "test"' }).Count
+    Check 'a row still at desk: shown in the test group, the warnings say it once' (($st -eq 'first=test,second=test,third=design') -and ($said -eq 1)) ("{0} | said {1}" -f $st, $said)
+} else { Check 'the generator ran on a table still at desk' $false }
 
 # -- the rates: the opus-5 alias, the unpriced warning -----------------------------------------------------------
 . (Join-Path $PSScriptRoot 'rates.ps1')
@@ -381,7 +394,7 @@ Check 'a project with no transcript: none of its own, the machine''s still there
 $tb = Join-Path $base 'tabs'
 Put (Join-Path $tb 'status.yaml') @('parts:',
     '  five:    { stage: design, edits: open, path: five, next: "the owner''s read" }', '  eight:   { stage: design, edits: open, path: eight }',
-    '  runa:    { stage: design, edits: open, path: runa }', '  runall:  { stage: desk, edits: locked, path: runall }',
+    '  runa:    { stage: design, edits: open, path: runa }', '  runall:  { stage: test, edits: locked, path: runall }',
     '  runsome: { stage: design, edits: open, path: runsome }', '  runnone: { stage: design, edits: open, path: runnone }',
     '  nolog:   { stage: design, edits: open, path: nolog }', '  nosteps: { stage: design, edits: open, path: nosteps }',
     '  noval:   { stage: design, edits: open, path: noval }', '  sleep:   { stage: parked, edits: open, path: sleep }',
@@ -700,7 +713,7 @@ $sv = $null; if (Test-Path -LiteralPath $wj1) { $sv = Get-Content -LiteralPath $
 if ($sv) {
     $S = @{}; foreach ($part in @($sv.parts)) { $S[$part.name] = $part }
     $L = { param($pn) '{0}/{1}/{2}/{3}' -f $S[$pn].looks.contract, $S[$pn].looks.readme, $S[$pn].looks.validation, $S[$pn].validation.look }
-    Check 'the sample: alpha at desk, its three pages ok, every step run, nothing next for you' (((& $L 'alpha') -eq 'ok/ok/ok/run-green') -and ($S.alpha.steps.desk -eq 1) -and ($S.alpha.yours.kind -eq 'none')) ("{0} desk {1} yours {2}" -f (& $L 'alpha'), $S.alpha.steps.desk, $S.alpha.yours.kind)
+    Check 'the sample: alpha in test, its three pages ok, every step run, nothing next for you' (((& $L 'alpha') -eq 'ok/ok/ok/run-green') -and ($S.alpha.steps.desk -eq 1) -and ($S.alpha.yours.kind -eq 'none')) ("{0} desk {1} yours {2}" -f (& $L 'alpha'), $S.alpha.steps.desk, $S.alpha.yours.kind)
     $bw = @($S.beta.waits | ForEach-Object { '{0}:{1}' -f $_.label, $_.kind }) -join ','
     Check 'the sample: beta''s contract changed since the hour of the mark, a promise; its README answered; its validation never read' (((& $L 'beta') -eq 'changed/ok/never/run-failed') -and ($bw -eq 'CONTRACT:promise,README:answer,VALIDATION:never') -and (@($S.beta.waits)[0].why -match '^changed since your ok of \d{4}-\d{2}-\d{2} 15:00$')) ("{0}; {1}; {2}" -f (& $L 'beta'), $bw, @($S.beta.waits)[0].why)
     $bs = @($S.beta.validation.steps | ForEach-Object { '{0}={1}{2}' -f $_.id, $_.run, $(if ($_.rerun) { '+again' } else { '' }) }) -join ','

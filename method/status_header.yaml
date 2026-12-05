@@ -15,12 +15,11 @@ parts:
 #
 #   stage:       design    → being built: nothing is frozen, clause ids, step numbers, file
 #                            formats and keys change freely, no legacy is kept, no "retired" marks
-#                desk      → built, its README / CONTRACT / VALIDATION marked ok by the owner, the
-#                            desk steps run (the run log); only the bench is missing
-#                validated → the owner ran it on the bench and locked it: clause ids and step
-#                            numbers never change again; a format may still break, with its
-#                            note in the session file; a project without a bench: a fresh
-#                            machine, walked by another user
+#                test      → built and being walked: some steps pass, others wait or fail, the
+#                            run log says which; clause ids and step numbers never change again
+#                validated → every step of the walk has passed and the owner said so; a part
+#                            with a bench: its bench steps too; a format may still break, with
+#                            its note
 #                released  → in production: a wire, a file or a key changes only with a
 #                            migration or a documented break
 #                parked    → exists, not wanted now; `next` says why and when to come back
@@ -33,6 +32,7 @@ parts:
 #                locked → refused, whatever the request; only this row unlocks it. A feature on
 #                         a locked part is a design pass first (the contract clause, the
 #                         VALIDATION step, then the code and its tests), never a patch.
+#   A lock is a right, not a stage: the owner may lock a part at any stage, a part in test with failing steps included.
 #   Under a lock two additions pass, asked as an `ask` edit is, and nothing else:
 #     a new row at the end of the run log of the part's VALIDATION.md (a run changes no code)
 #     a new line under "Wanted, not promised yet" of its CONTRACT.md (a wish changes no promise)

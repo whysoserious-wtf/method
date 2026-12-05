@@ -1,20 +1,16 @@
 # method — the way of working
 
-> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-03
+> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-05, ok
 
 revision: r5 · 2026-11-23
 
 This folder holds the method itself: its rules, written as pages, and the checks that hold a project to them. What the method is, in four things, is on the repository's first page (`README.md`, at the root). This page says what is in the folder, and what a project takes from it.
-// Je me demande si ça redit pas un peu trop la même chose que le document d'avant.
-// agent: it did. The opening now points to the first page and no longer says the four things again; this page keeps what only it says.
 
 ## The rules
 
 - **`contract_spec.md`**: how the three pages of a part are written, with a template for each. It is the method on one page.
 - **`review_line.md`**: how an owner and an agent talk inside a page. Under every title, one line says who wrote the page and when the owner last read it, with his word: read, ok or to rework. Under any paragraph, a line starting with `// ` is a note of the owner's, and the agent answers right under it. All of it is plain text, so any editor shows it.
 - **`status_header.yaml`**: the top of a table: the lines that say what each column means.
-// "The read, written on the page", j'aime pas trop la façon de le dire.
-// agent: gone: the bullet is named by its page and says what it is, how an owner and an agent talk inside a page.
 
 ## What the agent may do
 
@@ -73,8 +69,6 @@ A project that follows the method does not point at this folder: it carries its 
 | `design_review.md`, `feedback.md` | reads them: nothing to copy |
 
 A piece is copied whole, never edited in place. The copies check says, for each, `same`, `differs`, `missing here` or `missing in the method`: a `differs` is a port waiting, or a rule to bring here. A rule learned in a project is written here first, then ported.
-// In a project : pourquoi on parle des 3 pages, mais contract et validation... Bizarre. Il faudra expliquer un peu pourquoi on parle de "what a project does with it".
-// agent: done: the section says first why a project copies (it keeps working when this changes, and a check says when it is behind); and the odd sentence on this folder's own contract moved under the tree, said plainly.
 
 **Writing a page of the method.** A page says the thing as it stands, in the present tense, for any reader: no date outside the review line and a validation's run log, no story of how it came to be, no quotation. That is git's. The gate holds every page to it (`gate/check_history.ps1`); an owner's `// ` notes still in a page are counted apart, never red.
 

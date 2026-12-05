@@ -1,6 +1,6 @@
 # method — contract
 
-> written by the agent 2026-11-04 · reviewed by the owner: 2026-12-05
+> written by the agent 2026-11-04 · reviewed by the owner: 2026-12-05, ok
 
 Human file; format: `contract_spec.md`. The part is in `design`: ids may still change. Covers the copies check, this repository's gate, the checks that keep the pages true, the comment rule, the review line and the review report; the hooks have their own contract (`hooks/CONTRACT.md`).
 

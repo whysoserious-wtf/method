@@ -29,7 +29,7 @@ This part is validated two ways:
   2. Read the block `## pull`.
      - See: `walk-sample: pull failed (There is no tracking information for the current branch.), 0 unsaved`, then the block `## came in`, `nothing`.
   3. Read the block `## table`.
-     - See: one line a row of the sample's table, the first `alpha · desk · open · next: nothing waits · last: both steps walked green`.
+     - See: one line a row of the sample's table, the first `alpha · test · open · next: nothing waits · last: both steps walked green`.
   4. Read the block right after the table.
      - See: `## state`, then `no docs/STATE.md here`.
   5. Read the blocks `## reviews` and `## gate`, then the last line.

@@ -15,7 +15,8 @@
       branch                        git on this checkout (HEAD's; the branches in flight are read against it)
       pushed                        no commit ahead of the upstream (no fetch is made); null without an upstream
       warnings                      what could not be read, one line each, also printed: a row of the
-                                    table, the review check, the token logs, a path outside the repository
+                                    table, the review check, the token logs, a path outside the repository;
+                                    once, a row still at `desk`, shown as `test`
       gate {state, at, seconds, steps[{name, state, seconds}], tests, note}
                                     target/gate.json, written by method/gate/verify.ps1; absent = null
       branches[{name, state, seconds, tests, decision, parts, since, minutes}]
@@ -383,6 +384,9 @@ foreach ($l in $statusLines) {
     $rows += $row
 }
 if ($tableOut.Count) { Say ('{0} of the table could not be read: {1}' -f $(if ($tableOut.Count -eq 1) { '1 row' } else { '{0} rows' -f $tableOut.Count }), ($tableOut -join ', ')) }
+# The stage once named `desk` is `test`: a table not ported yet is shown in the test group, and said once.
+$oldStage = @($rows | Where-Object { $_.stage -eq 'desk' })
+if ($oldStage.Count) { foreach ($oldRow in $oldStage) { $oldRow.stage = 'test' }; Say 'stage "desk" is now "test"' }
 # Code that is not the project's own: a row with no stage and edits on ask (a vendor's drivers, generated code,
 # another person's drop), as the method writes it. Its files leave every kind and are counted apart.
 $notOursPaths = @($rows | Where-Object { ($_.stage -eq '' -or $_.stage -eq '-') -and $_.edits -eq 'ask' -and $_.path -and $_.path -ne '-' } | ForEach-Object { ($_.path -replace '\\', '/').TrimEnd('/') })

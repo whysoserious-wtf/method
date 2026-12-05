@@ -43,7 +43,7 @@ A note needs no mark. A `// ` line of his in a page asks for an answer by itself
 | to rework | read his `// ` notes on the page and change it as they say; answer each note right under it as a `// agent: ` line, so his note and the answer read as one thread; never remove his note: he removes the thread when he is done with it, or writes `// ok` under the answer as his go, and then the agent does what the answer proposed and removes the thread; the line keeps his date and mark until he marks it again |
 | ok | his ok covers every thread of the page that has an answer: the agent removes them all at the next run of `/notes` or the next open, the answer's change made first if it is not in the page yet; a note still without an answer gets one. Then the page holds as it is until it changes; a change after his date shows as changed since, and the page waits for his read again |
 
-A part follows its pages: when its three documents carry his ok and its walk is green in the run log, the agent moves its row of the table to the desk in the same run, and says so.
+A part follows its pages: when its three documents carry his ok and its walk is green in the run log, the agent moves its row of the table to `validated` in the same run, and says so.
 
 ## The generated-page variant
 

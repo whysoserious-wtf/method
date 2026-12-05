@@ -2,7 +2,7 @@
 
 > written by the agent 2026-11-04 · reviewed by the owner: 2026-12-05, ok
 
-Covers the copies check, this repository's gate, the checks that keep the pages true, the comment rule, the review line and the review report; the hooks have their own contract (`hooks/CONTRACT.md`).
+Covers the copies check, this repository's gate, the checks that keep the pages true, the comment rule, the review line and the review report; the hooks have their own contract (`claude-code/hooks/CONTRACT.md`).
 
 ## 1. Role
 
@@ -15,11 +15,11 @@ Does:
 - tells the owner, each time a project's gate runs, which pages changed since the last read, with the owner's mark, and which of the project's copies differ from the master; it never stops the gate
 
 Does not:
-- enforce an edit state or log a prompt → `method/hooks`
-- install anything on a machine → `install`
+- enforce an edit state or log a prompt → `claude-code/hooks`
+- install anything on a machine → `claude-code/install`
 - show a page, or write a mark or a note for the owner → the reader the owner uses (the README names today's)
 - hold a project's own documents (dev guide, conventions) → each project
-- read or answer the feedback notes of an app → the feedback skill (`.claude/skills/feedback`), which has its own contract
+- read or answer the feedback notes of an app → the feedback skill (`claude-code/skills/feedback`), which has its own contract
 - change a file, or reach the network → nobody, by decision: a check only reads
 
 ## 3. Depends on
@@ -34,7 +34,7 @@ When a project copies a piece of the method and one side changes later, the two 
 - **C-4.2** Each pair gets one row: `same`, `differs (+N -M lines)`, `missing here` or `missing in the method`; asked for a summary, one line of counts; it never turns the gate red.
 - **C-4.3** On a machine without this repository, it prints one line saying so and never turns the gate red.
 - **C-4.4** It prints the method's revision (the `revision:` line of `README.md`, `r?` when missing) above its rows and in its summary, so a project's gate says which standard it was compared with.
-- **C-4.5** The two process pages of this folder, how a screen is reviewed on a canvas (`design_review.md`) and how feedback is taken in an app (`feedback.md`), are read by a project, never copied, and the copies check names neither.
+- **C-4.5** The two process pages of `practices/`, how a screen is reviewed on a canvas (`practices/design_review.md`) and how feedback is taken in an app (`practices/feedback.md`), are read by a project, never copied, and the copies check names neither.
 
 ## 5. This repository's gate
 

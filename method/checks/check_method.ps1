@@ -32,12 +32,12 @@ if (Test-Path -LiteralPath $readme) {
     if ($found.Success) { $revision = $found.Groups[1].Value }
 }
 
-# Canonical file under method/ -> the project's copy.
+# Canonical file under method/ (the guard under claude-code/hooks/, beside it) -> the project's copy.
 $pairs = [ordered]@{
     'contract_spec.md'      = 'docs/contract_spec.md'
     'checks/check_reviews.ps1'  = 'scripts/check_reviews.ps1'
     'checks/check_comments.ps1' = 'scripts/check_comments.ps1'
-    'hooks/guard_edits.ps1'     = 'scripts/hooks/guard_edits.ps1'
+    '../claude-code/hooks/guard_edits.ps1' = 'scripts/hooks/guard_edits.ps1'
     'checks/check_method.ps1'   = 'scripts/check_method.ps1'
     'status_header.yaml'    = 'status.yaml'
 }

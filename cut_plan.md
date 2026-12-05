@@ -29,7 +29,7 @@ claude-code/   what Claude Code needs to work by the method
 | Today | After | Why |
 |---|---|---|
 | `method/contract_spec.md`, `method/review_line.md`, `method/status_header.yaml`, the checks and the gate | stay in the method's folder | they are the method |
-| `method/hooks` | **claude-code**, its guards | guards written for one tool |
+| method/hooks | **claude-code**, its guards | guards written for one tool |
 | `hooks` at the root, and the plugin's folder | **claude-code**, as that tool's plugin | the same guards, in the shape the tool loads |
 | `lists` | **claude-code**, its lists | permission lists of one tool |
 | `install` | **claude-code**, except the script that starts a new project, which goes to **start** | putting things on a machine is the tool's; starting a project is the method's |
@@ -37,7 +37,7 @@ claude-code/   what Claude Code needs to work by the method
 | `agents.md` | **claude-code** | it lists who runs under which tool |
 | `kit/entry_point.md`, `kit/example-project` | **start** | "kit" says nothing to a newcomer |
 | `kit/README.md`, the placeholders, `briefs`, `me` | removed from this repository | they served the export from the workshop, which ends |
-| `method/design_review.md`, `method/feedback.md` | **practices** | how a screen is reviewed and how an app takes feedback: useful, not the method |
+| method/design_review.md, method/feedback.md | **practices** | how a screen is reviewed and how an app takes feedback: useful, not the method |
 | `page` | stays; its panel on what a session cost moves to **claude-code** | the page reads the table and the gate; the cost is read from one tool's files |
 
 ## What changes with it

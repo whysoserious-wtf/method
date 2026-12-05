@@ -1,0 +1,35 @@
+{
+  "about": "Rows the kit's claude-code/lists/settings.user.json leaves out because they name one person's own projects. Copy each row you need into the list or the env value it names, in claude-code/lists/settings.user.json, with your own names in place of the angle brackets; then run claude-code/install/sync-claude.ps1 (its lint runs first). JSON has no comments: the line under each row says what to adapt.",
+  "rows": [
+    {
+      "list": "permissions.allow",
+      "row": "Edit(C:\\software\\<your-repo>\\**)",
+      "adapt": "a repository of yours an agent may edit without a prompt; add its Write(...) twin on the same line"
+    },
+    {
+      "list": "env.LORISSE_PUSH_REPOS",
+      "row": "<LORISSE>;C:/software/<your-repo>",
+      "adapt": "the repositories whose plain push the shell hook lets through, separated by ;, <LORISSE> your clone; every other push asks"
+    },
+    {
+      "list": "env.LORISSE_DATA_FOLDERS",
+      "row": "C:/software/<data>",
+      "adapt": "the folders that hold your own data (not code), separated by ;; a call naming one is never granted; name each in autoMode.hard_deny too (the row below), the lint checks it; empty, none"
+    },
+    {
+      "list": "permissions.ask",
+      "row": "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File C:/software/<your-repo>/scripts/<deploy>.ps1 *)",
+      "adapt": "a script of yours that must prompt every time (a deploy, a publish); add its PowerShell(...) twin, the lint asks for it"
+    },
+    {
+      "list": "permissions.deny",
+      "row": "Read(C:\\software\\<your-app>\\config\\<key-file>)",
+      "adapt": "a key or token file of your app that no agent may read; one row per file"
+    },
+    {
+      "list": "autoMode.hard_deny",
+      "row": "Writing, moving or deleting anything under the data folder C:/software/<data> from an agent",
+      "adapt": "a folder that holds your own data (not code): name each one, the agent never writes there"
+    }
+  ]
+}

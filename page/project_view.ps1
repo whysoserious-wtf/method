@@ -9,7 +9,7 @@
     this script writes it. The keys, and where each comes from:
 
       project {name, line}          the road file's `name:`, else the repository's folder (the main checkout's for a
-                                    worktree); kit/README.md's first
+                                    worktree); start/README.md's (else kit/README.md's) first
                                     paragraph, its first sentence, when there is one
       generated, by, agent, public  now; the road file's `agent:` (the agent without it), twice; true with -Public
       branch                        git on this checkout (HEAD's; the branches in flight are read against it)
@@ -108,7 +108,7 @@
     name and its globs, the first match wins; without the key rust, front, docs, yaml, scripts; `other` last. Left out
     of every count: what git ignores, the worktrees, target/, node_modules/, dist/ and the lock files (areas.ps1).
 
-    With -Public only, the placeholders of kit/placeholders.psd1 are applied to every string of the
+    With -Public only, the placeholders of start/placeholders.psd1 (kit/ in an older layout) are applied to every string of the
     object (the `replace` pairs in order, ignoring case); then any `watch` word left anywhere stops the generation,
     the word and the file (or the key) named, nothing written. Without -Public the repository's words stay as they are.
 
@@ -129,7 +129,7 @@
     when a copy of this script runs from elsewhere (the VS Code extension's media/page/): the
     template, the stylesheet, the two token scripts, their rates, the areas and the review check are still found
     beside the script (the check, else method/checks/ of the repository the script lives in). Nothing of the
-    repository read is run. In a repository without kit/ no placeholder applies. Read from the caller's folder.
+    repository read is run. In a repository without start/ or kit/ no placeholder applies. Read from the caller's folder.
 .PARAMETER Out
     The folder written in place of the repository's target/ (the JSON, the page, the two token logs), so another
     repository's page is made without a file written into it. Empty (the default): <Root>/target. Read from the
@@ -182,7 +182,7 @@ function Inside([string] $rel) {
 # The agent's own folder: no row in status.yaml, never on the page (the tree counts its lines).
 $private = @('me/')
 $placeholders = @{ replace = @(); watch = @() }
-if (Test-Path -LiteralPath (Join-Path $root 'kit\placeholders.psd1')) { $placeholders = Import-PowerShellDataFile -LiteralPath (Join-Path $root 'kit\placeholders.psd1') }
+foreach ($k in 'start\placeholders.psd1', 'kit\placeholders.psd1') { if (-not $placeholders.watch.Count -and (Test-Path -LiteralPath (Join-Path $root $k))) { $placeholders = Import-PowerShellDataFile -LiteralPath (Join-Path $root $k) } }
 
 # Git's output, read as UTF-8, with its paths unquoted (a tracked `mu.docx`, its first letter the micro sign, comes back as `"\302\265.docx"` under
 # git's default core.quotepath, and Test-Path refuses the quote): every call passes `-c core.quotepath=off`, the
@@ -286,7 +286,7 @@ foreach ($rel in @('road.yaml', 'docs/road.yaml')) {
 $line = ''
 $para = @()
 $kitLines = @()
-if (Test-Path -LiteralPath 'kit/README.md') { $kitLines = @(Get-Content -LiteralPath 'kit/README.md' -Encoding UTF8) }
+foreach ($k in 'start/README.md', 'kit/README.md') { if (-not $kitLines.Count -and (Test-Path -LiteralPath $k)) { $kitLines = @(Get-Content -LiteralPath $k -Encoding UTF8) } }
 foreach ($l in $kitLines) {
     if ($l -match '^#' -or $l -match '^>' -or -not $l.Trim()) { if ($para.Count) { break }; continue }
     $para += $l.Trim()

@@ -3,12 +3,12 @@
     What the page checks share: dot-sourced, it defines Get-KitFiles (the files the kit exports), Get-PageLines
     (a page's lines, each with what it is), Get-PathOf and Get-PagePathMisses (a backticked path that is not
     there). Read by the gate (method/gate/verify.ps1), the history check, the page checks and the stranger's
-    check (kit/check_kit.ps1), so the four read the same files and the same paths.
+    check (start/check_kit.ps1), so the four read the same files and the same paths.
 
 .DESCRIPTION
-    Get-KitFiles <root>: the keys of `$fromLorisse` in kit/export-kit.ps1, read off the script's syntax tree (the
+    Get-KitFiles <root>: the keys of `$fromLorisse` in start/export-kit.ps1, read off the script's syntax tree (the
     script is never run); in a repository made from the kit, which has no export, every text file but me/,
-    target/, .git/, vscode/, the license and kit/placeholders.psd1. Get-KitPlaces <root>: where the export writes
+    target/, .git/, vscode/, the license and start/placeholders.psd1. Get-KitPlaces <root>: where the export writes
     each of those files in the kit (the table's values), nothing without the export.
     Get-PageLines <file>: one object per line, `n` its number, `text`, and `kind`: `fence` (a fenced code block
     and its fences), `review` (the review line), `thread` (a `// ` note or its answer), `runlog` (a table row
@@ -26,11 +26,11 @@
 #>
 
 function Get-KitFiles([string] $Root) {
-    $path = Join-Path $Root 'kit\export-kit.ps1'
+    $path = Join-Path $Root 'start\export-kit.ps1'
     if (-not (Test-Path -LiteralPath $path)) {
         $top = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
         $skip = '^(me|target|\.git|vscode)(\\|$)'
-        return @(Get-ChildItem -LiteralPath $top -Recurse -File -Force | Where-Object { $_.Extension -in @('.md', '.ps1', '.json', '.yaml', '.yml', '.txt', '.html', '.css', '.psd1') } | ForEach-Object { $_.FullName.Substring($top.Length + 1) } | Where-Object { $_ -notmatch $skip -and $_ -ne 'kit\placeholders.psd1' -and $_ -ne 'LICENSE' })
+        return @(Get-ChildItem -LiteralPath $top -Recurse -File -Force | Where-Object { $_.Extension -in @('.md', '.ps1', '.json', '.yaml', '.yml', '.txt', '.html', '.css', '.psd1') } | ForEach-Object { $_.FullName.Substring($top.Length + 1) } | Where-Object { $_ -notmatch $skip -and $_ -ne 'start\placeholders.psd1' -and $_ -ne 'LICENSE' })
     }
     $table = Get-ExportTable $path
     if (-not $table) { return $null }
@@ -48,7 +48,7 @@ function Get-ExportTable([string] $Path) {
 
 # Where the export writes each of those files in the kit, forward slashes; nothing in a repository without the export.
 function Get-KitPlaces([string] $Root) {
-    $path = Join-Path $Root 'kit\export-kit.ps1'
+    $path = Join-Path $Root 'start\export-kit.ps1'
     if (-not (Test-Path -LiteralPath $path)) { return @() }
     $table = Get-ExportTable $path
     if (-not $table) { return @() }

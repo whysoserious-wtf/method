@@ -52,7 +52,7 @@ $repoRoot = $repoRoot.TrimEnd('\')
 . (Join-Path $PSScriptRoot 'pages_lib.ps1')
 
 $files = if ($Paths) { $Paths } else { Get-KitFiles $repoRoot }
-if (-not $files) { Write-Host ('pages: {0}: no $fromLorisse table in kit/export-kit.ps1, and no markdown file' -f $Kind); exit 1 }
+if (-not $files) { Write-Host ('pages: {0}: no $fromLorisse table in start/export-kit.ps1, and no markdown file' -f $Kind); exit 1 }
 $files = @($files | Where-Object { $_ -match '\.md$' } | Where-Object { Test-Path -LiteralPath (Join-Path $repoRoot $_) })
 
 $hits = New-Object System.Collections.ArrayList

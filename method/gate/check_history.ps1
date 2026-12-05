@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     A page the kit ships carries no history: no pass number, no revision number, no date, no quotation of
-    the owner, over every markdown file of `$fromLorisse` in kit/export-kit.ps1 (in a repository made from
+    the owner, over every markdown file of `$fromLorisse` in start/export-kit.ps1 (in a repository made from
     the kit, which has no export: every markdown file but me/, target/ and vscode/).
 
 .DESCRIPTION
@@ -59,7 +59,7 @@ $kinds = [ordered]@{
 # file but me/, target/ and vscode/); the markdown ones are read below.
 . (Join-Path $PSScriptRoot 'pages_lib.ps1')
 $files = if ($Paths) { $Paths } else { Get-KitFiles $repoRoot }
-if (-not $files) { Write-Host 'history: no $fromLorisse table in kit/export-kit.ps1, and no markdown file'; exit 1 }
+if (-not $files) { Write-Host 'history: no $fromLorisse table in start/export-kit.ps1, and no markdown file'; exit 1 }
 $files = @($files | Where-Object { $_ -match '\.md$' })
 
 # The review line: its two allowed dates taken out (the writer's, the owner's read), then any of these is history.

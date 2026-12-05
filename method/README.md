@@ -14,11 +14,11 @@ This folder holds the method itself: its rules, written as pages, and the checks
 
 ## What the agent may do
 
-It is not left to the agent. The table says it for each part: work freely, ask first, or not touch. The owner's own lists (`lists/`) say it for each command: runs alone, asks, or is refused. Guards enforce both: the agent is stopped before a risky call, and the owner is asked only when the decision is theirs. The guards of this folder (`hooks/`) are written for one tool today, Claude Code; another tool would need its own.
+It is not left to the agent. The table says it for each part: work freely, ask first, or not touch. The owner's own lists (`claude-code/lists/`) say it for each command: runs alone, asks, or is refused. Guards enforce both: the agent is stopped before a risky call, and the owner is asked only when the decision is theirs. The guards (`claude-code/hooks/`) are written for one tool today, Claude Code; another tool would need its own.
 
 ## The folder
 
-The pages an owner reads sit at the root of the folder; the scripts sit in `checks/`, `gate/` and `hooks/`.
+The pages an owner reads sit at the root of the folder; the scripts sit in `checks/` and `gate/`.
 
 ```
 method/
@@ -28,8 +28,6 @@ method/
 ├── contract_spec.md     how a part's README, CONTRACT and VALIDATION are written: the rules, three templates
 ├── review_line.md       the line under every title, and the notes under the text
 ├── status_header.yaml   the top of a table: the lines that say what each column means
-├── design_review.md     how a screen or a page is designed on a canvas before it is built
-├── feedback.md          the feedback key an app carries: a screenshot and a note
 ├── checks/
 │   ├── check_reviews.ps1      the review report, the one judge: one row per page, its state, the owner's word; -Json for its data
 │   ├── test_reviews.ps1       its cases, run by the gate
@@ -43,13 +41,9 @@ method/
 │   ├── check_scripts.ps1 · test_scripts.ps1   every script read as Windows PowerShell 5.1 reads it, on its help block, and its cases
 │   ├── pages_lib.ps1    what the page checks and the gate share: the files, the paths
 │   └── check_colours.ps1  no colour outside the stylesheet's tokens
-└── hooks/               the guards, for Claude Code: one command per call, the edit guard, the asks log
-    ├── one_command.ps1 · guard_edits.ps1 · asks.ps1
-    ├── repo_root.ps1 · data_folders.ps1   the repository found from a guard's folder; the data folders the lists name
-    ├── grant.ps1        the kinds a pass announced, granted up front on the owner's yes
-    ├── test_hooks.ps1   their cases
-    └── README.md · CONTRACT.md · VALIDATION.md   how they work, their promises and walk
 ```
+
+The guards, for Claude Code (one command per call, the edit guard, the asks log), sit in `claude-code/hooks/`, with their own three pages; the two process pages, how a screen is reviewed on a canvas and the feedback key an app carries, sit in `practices/`.
 
 This folder is a part like any other, so it has its own three pages: its `CONTRACT.md` and `VALIDATION.md` are about the method's checks. They are not models to copy: a project writes the three pages of its parts from `contract_spec.md`.
 
@@ -63,10 +57,10 @@ A project that follows the method does not point at this folder: it carries its 
 | `status_header.yaml` | puts its lines at the top of its own `status.yaml`; the rows are the project's |
 | `review_line.md` | uses it as it is: nothing to copy |
 | the scripts of `checks/` | copies them to `scripts/`; its own swept paths go in `scripts/comment_paths.txt` |
-| the feedback reader, `read_feedback.ps1` (in the `/feedback` skill's `scripts/`, under `.claude/skills/feedback/scripts/`) | copies it to `scripts/` |
-| `hooks/guard_edits.ps1` | copies it to `scripts/hooks/` and wires it in `.claude/settings.json`, before an edit and after it; the other two guards are set for the whole machine by `install/` |
-| `gate/verify.ps1` | does not copy it: a project starts from the example project's gate (`kit/example-project/scripts/verify.ps1`), which runs the review report and the copies check, and adds its own checks |
-| `design_review.md`, `feedback.md` | reads them: nothing to copy |
+| the feedback reader, `read_feedback.ps1` (in the `/feedback` skill's `scripts/`, under `claude-code/skills/feedback/scripts/`) | copies it to `scripts/` |
+| `claude-code/hooks/guard_edits.ps1` | copies it to `scripts/hooks/` and wires it in `.claude/settings.json`, before an edit and after it; the other two guards are set for the whole machine by `claude-code/install/` |
+| `gate/verify.ps1` | does not copy it: a project starts from the example project's gate (`start/example-project/scripts/verify.ps1`), which runs the review report and the copies check, and adds its own checks |
+| `practices/design_review.md`, `practices/feedback.md` | reads them: nothing to copy |
 
 A piece is copied whole, never edited in place. The copies check says, for each, `same`, `differs`, `missing here` or `missing in the method`: a `differs` is a port waiting, or a rule to bring here. A rule learned in a project is written here first, then ported.
 

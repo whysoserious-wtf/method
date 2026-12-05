@@ -35,18 +35,21 @@ method/
 ├── README.md        this page
 ├── LICENSE          MIT
 ├── status.yaml      the table of this repository's own parts
-├── agents.md        who runs here, and with what rights
+├── cut_plan.md      the plan of the folders' cut, removed once it is done
 │
 │   ── the method ──
 ├── method/          the way of working: the shape of the three pages, the review line, the checks, the gate
-├── kit/             where to start: the entry page and an example project
+├── start/           where to start: the entry page and an example project
+├── page/            the project page, drawn from the table, the gate and git
+├── practices/       ways of working that are not the method: a screen reviewed on a canvas, an app's feedback key
 │
 │   ── for Claude Code, today: how the agent is held to it ──
-├── method/hooks/    the guards: they read the table and the lists before every change
-├── lists/           what passes alone, what asks, what is refused
-├── install/         puts the lists, the guards and the skills in place on a machine, and starts a new project
-├── page/            the project page, drawn from the table, the gate and git
-├── .claude/         the skills, one word each: /open  /asks  /notes  /feedback  /disk
+├── claude-code/     the tool's plugin: its root holds .claude-plugin/
+│   ├── agents.md    who runs here, and with what rights
+│   ├── hooks/       the guards: they read the table and the lists before every change
+│   ├── lists/       what passes alone, what asks, what is refused
+│   ├── install/     puts the lists, the guards and the skills in place on a machine, and starts a new project
+│   └── skills/      the skills, one word each: /open  /asks  /notes  /feedback  /disk
 ├── briefs/          where this agent keeps the brief of each pass; empty at first
 └── me/logs/         where its guards log; empty at first
 ```
@@ -56,8 +59,8 @@ Every part is a row of `status.yaml` and a folder with its three pages on top: `
 ## Where to start
 
 1. `method/contract_spec.md`: the shape of the three pages. It is the method on one page.
-2. `kit/entry_point.md`: why the method exists, and the first steps on a new machine.
-3. `kit/example-project/`: a small project written this way, to read and to copy.
+2. `start/entry_point.md`: why the method exists, and the first steps on a new machine.
+3. `start/example-project/`: a small project written this way, to read and to copy.
 4. Run the gate: `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`. It ends on green.
 
-With Claude Code: from your copy of this repository, wherever you put it, run the install (`powershell -NoProfile -ExecutionPolicy Bypass -File <your copy>/install/sync-claude.ps1`), then type `/open` in a session.
+With Claude Code: from your copy of this repository, wherever you put it, run the install (`powershell -NoProfile -ExecutionPolicy Bypass -File <your copy>/claude-code/install/sync-claude.ps1`), then type `/open` in a session.

@@ -7,7 +7,7 @@ Every part carries three pages. The agent writes them and the owner reads the th
 The words used here:
 
 - **A part** is a row of the table (`status.yaml`) with its folder, whatever the stack.
-- **Its stage** is where the part stands, written on its row: `design` while it is being built and nothing is frozen; `desk` once the owner has marked its three pages ok and the by-hand steps have been run; `validated` once it is locked, and from then on its ids never change. The table's header says the rest (`status_header.yaml`).
+- **Its stage** is how far the proof has gone, written on its row: `design` while it is being written and nothing is frozen; `test` once it is built and being walked, some steps passing and others still waiting or failing, and from then on its ids never change; `validated` once every step has passed and the owner has said so. A lock is not a stage: it is a right, in the table's `edits` column, and the owner may lock a part at any stage. The table's header says the rest (`status_header.yaml`).
 - **The review state** is never typed in the table. It is the owner's mark on each page's review line: read, ok or to rework, with the date (`review_line.md`). A page marked to rework, with the owner's `// ` notes in it, is what the agent acts on.
 
 ## README.md — the two kinds
@@ -124,7 +124,7 @@ Does not:
 6. **No status in the contract**: no tick, date or verdict. That is the validation's, one row a clause.
 7. **Intent with no code behind it** goes to "Wanted, not promised yet", never into a clause. An issue found on a locked part is another thing: it goes to the project's backlog and is fixed when the part is reopened.
 8. **The sections come in the template's order.** An empty section stays, with "none".
-9. **The ids hold.** `C-<section>.<n>` is never renumbered once the part is `validated`; while it is in `design` the ids may change, and the page's header says so. A new clause goes at the end of its section, a new theme after the last theme.
+9. **The ids hold.** `C-<section>.<n>` is never renumbered once the part has left `design`; while it is in `design` the ids may change, and the page's header says so. A new clause goes at the end of its section, a new theme after the last theme.
 10. **Human-sized.** A contract the owner does not read to its end promises nothing. A Role that needs two sentences of purpose is two parts; so is a contract past a few themes and a few dozen clauses: split it, each part with its own three pages.
 
 ## VALIDATION.md — template
@@ -203,7 +203,7 @@ A step, as it reads:
 10. **A step that cannot be run says so**: `- Waits on:` what it needs (a sample to grow, an adapter, a board, another person), in place of its moves. The line goes when the step is run.
 11. **One row a promise, for the gate**, in the table at the end; nothing there is the owner's to read. The table never names a test: its Automated column says a count and a kind ("3 checks · input (a bad file, an empty one, a missing key)", "the gate's step 2", or "—"). A clause with no automated test has a by-hand step, on purpose, and the row says so.
 12. **The run log is the only status**: date, who, which steps, verdict, one short line of what the next pass must know. No tick lives anywhere else. A failed try and its fix the same day are one row, the fix's.
-13. **The ids hold.** `H-n` needs no hardware, `R-n` needs the bench; never renumbered once the part is `validated`; in `design` the list is rewritten clean, no "retired" step.
+13. **The ids hold.** `H-n` needs no hardware, `R-n` needs the bench; never renumbered once the part has left `design`; in `design` the list is rewritten clean, no "retired" step.
 
 ## The tests behind a validation
 

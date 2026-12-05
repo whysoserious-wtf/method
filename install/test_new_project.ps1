@@ -140,7 +140,7 @@ $row = if ($rowLines.Count -eq 1) { $rowLines[0] } else { '' }
 Case 'C-6.3' 'one row, for the root named sample: design, open, the method''s current revision, today' ($row -match '^\s+sample:\s*\{' -and $row -match 'stage: design' -and $row -match 'edits: open' -and $row -match 'path: \.[,\s]' -and $row -match ('method: ' + $revision + '\b') -and $row -match ('changed: ' + $today))
 $pageChecks = [ordered]@{
     'README.md'     = @('# sample ', '## The words', '## The folder layout', '## The flow', '## The API', '## Chosen, not promised', 'sample/')
-    'CONTRACT.md'   = @('# sample ', '## 1. Role', '## 2. Does and does not', 'Does not:', '## 3. Depends on', '- **C-4.1**', 'Wanted, not promised yet', 'Non-goals')
+    'CONTRACT.md'   = @('# sample ', '## 1. Role', '## 2. Does and does not', 'Does not:', '## 3. Depends on', '- **C-4.1**', 'Wanted, not promised yet')
     'VALIDATION.md' = @('# sample ', '| Last run | Where it stands | Waiting on |', '## Before you start', '- [ ] **H-1**', '## For the gate: one row a promise', '| C-4.1 |', '## Run log')
 }
 $bad = @()

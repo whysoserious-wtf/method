@@ -67,12 +67,6 @@ A project that follows the method does not point at this folder: it carries its 
 | `hooks/guard_edits.ps1` | copies it to `scripts/hooks/` and wires it in `.claude/settings.json`, before an edit and after it; the other two guards are set for the whole machine by `install/` |
 | `gate/verify.ps1` | does not copy it: a project starts from the example project's gate (`kit/example-project/scripts/verify.ps1`), which runs the review report and the copies check, and adds its own checks |
 | `design_review.md`, `feedback.md` | reads them: nothing to copy |
-// review line: why not in a project's docs, as a copy?
-// agent: right: a project should carry it as it carries the spec. To do: copied as `docs/review_line.md`, and the copies check knows it.
-// feedback reader ⇒ skills ?? pourquoi ???
-// agent: it is the script of the feedback skill, a piece for Claude Code and not the method. This row leaves at the cut.
-// Design review ⇒ pas utilisé ?
-// agent: used when a screen is designed, on a canvas; no check here reads it. It is a way of working for apps: it leaves with `feedback.md` at the cut.
 
 A piece is copied whole, never edited in place. The copies check says, for each, `same`, `differs`, `missing here` or `missing in the method`: a `differs` is a port waiting, or a rule to bring here. A rule learned in a project is written here first, then ported.
 

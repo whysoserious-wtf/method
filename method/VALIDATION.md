@@ -2,9 +2,6 @@
 
 > written by the agent 2026-11-04 · reviewed by the owner: not yet
 
-Human file; format: `contract_spec.md`.
-
-
 This part is validated two ways:
 
 - **By the gate**: the cases of the review report (`checks/test_reviews.ps1`), of the history and the page checks (`gate/`), and the gate itself. Promise by promise, it is in the table at the end.

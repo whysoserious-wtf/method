@@ -2,24 +2,25 @@
 
 > written by the agent 2026-11-04 · reviewed by the owner: 2026-12-05, ok
 
-Human file; format: `contract_spec.md`. The part is in `design`: ids may still change. Covers the copies check, this repository's gate, the checks that keep the pages true, the comment rule, the review line and the review report; the hooks have their own contract (`hooks/CONTRACT.md`).
+Covers the copies check, this repository's gate, the checks that keep the pages true, the comment rule, the review line and the review report; the hooks have their own contract (`hooks/CONTRACT.md`).
 
 ## 1. Role
 
-The master copy of the pieces every project shares (the contract spec, the review line, the table's header, the checks), and the checks that tell you which documents you have not read since they changed, which of a project's copies differ from the master, and whether its comments stay short. Its conventions live in the files only, whatever the stack and whatever program shows them: the review line and its marks, your `// ` note and the `// agent: ` answer under it, the three documents of a part, the table.
+The master copy of the pieces every project shares (the contract spec, the review line, the table's header, the checks), and the checks that tell the owner which pages changed since the last read, which of a project's copies differ from the master, and whether its comments stay short. Its conventions live in the files only, whatever the stack and whatever program shows them: the review line and its marks, the owner's `// ` note and the `// agent: ` answer under it, the three pages of a part, the table.
 
 ## 2. Does and does not
 
 Does:
 - keeps one master copy of each shared piece in this folder: a project copies it and never edits its copy, so every project works by the same rules
-- tells you, each time a project's gate runs, which documents changed since your read, with your mark, and which of the project's copies differ from the master; it never stops the gate
+- tells the owner, each time a project's gate runs, which pages changed since the last read, with the owner's mark, and which of the project's copies differ from the master; it never stops the gate
 
 Does not:
 - enforce an edit state or log a prompt → `method/hooks`
 - install anything on a machine → `install`
-- show a document, or write a mark or a note for you → the reader you use (the README names today's)
+- show a page, or write a mark or a note for the owner → the reader the owner uses (the README names today's)
 - hold a project's own documents (dev guide, conventions) → each project
 - read or answer the feedback notes of an app → the feedback skill (`.claude/skills/feedback`), which has its own contract
+- change a file, or reach the network → nobody, by decision: a check only reads
 
 ## 3. Depends on
 
@@ -46,7 +47,7 @@ We want one command that says this repository is green, and a record the project
 
 ## 6. The pages stay true
 
-The owner reviews the pages, never the code, so a page that says something false misleads him. The gate reads every page and turns red on the ways a page usually goes false: a number nobody updates (C-6.1), a file that moved (C-6.2), a promise with no check behind it (C-6.3), a check that cites a step nobody can walk (C-6.4).
+The owner reviews the pages, never the code, so a page that says something false makes the review false. The gate reads every page and turns red on the ways a page usually goes false: a number nobody updates (C-6.1), a file that moved (C-6.2), a promise with no check behind it (C-6.3), a check that cites a step nobody can walk (C-6.4).
 
 - **C-6.1** A page states no literal count of what a script prints or the page lists: a number before `cases`, `checks`, `steps`, `tests`, `calls`, `kinds`, `layers` (in digits or in words) or `files` (in digits) is red, named with its file and line. Left alone: a count whose things are named right after it, a coverage table's count of a kind (the count, a middle dot, the kind), a run log row, the review line, a `// ` thread, a fenced code block.
 - **C-6.2** Every file a page names is there. A path written as code is looked for from the page's folder, its project's root or the repository's root; a missing one is red, named. Left alone: a placeholder, a pattern, a folder of a machine, what is made at run time (`target/`).
@@ -62,47 +63,41 @@ We want comments short enough to be read. A project's gate runs this check on it
 
 ## 8. The review line
 
-We want every important document to say who wrote it and whether the owner has read it, in one line a script can read, and his notes on it answered in the file itself, so any reader, or a plain editor, shows the same thing. The clauses: the line and who writes it (C-8.1, C-8.2), a page a script makes (C-8.3), your notes (C-8.4, C-8.6), no history in a page (C-8.5).
+We want every important page to say who wrote it and whether the owner has read it, in one line a script can read, and the owner's notes on it answered in the file itself, so any reader, or a plain editor, shows the same thing. The clauses: the line and who writes it (C-8.1, C-8.2), a page a script makes (C-8.3), the owner's notes (C-8.4, C-8.6), no history in a page (C-8.5).
 
-- **C-8.1** Every page you review carries, under its title, the line `> written by <who> <date> · reviewed by the owner: <date>[, <mark>]`, with `not yet` in place of the date until you read it. The date alone says you read the page; `ok` or `to rework` after it is your word on it.
-- **C-8.2** The date and the mark are yours alone. You write them by hand, you mark the page in the reader you use, or you tell the agent; in the last two the agent copies your mark into the file. A `// read` you leave as the page's last line counts the same. By itself an agent never dates a page: it writes only `not yet`.
-- **C-8.3** A page a script rebuilds, not written for you to review, carries `> generated by …` in place of the review line, and the review report leaves it out.
-- **C-8.4** A note of yours is a line starting with `// ` in the document; an agent's answer is a `// agent: ` line right under it, the two one thread. Your go on an answer is `// ok` under it, or your Ok on it in the reader you use. An agent never removes your note by itself. A thread leaves the page when you remove it, when the agent has done what it proposed after your go, or when you ask the agent to clean the page.
-- **C-8.5** A page ships without its history: it says what is true today, never how it came to be. The gate reads every page and turns red on a pass number, a revision number standing for a change, a date, or words quoted as the owner's, and it names the file, the line and the word it found. Left alone: the review line (its writer and date, your date and mark, nothing more), the method's `revision:` line, a validation's run log, a code block.
-- **C-8.6** Your notes left in a page never turn the gate red. The gate counts them and names each one, so you see which pages still carry a thread and close it.
+- **C-8.1** Every page the owner reviews carries, under its title, the line `> written by <who> <date> · reviewed by the owner: <date>[, <mark>]`, with `not yet` in place of the date until the owner has read it. The date alone says the owner read the page; `ok` or `to rework` after it is the owner's word on it.
+- **C-8.2** The date and the mark are the owner's alone. The owner writes them by hand, marks the page in a reader, or tells the agent; in the last two the agent copies the mark into the file. A `// read` the owner leaves as the page's last line counts the same. By itself an agent never dates a page: it writes only `not yet`.
+- **C-8.3** A page a script rebuilds, not written to be reviewed, carries `> generated by …` in place of the review line, and the review report leaves it out.
+- **C-8.4** A note of the owner's is a line starting with `// ` in the page; an agent's answer is a `// agent: ` line right under it, the two one thread. The owner's go on an answer is `// ok` under it, or an Ok on it in a reader. An agent never removes a note by itself. A thread leaves the page when the owner removes it, when the agent has done what it proposed after the owner's go, or when the owner asks the agent to clean the page.
+- **C-8.5** A page ships without its history: it says what is true today, never how it came to be. The gate reads every page and turns red on a pass number, a revision number standing for a change, a date, or words quoted as the owner's, and it names the file, the line and the word it found. Left alone: the review line (its writer and date, the owner's date and mark, nothing more), the method's `revision:` line, a validation's run log, a code block.
+- **C-8.6** The owner's notes left in a page never turn the gate red. The gate counts them and names each one, so the owner sees which pages still carry a thread and closes it.
 
 ## 9. The review report
 
-We want to see at a glance which documents the owner has read since they last changed, without the gate ever failing on it, whatever the stack of the project. The clauses: the pages it covers (C-9.1), what a row says and the summary (C-9.2, C-9.3), when a page counts as changed or answered (C-9.4, C-9.5), what changed in a contract (C-9.6), the one judge (C-9.7).
+We want to see at a glance which pages the owner has read since they last changed, without the gate ever failing on it, whatever the stack of the project. The clauses: the pages it covers (C-9.1), what a row says and the summary (C-9.2, C-9.3), when a page counts as changed or answered (C-9.4, C-9.5), what changed in a contract (C-9.6), the one judge (C-9.7).
 
 - **C-9.1** The report covers the README, CONTRACT and VALIDATION of every part of the table (each row's path in `status.yaml`; listed even without a review line, as `no line`), `docs/*.md`, plus every other tracked markdown file that carries the review line of C-8.1.
-- **C-9.2** Each file gets one row: its path, then its state, `reviewed <date>`, `changed since <date>`, `answered`, `never reviewed` or `no line`, then your mark: `read`, `ok`, `to rework`, or `-` when there is none or the word after your date is no mark. These marks are a part's review state; the table carries none.
-- **C-9.3** Asked for a summary (the gate asks so), it prints one line in place of the rows, the counts of each state: `reviews: <n> file(s): <n> reviewed, <n> changed since, <n> never reviewed, <n> no line, <n> unknown mark`, the last figure the rows whose word after your date is no mark; whatever it finds, it never turns the gate red.
-- **C-9.4** A page is `changed` only when its text differs from what it was at the hour of your mark. The review line, your notes, blank lines and trailing spaces do not count, so a mark committed later changes nothing. The hour comes from the record your reader keeps of your marks (`target/reading.json`); without one, it is the end of that day.
-- **C-9.5** A page is `answered` when the agent answered a note of yours in it and you have not written `// ok` under the answer; it is said so whatever else its state.
+- **C-9.2** Each file gets one row: its path, then its state, `reviewed <date>`, `changed since <date>`, `answered`, `never reviewed` or `no line`, then the owner's mark: `read`, `ok`, `to rework`, or `-` when there is none or the word after the date is no mark. These marks are a part's review state; the table carries none.
+- **C-9.3** Asked for a summary (the gate asks so), it prints one line in place of the rows, the counts of each state: `reviews: <n> file(s): <n> reviewed, <n> changed since, <n> never reviewed, <n> no line, <n> unknown mark`, the last figure the rows whose word after the date is no mark; whatever it finds, it never turns the gate red.
+- **C-9.4** A page is `changed` only when its text differs from what it was at the hour of the owner's mark. The review line, the owner's notes, blank lines and trailing spaces do not count, so a mark committed later changes nothing. The hour comes from the record a reader keeps of the owner's marks (`target/reading.json`); without one, it is the end of that day.
+- **C-9.5** A page is `answered` when the agent answered a note of the owner's in it and the owner has not written `// ok` under the answer; it is said so whatever else its state.
 - **C-9.6** For a contract that changed, the report says which: a clause (a numbered promise) added, removed or reworded, or only the wording around the clauses.
-- **C-9.7** This report is the one judge of what waits for your read. Asked for it as data, it writes one entry a file: its state, your mark, the hour compared with, what changed. The project page, the extension and any other reader show that, and judge no page themselves; the readers that cannot run the check follow the same cases, kept beside it.
+- **C-9.7** This report is the one judge of what waits for the owner's read. Asked for it as data, it writes one entry a file: its state, the owner's mark, the hour compared with, what changed. The project page, the extension and any other reader show that, and judge no page themselves; the readers that cannot run the check follow the same cases, kept beside it.
 
 ## 10. Behaviour
 
 | Situation | Reaction |
 |---|---|
-| this repository in another folder than the one the checks expect | one variable of the machine names it (`LORISSE_REPO` today) |
+| this repository in another folder than the one the checks expect | a setting of the machine names it |
 | a check run outside a git checkout | it falls back to the folder above its own |
-| a review line lower than a page's first eight lines | it is not seen: the page reads as `no line` |
-| an exported file missing | the placeholders step skips it, as the export does; so does the history step |
-| a history word that is the thing itself ("a force push", "passes.json", the text of a feedback note) | the pattern is narrowed, never a file left out |
-| `kit/placeholders.psd1` does not parse, or lacks its `replace` or `watch` key | the placeholders step is red with the parser's words; a file read as nothing would watch nothing |
-| a count that is a real promise ("a comment block longer than six lines") | it is not a count of `cases`, `checks` or the like, and stays; a list's count is named in the page, or the page points at the script |
-// Mettre le nom de mon emplacement à moi c'est utile ?
-// agent: no. The first row no longer names a folder of your machine: "another folder than the one the checks expect". The variable takes the method's name at the cut.
+| a review line lower than a page's first eight lines | it is not seen: the page reads as having no line |
+| a file the export leaves out | the checks on shipped pages skip it, as the export does |
+| a history word that is the thing itself ("a force push", the text of a feedback note) | the pattern is narrowed, never a file left out |
+| the list of watched names cannot be read | that check is red, with the words of what failed: a list read as nothing would watch nothing |
+| a count that is a real promise ("a comment block longer than six lines") | it stays: it is no count of what a script prints; a list's count is named in the page, or the page points at the script |
 
 ## 11. Wanted, not promised yet
 
 - the copies check in this repository's gate, against the projects' copies
 - decided at the stabilisation: whether the canvas review and the in-app feedback stay in the method or move to the projects that use them
 - a coverage table's counts by kind checked against the counts its script prints
-
-## 12. Non-goals
-
-No check changes a file; none reaches the network.

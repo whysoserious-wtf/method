@@ -95,23 +95,17 @@ Of the rules below, a way in keeps the first (true to what it describes), the wo
    | what each screen does, the owner's walk | the contract and the validation |
    | what a function does, line by line | the code's own comments |
    | a paragraph that argues | nowhere |
-// The threads ? · Did we miss something ? · Do we need a template for the other kind of Readme ? · The method readme does not follow the readme to follow
-// agent: done: a way in has its template above, and a folder read rather than run, as `method/`, is one: its README follows it. The threads are `review_line.md`'s, not this page's.
 
 9. **Under eighty lines.** A longer one is a list of everything that was built: cut it back to the map. No gate fails a README; the owner's read does.
 
 ## CONTRACT.md — template
 
 The contract is what the part promises, and nothing of how. It reads top to bottom as the template shows: what the part is, what it does and what it leaves to others, what it needs, then its promises theme by theme, the odd cases, and what is wanted but not promised yet.
-// Pas une toute petite intro ?
-// agent: done: two sentences, as the validation's template has.
 
 ```markdown
 # <part> — contract
 
 > written by <who> <date> · reviewed by the owner: not yet
-
-Human file; format: `docs/contract_spec.md`.
 
 ## 1. Role
 <one paragraph: what it is, for whom, on what platform>
@@ -123,6 +117,7 @@ Does:
 
 Does not:
 - <thing> → `<part that owns it>`
+- <thing> → nobody, by decision: <why, in a few words>
 
 ## 3. Depends on
 `<part>`. Nothing else from the repository.
@@ -138,29 +133,24 @@ Does not:
 
 ## <n>. Wanted, not promised yet
 - <intent, one line>
-
-## <n>. Non-goals
-<one line>
 ```
-// "## 4. <Theme> … <what we want and why; then what each clause holds, with its number>" => Should we have the new template in there ?
-// agent: done: the template's theme now shows it: the why, then "The clauses: … (C-4.1), … (C-4.2)", then two clauses.
 
 ## CONTRACT.md — rules
 
 1. **A clause is a promise a person can check** from the terminal, a client or a file, without reading the code: one promise, in one or two short sentences.
 2. **A clause would still be true if the part were written again from nothing.** That is the test for every clause. What would change with the code (how things are wired, a value someone tunes, the wording of a message, how a thing looks or is stored) describes the build and goes to the README. "What is saved is still there after a restart" is a promise; "it saves every 30 seconds" is a setting. So the contract names no function, type, flag or file; a file format the part writes or reads is a promise and may be spelled.
-3. **Each theme opens with what we want and why**, then says in a few words what each clause holds, with its number: "a number nobody updates (C-6.1), a file that moved (C-6.2)". A reader knows what the clauses are about before reading one. Then the clauses.
-// HA c'est là
-// agent: yes, here; and the template above shows it now, so it is seen before the rules.
-4. **"Does:" opens the first list and "Does not:" the second**, each as its own paragraph, a blank line before it and its list after it: a reader knows which list this is, and without the blank line a markdown renderer folds the word into the last bullet above. A line of "Does not" names the part that owns the thing.
-5. **What another part owns is named, never restated.** A part that follows the method's review line or its notes says so and names the page.
-6. **No status in the contract**: no tick, date or verdict. That is the validation's, one row a clause.
-7. **Intent with no code behind it** goes to "Wanted, not promised yet", never into a clause. An issue found on a locked part is another thing: it goes to the project's backlog, a page at the project's root with one row an issue (`| Part | Issue | Found |`), and is fixed when the part is reopened.
-// On devrait faire un format pour cela ?
-// agent: done, small: the backlog is one table at the project's root, one row an issue: the part, the issue, the day it was found.
-8. **The sections come in the template's order.** An empty section stays, with "none".
-9. **The ids hold.** `C-<section>.<n>` is never renumbered once the part has left `design`; while it is in `design` the ids may change, and the page's header says so. A new clause goes at the end of its section, a new theme after the last theme.
-10. **Human-sized.** A contract the owner does not read to its end promises nothing. A Role that needs two sentences of purpose is two parts; so is a contract past a few themes and a few dozen clauses: split it, each part with its own three pages.
+3. **A clause names who acts**: the owner, the agent, the part, another part by its name. Never "you", "he" or "we": a contract is read by more than one person, and each must know who is meant.
+4. **Each theme opens with what we want and why**, then says in a few words what each clause holds, with its number: "a number nobody updates (C-6.1), a file that moved (C-6.2)". A reader knows what the clauses are about before reading one. Then the clauses.
+5. **Role is one paragraph**: what the part is, for whom, on what platform. A Role that needs two sentences of purpose is two parts.
+6. **"Does:" opens the first list and "Does not:" the second**, each as its own paragraph, a blank line before it and its list after it: a reader knows which list this is, and without the blank line a markdown renderer folds the word into the last bullet above. A line of "Does not" names the part that owns the thing, or says that nobody does, by decision, and why: there is no other place for a non-goal.
+7. **Depends on** names the parts and the tools the part cannot run without, and nothing else.
+8. **What another part owns is named, never restated.** A part that follows the method's review line or its notes says so and names the page.
+9. **Behaviour holds the odd cases**, one row each: the situation as a person meets it, then what the part does. A row is a promise and passes the same test as a clause: it names no file, flag or variable.
+10. **No status in the contract**: no tick, date or verdict. That is the validation's, one row a clause.
+11. **Intent with no code behind it** goes to "Wanted, not promised yet", never into a clause. An issue found on a locked part is another thing: it goes to the project's backlog, a page at the project's root with one row an issue (`| Part | Issue | Found |`), and is fixed when the part is reopened.
+12. **The sections come in the template's order.** An empty section stays, with "none".
+13. **The ids hold.** `C-<section>.<n>` is never renumbered once the part has left `design`; while it is in `design` the ids may change. A new clause goes at the end of its section, a new theme after the last theme.
+14. **Human-sized.** A contract the owner does not read to its end promises nothing. A contract past a few themes and a few dozen clauses is several parts: split it, each part with its own three pages.
 
 ## VALIDATION.md — template
 
@@ -170,8 +160,6 @@ The validation is where the owner sees the promises hold. The page reads top to 
 # <part> — validation
 
 > written by <who> <date> · reviewed by the owner: not yet
-
-Human file; format: `docs/contract_spec.md`.
 
 | Last run | Where it stands | Waiting on |
 |---|---|---|
@@ -204,6 +192,7 @@ For the gate, which checks that each promise of the contract has one row here, a
 | Clause | What is checked | Automated | By hand |
 |---|---|---|---|
 | C-4.1 | <the promise in a few words> | 3 checks · input (a bad file, an empty one, a missing key) | H-1 |
+| C-4.2 | <the promise in a few words> | — | H-1 |
 
 ## Run log
 | Date | Who | Steps | Verdict | Notes |

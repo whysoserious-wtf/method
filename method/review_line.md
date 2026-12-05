@@ -29,7 +29,10 @@ The line holds two things only: who wrote the page and when, and the owner's rea
 | to rework | `, to rework` | he wants it changed; what, and how much, in his notes (`// ` lines) in the document |
 | ok | `, ok` | he agrees with the content; the clean state |
 
-A mark is the owner's, like the date: written by hand or with the reader he uses, never by an agent: from his read mark the agent writes a date, never a mark. A new mark replaces the one there with today's date. `check_reviews.ps1` ends each row on the mark (`-` for a document never reviewed). The marks on a part's three documents are its review state; the table holds none.
+A mark is the owner's, like the date. The owner writes it by hand, gives it in a reader, or tells the agent, who then writes it in the file for the owner; an agent never chooses a mark by itself. A new mark replaces the one there with today's date.
+// L'agent peut le faire sur demande
+// agent: done: the paragraph says the three ways, as the contract does (C-8.2): by hand, in a reader, or told to the agent, who writes it.
+ `check_reviews.ps1` ends each row on the mark (`-` for a document never reviewed). The marks on a part's three documents are its review state; the table holds none.
 
 A note needs no mark. A `// ` line of his in a page asks for an answer by itself: the page waits for the agent until the answer is written under it. `to rework` says more: he wants the page changed.
 

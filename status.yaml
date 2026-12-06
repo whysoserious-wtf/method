@@ -4,20 +4,20 @@
 
 parts:
   # design: being built; your walk of a part's steps on your machine moves it to test
-  commands:            { stage: design,    edits: open,   next: "", what: "the skills' home and the walkthrough of the five skills", path: claude-code/skills, method: r5 }
+  commands:            { stage: design,    edits: ask, next: "", what: "the skills' home and the walkthrough of the five skills", path: claude-code/skills, method: r5 }
   hooks:               { stage: design,    edits: ask,    next: "", what: "the three hooks that stop or force a prompt: the shell hook, the edit guard, the asks log", path: claude-code/hooks, method: r5 }
-  install:             { stage: design,    edits: open,   next: "", what: "one script that puts the lists, the hooks and the skills on a machine, and its cases", path: claude-code/install, method: r5 }
+  install:             { stage: design,    edits: ask, next: "", what: "one script that puts the lists, the hooks and the skills on a machine, and its cases", path: claude-code/install, method: r5 }
   lists:               { stage: design,    edits: ask,    next: "", what: "the allow / ask / deny lists every session runs under, one rule per script, and their lint", path: claude-code/lists, method: r5 }
   method:              { stage: design,    edits: open,   next: "", what: "the way of working every project follows: the table, the contract spec, the review line, the gate", path: method, method: r5 }
   page:                { stage: design,    edits: open,   next: "", what: "the project page: where the repository stands, on one page a person reads in a browser or in the extension", path: page, method: r5 }
   start:               { stage: design,    edits: open,   next: "", what: "where a newcomer begins: the entry page, the example project, and the command that makes a folder a project on the method", path: start, method: r5 }
   table:               { stage: design,    edits: ask,    next: "", what: "this file: your table of the parts, what an agent may do in each", path: status.yaml, method: r5 }
   tokens:              { stage: design,    edits: open,   next: "", what: "Claude Code's token counter: the tokens of this project read off its transcripts, priced at the API's list prices, the spend record of each finished day", path: claude-code/tokens, method: r5 }
-  skill-asks:          { stage: design,    edits: open,   next: "", what: "the skill /asks: the permission prompts read by kind, a rule proposed for each, nothing applied unasked", path: claude-code/skills/asks, method: r5 }
-  skill-disk:          { stage: design,    edits: open,   next: "", what: "the skill /disk: what the builds weigh, the merged branches and leftover worktrees, the safe ones pruned on a word", path: claude-code/skills/disk, method: r5 }
-  skill-feedback:      { stage: design,    edits: open,   next: "", what: "the skill /feedback: your feedback notes answered in the folder's log and marked read", path: claude-code/skills/feedback, method: r5 }
-  skill-method:        { stage: design,    edits: open,   next: "", what: "the skill /method: one call prints what a session needs at its start, the table, the gate, the reviews", path: claude-code/skills/method, method: r5 }
-  skill-notes:         { stage: design,    edits: open,   next: "", what: "the skill /notes: your notes and okays in the pages answered in place and acted on", path: claude-code/skills/notes, method: r5 }
+  skill-asks:          { stage: design,    edits: ask, next: "", what: "the skill /asks: the permission prompts read by kind, a rule proposed for each, nothing applied unasked", path: claude-code/skills/asks, method: r5 }
+  skill-disk:          { stage: design,    edits: ask, next: "", what: "the skill /disk: what the builds weigh, the merged branches and leftover worktrees, the safe ones pruned on a word", path: claude-code/skills/disk, method: r5 }
+  skill-feedback:      { stage: design,    edits: ask, next: "", what: "the skill /feedback: your feedback notes answered in the folder's log and marked read", path: claude-code/skills/feedback, method: r5 }
+  skill-method:        { stage: design,    edits: ask, next: "", what: "the skill /method: one call prints what a session needs at its start, the table, the gate, the reviews", path: claude-code/skills/method, method: r5 }
+  skill-notes:         { stage: design,    edits: ask, next: "", what: "the skill /notes: your notes and okays in the pages answered in place and acted on", path: claude-code/skills/notes, method: r5 }
 
 # ── What the columns mean ─────────────────────────────────────────────────────────────────────
 # The assistant reads this table first; a hook enforces `edits` on every file change

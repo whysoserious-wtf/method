@@ -36,6 +36,7 @@ method/
 ├── briefs/          where the agent keeps the brief of each pass; empty at first
 ├── claude-code/     for Claude Code: the tool's plugin, how the agent is held to the method
 │   ├── .claude-plugin/  the plugin's description
+│   ├── gate/        the tool's own checks, listed for the gate
 │   ├── hooks/       the guards: they read the table and the lists before every change
 │   ├── install/     puts the lists, the guards and the skills in place on a machine
 │   ├── lists/       what passes alone, what asks, what is refused

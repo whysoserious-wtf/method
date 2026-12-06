@@ -1242,7 +1242,7 @@ Remove-Item -LiteralPath $copyBox -Recurse -Force
 # script of a skill calls the install or the grant.
 $norm = { param($p) ([IO.File]::ReadAllText($p)).Replace("`r`n", "`n") }
 $mine = & $norm (Join-Path $PSScriptRoot 'repo_root.ps1')
-foreach ($skill in 'open', 'disk') {
+foreach ($skill in 'method', 'disk') {
     $theirs = Join-Path $repoHere ('claude-code\skills\{0}\scripts\repo_root.ps1' -f $skill)
     if (-not (Test-Path -LiteralPath $theirs)) { continue }
     Check ('C-6.14 repo_root.ps1 the same as /' + $skill + '''s') ((& $norm $theirs) -eq $mine) 'wanted the same file'

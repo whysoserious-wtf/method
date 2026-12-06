@@ -5,7 +5,7 @@
 This part is validated two ways:
 
 - **By the gate**: `page/test_page.ps1`, for what a look cannot show, what the generator reads and writes and the shape of the template. Promise by promise, it is in the table at the end.
-- **By hand**: the steps below, in a browser, on a sample repository made for the walk. It is the same at each run, so a step reads the same any day, and no step reads or changes this repository. The steps follow the screens, in the order you meet them: the Dashboard, Parts, Growth and tokens; the ones that need only a terminal stand first and last.
+- **By hand**: the steps below, in a browser, on a sample repository made for the walk. It is the same at each run, so a step reads the same any day, and no step reads or changes this repository. The steps follow the screens, in the order you meet them: the Dashboard, Parts, Growth and tokens; the one that needs only a terminal stands first.
 
 ## Before you start
 
@@ -103,7 +103,7 @@ This part is validated two ways:
      - See: the chart starts a month back, and still does after the reload.
 
 - [ ] **H-7** The tokens say what this project consumed, by thread and passes, by model, by session.
-  It proves C-8.1, C-8.2, C-8.4, C-8.9, C-8.10, C-8.11 and C-9.4: a figure is this project's, never the account's, and a session's cost reads next to what it was about.
+  It proves C-8.1 to C-8.4 and C-9.4: the page shows what the sample's two token files say of this project, and a session's cost reads next to what it was about.
   1. On Growth and tokens, read the second box, at the left.
      - See: three figures, `$3.00` today, `$12` the last seven days, `$20` since the first day, each with its tokens in, out and read from the cache in grey; then two layers with their totals, the passes the agent launched, `$2.00`, and the agent's thread, `$18`.
   2. Click `by model`, then `thread and passes`.
@@ -119,19 +119,6 @@ This part is validated two ways:
   7. Open `target/walk-sample/road.yaml` and read its `sessions:`.
      - See: one subject, "The sample's first session": the session the agent named carries it, and the newest, which it did not name, took its passes' names.
 
-## The prices, in the terminal
-
-- [ ] **H-10** The prices come from the pricing page, shown before they are written. It needs the network, and writes into a copy.
-  It proves C-8.3, C-8.5, C-8.6 and C-8.8: a price is read off the page, never typed, and you see what changes before anything is written.
-  1. In the terminal, run `Copy-Item page/rates.ps1 target/walk-sample/rates.ps1`.
-     - See: nothing; the copy is the file the next moves read and write.
-  2. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File page/update_rates.ps1 -RatesFile target/walk-sample/rates.ps1`.
-     - See: one line a model (`same`, `changed` with the old rate then the new, `new`, `gone`), and a last line saying how many would change and to run with `-Write`.
-  3. In the terminal, run the same command with `-Write` at its end.
-     - See: the same lines, then that the table is written.
-  4. In the terminal, run `git status --short page/rates.ps1`.
-     - See: no line: the real table of prices was not touched.
-
 ## The app's status page (yours only)
 
 none
@@ -145,7 +132,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.1 | written only under the folder named, a relative one too; two runs at once seen by hand | 2 checks · writes | H-1 |
 | C-4.2 | the names as written on your page, replaced or stopped on the public copy | 2 checks · output, and the generation's own stop | H-1 |
 | C-4.3 | a pick entry in the agent's own folder left out | the pick's check of the entries left out (C-5.2) | — |
-| C-4.4 | a token log that fails, no review check of its own, a transcript it cannot open: each said in words | 3 checks · output | — |
+| C-4.4 | a token counter that fails, no review check of its own: each said in words; a transcript the counter cannot open is counted by the counter's own cases (`claude-code/tokens`) | 2 checks · output | — |
 | C-4.5 | a row it cannot read, or one leading outside the repository, named by its line | 1 check · input | — |
 | C-4.6 | a review check planted in the repository read never run | 2 checks · input | — |
 | C-4.7 | the data block whole; the colour check; the real page under the extension's policy | 4 checks · output and fixtures, the gate's colour step, the extension's own check | the extension's walk |
@@ -165,18 +152,10 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-7.3 | the kinds' buttons, kept for the project | 1 check · template | H-6 |
 | C-7.4 | the first real week, the two means, the bar in view | 4 checks · fixtures and template | H-6 |
 | C-7.5 | the target as written, none without one, further than a fifth, its label | 4 checks · output and template | H-6 |
-| C-8.1 | this project's messages, its passes, a project with none, a message counted once | 6 checks · output | H-7 |
-| C-8.2 | a pass told from the thread in the logs and the data, the two layers, a pass priced by its own models | 4 checks · output and template | H-7 |
-| C-8.3 | each model at its own price, a cache write by its kind | 5 checks · output | H-10 |
-| C-8.4 | an unpriced model at $0, named in the logs and the data | 4 checks · output | H-7 |
-| C-8.5 | same, changed, gone, unpriced; the count; a price's digits; nothing written | 5 checks · output | H-10 |
-| C-8.6 | only the table and the day written, a second write changing nothing | 3 checks · writes | H-10 |
-| C-8.7 | each refusal, the file left byte for byte | 8 checks · input | — |
-| C-8.8 | the lowest tier taken, the models gone kept and priced | 3 checks · writes | H-10 |
-| C-8.9 | the three figures, their tokens apart, their spacing | 5 checks · output and template | H-7 |
-| C-8.10 | the models' order, the two switches kept | 2 checks · output and template | H-7 |
-| C-8.11 | a session cut at an hour's pause, its sums, its passes, its subject from the road file or from the passes, the list | 10 checks · output and template | H-7 |
-| C-8.12 | the finished days written oldest first, today left out, a second run adding nothing, a new day added at the end, a day written kept as it is, an unpriced model at $0, the record's default place | 9 cases · writes and fixtures | — |
+| C-8.1 | the three figures, their tokens apart, their spacing | 5 checks · output and template | H-7 |
+| C-8.2 | the models' order, the two switches kept | 2 checks · output and template | H-7 |
+| C-8.3 | a session cut at an hour's pause, its sums, its passes, its subject from the road file or from the passes, the list | 10 checks · output and template | H-7 |
+| C-8.4 | made-up `usage.json` and `passes.json` shown as they are: each row a pass's or the thread's, this project's or not, the two layers; nothing written in the repository read; no file, no figure and the line that says so; the counter never needed | 5 checks · output and template | H-7 |
 | C-9.1 | The agent's eye in the head; the refresh icon and the link to what changed hidden without a host; the branch; the names from the road file, else the folder's and the agent | 9 checks · template and output | H-1, H-4 |
 | C-9.2 | the moves read; the pick's list and its seven lines; the Dashboard's order | 6 checks · input and template | H-2 |
 | C-9.3 | the next thing: a picked page, an answer, a step to walk again, a step never run, nothing | 8 checks · output and template | H-4 |

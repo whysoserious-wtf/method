@@ -97,11 +97,13 @@
               items[[as passes]]}]}
                                     the three figures, the models' fixed order, the
                                     sessions cut at an hour's pause off usage.json's `minutes` (null when it has none)
-                                    `here` true for this repository's transcripts (usage.ps1): the page's default
-                                    page/usage.ps1 and page/passes.ps1 (run here unless -NoTokens, their exit codes
-                                    read; their target/usage.json and target/passes.json read); no transcripts = the
-                                    block says so; `failed` the line saying a log failed and of which day the figures
-                                    are; `unpriced` the ids neither log priced
+                                    `here` true for this repository's own rows, as usage.json says: the page's
+                                    default; target/usage.json and target/passes.json read as they are, the page
+                                    counting none itself; the counter beside the page, when there is one
+                                    (claude-code/tokens/ from the root of the repository this script sits in), run
+                                    first unless -NoTokens, its exit codes read; no usage.json = the block says so;
+                                    `failed` the line saying the counter failed and of which day the figures are;
+                                    `unpriced` the ids the two files name unpriced
       sources                       one line naming the above
 
     Areas: the project's own, the key `areas:` of road.yaml (else docs/road.yaml), each a
@@ -124,17 +126,19 @@
     A PowerShell data file holding `replace` (pairs, a name and what stands for it) and `watch` (the names that must
     not be left), read with -Public only. Empty (the default): no placeholder applies. Read from the caller's folder.
 .PARAMETER NoTokens
-    Do not run page/usage.ps1 and page/passes.ps1: read their last JSON when there is one.
+    Do not run the token counter, even when one stands beside the page: read the last usage.json and passes.json
+    when there are. The counter is looked for at claude-code/tokens/ from the root of the repository this script
+    sits in (usage.ps1 and passes.ps1 there); without it the page shows the two files as they are.
 .PARAMETER Open
     Open the page once written.
 .PARAMETER Root
     The repository to read and to write target/ in. Empty (the default): the folder above this script's. Given
     when a copy of this script runs from elsewhere (the VS Code extension's media/page/): the
-    template, the stylesheet, the two token scripts, their rates, the areas and the review check are still found
-    beside the script (the check, else method/checks/ of the repository the script lives in). Nothing of the
-    repository read is run. Read from the caller's folder.
+    template, the stylesheet, the areas and the review check are still found beside the script (the check, else
+    method/checks/ of the repository the script lives in), the token counter from the folder above the script's.
+    Nothing of the repository read is run. Read from the caller's folder.
 .PARAMETER Out
-    The folder written in place of the repository's target/ (the JSON, the page, the two token logs), so another
+    The folder written in place of the repository's target/ (the JSON, the page, the two token files), so another
     repository's page is made without a file written into it. Empty (the default): <Root>/target. Read from the
     caller's folder, before the script moves into the repository.
 
@@ -534,7 +538,7 @@ function FlowItem([string] $inner, [string[]] $keys) {
 }
 # `target:` (C-7.5): the agent's own target for the code chart, `{ date, lines, note }`, written by
 # hand, never computed; $null without the key or when its date or its lines cannot be read (named in the output).
-# `sessions:` (C-8.11): the subject of a session of work, `- { at: "<day> <hour>", name }`, `at` a day and
+# `sessions:` (C-8.3): the subject of a session of work, `- { at: "<day> <hour>", name }`, `at` a day and
 # an hour inside the session. Both read off the first road file that has them (`road.yaml`, else `docs/road.yaml`).
 $target = $null; $sessionNames = @()
 foreach ($rel in @('road.yaml', 'docs/road.yaml')) {
@@ -1226,13 +1230,16 @@ if ($Out) {
     if (-not (Test-Path -LiteralPath $Out)) { New-Item -ItemType Directory -Path $Out -Force | Out-Null }
     $dir = $Out
 } else { $dir = Join-Path $root 'target' }
-# A token log that fails is said: its exit code read, its last line kept; the page then says the logs
-# could not be read and of which day the figures it still shows are. Its warning lines (a model without a rate, a
-# transcript skipped) are passed on to this output.
+# The page counts no token: it shows what usage.json and passes.json hold. When a counter stands beside it
+# (claude-code/tokens/ from the root of the repository this script sits in), it runs the counter's two scripts
+# first; without one, or with -NoTokens, it reads the two files as they are. A counter that fails is said: its exit
+# code read, its last line kept; the page then says the logs could not be read and of which day the figures it still
+# shows are. Its warning lines (a model without a rate, a transcript skipped) are passed on to this output.
+$counter = Join-Path (Split-Path -Parent $PSScriptRoot) 'claude-code\tokens'
 $tokFail = @()
-if (-not $NoTokens) {
+if (-not $NoTokens -and (Test-Path -LiteralPath (Join-Path $counter 'usage.ps1') -PathType Leaf)) {
     foreach ($s in @('usage.ps1', 'passes.ps1')) {
-        $said = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot $s) -Quiet -Root $root -Out $dir | ForEach-Object { "$_" })
+        $said = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $counter $s) -Quiet -Root $root -Out $dir | ForEach-Object { "$_" })
         $code = $LASTEXITCODE
         foreach ($x in $said) { if ($x -match '^rates: no rate for |skipped, held by another process|found in two transcripts') { Write-Host $x } }
         if ($code -ne 0) { $tokFail += ('{0} (exit {1}{2})' -f $s, $code, $(if ($said.Count) { ': ' + $said[-1] } else { '' })) }
@@ -1250,7 +1257,7 @@ if ($tokWhy -and -not ($usage -and $usage.transcripts -and @($usage.rows).Count)
 if ($usage -and $usage.transcripts -and @($usage.rows).Count) {
     $urows = @()
     # figures are per project, not the whole account: a row says whether its
-    # transcripts are this repository's (`here`, usage.ps1): the page's default view sums those, the other the machine.
+    # rows are this repository's (`here`, as usage.json says): the page's default view sums those, the other the machine.
     foreach ($x in @($usage.rows)) {
         $all = [int64]$x.input + [int64]$x.cache_write + [int64]$x.cache_read + [int64]$x.output
         # [7] true for a pass's messages (a sub-agent's own transcript), false for the thread's,
@@ -1262,7 +1269,7 @@ if ($usage -and $usage.transcripts -and @($usage.rows).Count) {
     $ptot = $null
     if ($passLog -and $passLog.transcripts) {
         # a priced pass adds its input (the three input kinds), its output and its dollars, read off
-        # its own transcript by passes.ps1; an unpriced one adds three nulls and the page says "no record".
+        # its own record in passes.json; an unpriced one adds three nulls and the page says "no record".
         foreach ($x in @($passLog.rows)) {
             if ($null -ne $x.usd) { $pin = [int64]$x.in + [int64]$x.cache_write + [int64]$x.cache_read; $pout = [int64]$x.out; $pusd = [double]$x.usd } else { $pin = $null; $pout = $null; $pusd = $null }
             $prow += , @($x.ended, $x.pass, $x.model, [double]$x.minutes, [int64]$x.tokens, $pin, $pout, $pusd, [bool]$x.here)
@@ -1272,7 +1279,7 @@ if ($usage -and $usage.transcripts -and @($usage.rows).Count) {
     $tokens = [ordered]@{
         transcripts = $true; read = $usage.generated; since = $usage.since; days = $usage.days; sessions = $usage.sessions
         rates_read = $usage.rates_read; rates = $usage.rates
-        # the models neither log could price, the day's and the passes' alike (C-8.4)
+        # the models neither file could price, the day's and the passes' alike, as the two files name them
         unpriced = @(@($usage.unpriced) + @($(if ($passLog) { $passLog.unpriced } else { @() })) | Where-Object { $_ } | Sort-Object -Unique)
         failed = $tokWhy
         totals = [ordered]@{ all = $usage.totals.all; output = $usage.totals.output; cache_read = $usage.totals.cache_read; usd = $usage.totals.cost_usd; messages = $usage.totals.messages }
@@ -1281,7 +1288,7 @@ if ($usage -and $usage.transcripts -and @($usage.rows).Count) {
     }
     # The rows the page shows: this project's when the log says which are (`scoped`), else every row.
     $mineRows = @($usage.rows | Where-Object { -not $tokens.scoped -or $_.here })
-    # `figures` (C-8.9): today, the last seven days (today and the six before) and since the first day, each
+    # `figures` (C-8.1): today, the last seven days (today and the six before) and since the first day, each
     # in dollars with its tokens apart: `in` the input and the cache written, `out` the output, `cache_read` the cache read.
     $todayS = (Get-Date).ToString('yyyy-MM-dd', $inv); $weekS = (Get-Date).Date.AddDays(-6).ToString('yyyy-MM-dd', $inv)
     function Figure($rs) {
@@ -1296,14 +1303,14 @@ if ($usage -and $usage.transcripts -and @($usage.rows).Count) {
         week  = (Figure @($mineRows | Where-Object { [string]::CompareOrdinal([string] $_.day, $weekS) -ge 0 }))
         all   = (Figure $mineRows); since = $firstDay
     }
-    # `models` (C-8.10): the layers by model in their fixed order, the family first (fable, mythos, opus, sonnet, haiku,
+    # `models` (C-8.2): the layers by model in their fixed order, the family first (fable, mythos, opus, sonnet, haiku,
     # then any other by name, "?" last), within a family the newer name first.
     $famRank = @{ fable = 0; mythos = 1; opus = 2; sonnet = 3; haiku = 4 }
     $tokens['models'] = @(@($mineRows | ForEach-Object { [string] $_.model } | Select-Object -Unique) | Sort-Object -Property `
         @{ Expression = { if ($_ -eq '?') { 9 } else { $fm = ($_ -split '-')[0]; if ($famRank.ContainsKey($fm)) { $famRank[$fm] } else { 5 } } } },
         @{ Expression = { if ($famRank.ContainsKey(($_ -split '-')[0])) { '' } else { $_ } } },
         @{ Expression = { $_ }; Descending = $true })
-    # `sessions` (C-8.11): a stretch of work with no pause over an hour in this project's messages, the
+    # `sessions` (C-8.3): a stretch of work with no pause over an hour in this project's messages, the
     # thread's and its passes' alike (usage.json's `minutes`, a message's minute; $null when the log is older and has
     # none). Newest first, each {start, end, day, part, subject, from, passes, pass_usd, thread_usd, usd, messages,
     # items}: `part` the time of day it began (night before 6, morning before 12, afternoon before 18, evening), or its

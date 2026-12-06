@@ -2,12 +2,13 @@
 
 > written by the agent 2026-11-04 · reviewed by the owner: not yet
 
-Two scripts that put this repository's setup where Claude Code reads it, on Windows PowerShell 5.1, and their cases. The repository is the source; nothing is copied back. The disk keeper is the `/disk` skill's, in its own folder (`../skills/disk/scripts/disk.ps1`).
+The scripts that put this repository's setup where Claude Code reads it, on a machine and in a project of the method, on Windows PowerShell 5.1, and their cases. The repository is the source; nothing is copied back. The disk keeper is the `/disk` skill's, in its own folder (`../skills/disk/scripts/disk.ps1`).
 
 | Script | What it does |
 |---|---|
-| `sync-claude.ps1` | checks everything first, then writes: the settings lint (`../lists/check-settings.ps1`) on the lists as it writes them for the folder it runs from, the settings file found (the install's own, or someone's), each skill's place, each old command; then backs up `~/.claude/settings.json`, writes `../lists/settings.user.json` in its place with the placeholders written and the user's other keys carried, makes the skills user-level (every folder of `../skills/` holding its `SKILL.md` and its `CONTRACT.md`: `asks`, `disk`, `feedback`, `notes`, `open`), one junction each from `~/.claude/skills/<name>` to `../skills/<name>/`, removes an old pointer command of ours from `~/.claude/commands/` |
-| `test_install.ps1` | the install's cases, under `../../target/install-test/` only: the install from this repository and from a copy in a folder with a space, each `-To` a made-up user folder; broken lists installing nothing; someone's own settings, with and without the yes, then a second and a third run; a command and a folder of the user's own under a skill's name; a failure forced after a write; the preview; a file an earlier install wrote |
+| `sync-claude.ps1` | checks everything first, then writes: the settings lint (`../lists/check-settings.ps1`) on the lists as it writes them for the folder it runs from, the settings file found (the install's own, or someone's), each skill's place, each old command; then backs up `~/.claude/settings.json`, writes `../lists/settings.user.json` in its place with the placeholders written and the user's other keys carried, makes the skills user-level (every folder of `../skills/` holding its `SKILL.md` and its `CONTRACT.md`: `asks`, `disk`, `feedback`, `method`, `notes`), one junction each from `~/.claude/skills/<name>` to `../skills/<name>/`, removes an old pointer command of ours from `~/.claude/commands/` |
+| `add-to-project.ps1` | adds Claude Code to a project of the method (`-Path <the project>`): `CLAUDE.md` pointing at `AGENTS.md`, `.claude/settings.json` with the edit guard wired before an edit and after it, copies of `../hooks/guard_edits.ps1` in `scripts/hooks/` and of the feedback reader in `scripts/`, the worktrees' line added to the project's ignore file; a preview first with `-Preview`; a file already there kept and named; a folder with no `status.yaml` refused; its last line `Claude Code added -> <folder>` |
+| `test_install.ps1` | the install's cases, under `../../target/install-test/` only: the install from this repository and from a copy in a folder with a space, each `-To` a made-up user folder; broken lists installing nothing; someone's own settings, with and without the yes, then a second and a third run; a command and a folder of the user's own under a skill's name; a failure forced after a write; the preview; a file an earlier install wrote; then the step that adds Claude Code to a project, on projects the new project's command made |
 | `walk_sample.ps1` | makes `../../target/install-walk/`, the user folder someone else would have, the same at each run, for the by-hand walk (`sync-claude.ps1 -To` that folder): settings of their own (two allow rules, a deny rule, a hook, `model`, `theme`, one `env` name, `disableAllHooks` true, a `defaultMode`), a command of their own (`commands/notes.md`), an old pointer of ours (`commands/disk.md`); it removes what an earlier run left there and nothing else (a junction on the way refuses, a junction inside is removed as a link); its last line is the folder |
 
 Run, from any folder, the script of your clone wherever it is (forward slashes; the folder in double quotes when it holds a space):
@@ -25,7 +26,7 @@ Its switches:
 | `-To <folder>` | writes the settings and the junctions into that folder in place of `~/.claude` |
 | `-FailAfter <n>` | the cases' switch: a failure forced after the n-th write, to see everything put back |
 
-Nothing is edited first: the install's repository is the folder it runs from, any junction on the way followed, and the lists name it as `<METHOD>` (the user skills folder as `<USER_SKILLS>`), written with that folder before the lint and the copy (`../lists/placeholder.ps1`). The hooks are registered by that folder too, and the junctions point into it. `test_install.ps1` runs it from this repository and from a copy in a folder with a space, under `../../target/install-test/` (the gate's step 10).
+Nothing is edited first: the install's repository is the folder it runs from, any junction on the way followed, and the lists name it as `<METHOD>` (the user skills folder as `<USER_SKILLS>`), written with that folder before the lint and the copy (`../lists/placeholder.ps1`). The hooks are registered by that folder too, and the junctions point into it. `test_install.ps1` runs it from this repository and from a copy in a folder with a space, under `../../target/install-test/` (the gate's install step).
 
 ## Ours or someone's own
 
@@ -48,6 +49,6 @@ Every check runs before the first write. Each write is noted with what was there
 
 It always prompts (in the lists' ask list, `../lists/README.md`): it rewrites the agent's own permissions. Then reload the window once: the lists and the hooks are read at the start of a session.
 
-Starting a new project on the method is not the install's: it is `../../start/new-project.ps1`, with its own three pages in `../../start/`.
+Starting a new project on the method is not the install's: it is `../../start/new-project.ps1`, with its own three pages in `../../start/`. That command writes nothing of Claude Code; `add-to-project.ps1` adds it after.
 
 What it promises: `CONTRACT.md`. How each promise is checked: `VALIDATION.md`.

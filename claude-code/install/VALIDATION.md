@@ -77,6 +77,8 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.8 | 10 cases · refused (a folder of the user's own under a skill's name: refused, nothing written, the last line nothing changed; a failure forced after the first write, after some, after the last: every file and junction back to the byte, the last line nothing changed; in an empty user folder, nothing left) | H-3 |
 | C-4.9 | 4 cases · output (the preview writes nothing; it prints the backup, the first copy, the carried keys and the settings, each junction, the folder and the pointer; it says the yes is still needed and ends on nothing changed) | H-2 |
 | C-4.10 | 7 cases · writes (the sample the same files and bytes at two runs, its last line the folder; its settings hold the two allow rules, the deny rule, the hook, model, theme, one env name, `disableAllHooks` true and a default mode; the install finds it someone's own, the switch and the default mode named, the command of their own kept and the pointer of ours removed; its folder a junction to another: refused, nothing removed there) | every step but H-6 |
+| C-4.11 | 7 cases · writes (on a project the new project's command made, in a folder with a space: one line a file written, `CLAUDE.md` two lines pointing at `AGENTS.md`, the edit guard wired before an edit and after it, the guard and the feedback reader the same bytes as this repository's, the worktrees' line added to the project's ignore file; the preview writes nothing; a folder with no table refused, nothing written) | — |
+| C-4.12 | 2 cases · writes (a second run keeps each file, names it and changes no byte; a `CLAUDE.md` of the project's own kept to the byte and named, the other files written) | — |
 
 ## Run log
 

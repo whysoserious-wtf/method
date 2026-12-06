@@ -24,7 +24,7 @@ was let through on a pass's up-front grant (`grant.ps1`): count those apart.
    `autoMode.allow`).
 3. Propose, per kind, one of: a line in `permissions.allow` or `ask` of
    `claude-code/lists/settings.user.json`; a wording line in `autoMode.allow`; a habit rule in
-   `claude-code/skills/open/thread.md` (the way to write the call so it matches); nothing, because it
+   `claude-code/skills/method/thread.md` (the way to write the call so it matches); nothing, because it
    must prompt. Never propose allowing an interpreter, a download, a force push, a history
    rewrite, a recursive delete, a write under a data folder, a key file.
 4. Show the table and the proposed lines in the reply. Apply only on the owner's word; then

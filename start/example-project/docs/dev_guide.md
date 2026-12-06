@@ -10,7 +10,7 @@ The rules of the road for unitconv, a command-line unit converter in PowerShell.
 unitconv/
 ├── status.yaml          the owner's table: one row per part, what an agent may do there
 ├── agents.yaml          who builds what, and when each one stops
-├── CLAUDE.md            the reading order of an agent
+├── AGENTS.md            the reading order of an agent
 ├── convert/             the conversion: the table of units and Convert-Unit, its three documents
 ├── cli/                 the command line, its three documents
 ├── docs/                this guide, the coding conventions (locked)

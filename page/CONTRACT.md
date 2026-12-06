@@ -9,19 +9,20 @@ This part makes the project page: the dashboard the owner opens from the side ba
 ## 2. Does and does not
 
 Does:
-- reads the repository and Claude Code's transcripts, and writes one page and its data under `target/`
-- keeps the spend record, one line a finished day, under `me/logs/`
+- reads the repository, and writes one page and its data under `target/`
+- shows the tokens a counter wrote, when there are some
 
 Does not:
 - run the gate → `method/gate`
 - show a document's text → the extension's reader
 - list every page to read → the extension's side bar; the page lists only the agent's pick
-- reach the network, save one read of the public pricing page when the prices are updated → nobody, by decision: the page is one file that needs no network
+- count the tokens, price them or keep the spend record → the counter beside the page, for Claude Code `claude-code/tokens`
+- reach the network → nobody, by decision: the page is one file that needs no network
 - run a server, or a script after the page is written → nobody, by decision: the page is made once and read
 
 ## 3. Depends on
 
-Windows PowerShell 5.1, git; the placeholders file the owner names for the public copy; the review check of the method; the transcripts under `~/.claude/projects` when the machine has them; the API's public pricing page, only when the prices are updated. Nothing else.
+Windows PowerShell 5.1, git; the placeholders file the owner names for the public copy; the review check of the method. Nothing else.
 
 ## 4. The page tells the truth and touches nothing
 
@@ -66,22 +67,14 @@ The owner sees how the code grows, counted in the project's own kinds, with noth
 - **C-7.4** The chart of the code since the start begins at the first week that holds real lines, whatever the date of the first commit. Beside this week's change it says the mean per week and per month since that week. What the tree is made of today is one bar by kind, in view under the chart.
 - **C-7.5** The "target" is the agent's: one date, one number of lines and one sentence, written by hand in the road file (`target:`), never computed. The chart draws it as a dashed line from today to that date, on a fifth of its width at most. Without a target the chart ends today, and no pace is drawn in its place.
 
-## 8. The tokens and their prices
+## 8. The tokens
 
-The owner sees what the project costs, at the API's list prices, and never a silent zero. The clauses: this project's tokens (C-8.1), the passes priced with their thread (C-8.2), the one table of prices (C-8.3), a model with no price named (C-8.4), the prices' update that shows first (C-8.5), writes on the owner's word (C-8.6), refuses a page it cannot read whole (C-8.7) and keeps a model that left (C-8.8), the three figures (C-8.9), the two readings (C-8.10), the sessions (C-8.11), the spend record (C-8.12).
+The owner sees what the project costs, as the counter's files say it, and never a silent zero; the page draws the tokens and counts none. The clauses: the three figures (C-8.1), the two readings (C-8.2), the sessions (C-8.3), the two files shown as they are, the counter run first when there is one (C-8.4).
 
-- **C-8.1** The tokens are this project's: the messages of the threads opened in this repository or in one of its worktrees. A message found in two transcripts is counted once. A project with no transcript on this machine says so in one line.
-- **C-8.2** A pass's messages count for the thread that launched it, in the passes' layer. A pass is priced from its own transcript, by the same kinds of tokens and the same prices as its day: the passes of a day never cost more than the day. A pass whose transcript is not on the machine says "no record".
-- **C-8.3** The prices are written once, in `rates.ps1`, and both token logs price with them. No price is typed by hand, and the file says the day they were read. A cache write is priced by its kind, five-minute or one-hour.
-- **C-8.4** A model the table does not price is counted at $0 and named: one line in the logs' output, a warning on the page.
-- **C-8.5** Run without a word, the prices' update reads the pricing page and says, one line a model, whether its prices are the same, changed (the old then the new), new, or gone; then how many would change. It writes nothing.
-- **C-8.6** With `-Write`, the table of prices and the day they were read change, and nothing else in the file. The file is written whole or not at all. A second write the same day changes nothing more.
-- **C-8.7** A pricing page not in its shape is refused: no answer, the table not found, a price that is not a number, a model it cannot name, two rows for one model, fewer than five models. The update says which in one line, ends in failure, and leaves the file byte for byte as it was. A price is never guessed.
-- **C-8.8** A model gone from the pricing page keeps its last price, in a group of its own, so a past transcript is still priced. A model priced in tiers takes its lowest tier, and the file says so.
-- **C-8.9** Three figures head the tokens: today, the last seven days, and since the project's first day, each in dollars, with the input, the output and the cache read apart.
-- **C-8.10** The tokens over time are read two ways, by one switch: the agent's thread and its passes, or by model. Another switch gives dollars or tokens; in tokens each layer is its share of the tokens, not of the dollars.
-- **C-8.11** A "session" is a stretch of work with no pause over an hour: the agent's thread and the passes launched in it, counted together. The sessions are listed newest first, each with its subject, how many passes, the passes' dollars, the thread's and the two together; a session unfolds into its passes. The subject is the one the agent wrote for it in the road file (`sessions:`), each with a day and an hour: it goes to the session that holds that hour, else to the nearest one within an hour; two subjects for one session are both shown. A session without one takes the names of its passes.
-- **C-8.12** A spend record keeps one line a finished day: the day's dollars at list prices, in all and by model, and how they split between the main thread and its passes. A day once written is never rewritten.
+- **C-8.1** Three figures head the tokens: today, the last seven days, and since the project's first day, each in dollars, with the input, the output and the cache read apart.
+- **C-8.2** The tokens over time are read two ways, by one switch: the agent's thread and its passes, or by model. Another switch gives dollars or tokens; in tokens each layer is its share of the tokens, not of the dollars.
+- **C-8.3** A "session" is a stretch of work with no pause over an hour: the agent's thread and the passes launched in it, counted together. The sessions are listed newest first, each with its subject, how many passes, the passes' dollars, the thread's and the two together; a session unfolds into its passes. The subject is the one the agent wrote for it in the road file (`sessions:`), each with a day and an hour: it goes to the session that holds that hour, else to the nearest one within an hour; two subjects for one session are both shown. A session without one takes the names of its passes.
+- **C-8.4** The page shows the tokens it finds in `usage.json` and `passes.json` and counts none itself. When a counter stands beside it (`claude-code/tokens`), the page runs it first; without one, or with `-NoTokens`, it shows what the two files hold, and one line says so when there is none.
 
 ## 9. The screens
 

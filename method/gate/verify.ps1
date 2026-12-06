@@ -1,67 +1,43 @@
 <#
 .SYNOPSIS
-    The gate of this repository: the hooks' cases, the settings lint, the feedback reader's cases,
-    the page's checks, the open's cases, the review report, the history check, the disk's cases,
-    the colours, the install's and the new project's cases, the three page checks (counts, paths,
-    coverage), the lists' walk and the scripts' check, one exit code.
+    The gate of this repository: the method's own checks, then the checks a tool's half lists for itself (today
+    Claude Code's, claude-code/gate/steps.ps1), one exit code.
 
 .DESCRIPTION
-    The shape of the code repository's gate (one step at a time, the first red stops, the run's
-    record in target/gate.json for the project page). Runs, in order:
-      1. claude-code/hooks/test_hooks.ps1      (every case of the hooks; red on a non-zero exit)
-      2. claude-code/lists/check-settings.ps1  (the lint of claude-code/lists/settings.user.json; red
-                                               on a finding or a non-zero exit)
-      3. claude-code/skills/feedback/scripts/test_read_feedback.ps1  (the feedback reader's cases over a
-                                               temporary folder; red on a non-zero exit)
-      4. page/test_page.ps1                    (the page's checks over fixtures under target/: the
-                                               areas, the files left out, the rates, the colour
-                                               check; red on a non-zero exit), then
-                                               page/test_spend_record.ps1 (the spend record's
-                                               cases over made-up transcripts under
-                                               target/spend-test/; red on a non-zero exit)
-      5. claude-code/skills/open/scripts/test_open.ps1  (the open script of /open over a made-up
-                                               folder under target/open-test/, and no fixed folder
-                                               in the five skills; red on a non-zero exit)
-      6. method/checks/check_reviews.ps1 -Summary  (a report: the review line of every document;
-                                               never red), then method/checks/test_reviews.ps1 (its
-                                               cases, review_cases.json, over made-up repositories
-                                               under target/; red on a non-zero exit)
-      7. method/gate/test_history.ps1          (the history check's cases over made-up pages under
-                                               target/history-test/, then check_history.ps1 over
-                                               every tracked markdown file: no pass number,
-                                               revision, date or quotation; red on one)
-      8. claude-code/skills/disk/scripts/test_disk.ps1  (the branches and worktrees of disk.ps1 over made-up
-                                               repositories under target/disk-test/: the report
-                                               and the prune; red on a non-zero exit)
-      9. method/gate/check_colours.ps1         (no colour literal in page/ outside the stylesheet's
-                                               tokens; red on one; the extension's copies are held
-                                               by its own repository's check)
-     10. claude-code/install/test_install.ps1  (the install run from this repository and from a copy
-                                               in a folder with a space, each into a made-up user
-                                               folder under target/install-test/, never ~/.claude,
-                                               red on a non-zero exit), then
-                                               start/test_new_project.ps1 (the new project's
-                                               command on made-up folders under
-                                               target/new-project-test/, the project's own gate
-                                               run there; red on a non-zero exit)
-     11. method/gate/test_pages.ps1 -Kind counts    (no literal count in a page: its cases under
-                                               target/pages-test/, then check_pages.ps1; red on one)
-     12. method/gate/test_pages.ps1 -Kind paths     (every backticked path of a page is there)
-     13. method/gate/test_pages.ps1 -Kind coverage  (each CONTRACT's clauses have their rows in its
-                                               VALIDATION, every step cited is there, none ticked)
-     14. claude-code/lists/test_settings.ps1   (the lists' walk: the four copies of walk_sample.ps1
-                                               under target/lists-walk/, each copy's own lint and
-                                               the finding it names; red on a non-zero exit)
-     15. method/gate/test_scripts.ps1          (every script read as Windows PowerShell 5.1 reads it and
-                                               opening on its help block: its cases under
-                                               target/scripts-test/, then check_scripts.ps1 over the
-                                               repository's scripts; red on one finding)
-    Steps 7 and 11 to 13 read every file git tracks in the repository but me/, target/ and vscode/
+    The shape of the code repository's gate (one step at a time, the first red stops, the run's record in
+    target/gate.json for the project page). The steps are a list, each a name, a script, its arguments and how its
+    count is read; the method's are below, a tool's are read from its half when that file is there, in the same
+    shape, and run after the method's. Runs, in order:
+      1. page/test_page.ps1                  (the page's checks over fixtures under target/, made-up token files
+                                             among them, the counter never needed; red on a non-zero exit)
+      2. method/checks/check_reviews.ps1 -Summary  (a report: the review line of every document; never red)
+      3. method/checks/test_reviews.ps1      (its cases, review_cases.json, over made-up repositories under
+                                             target/; red on a non-zero exit)
+      4. method/gate/test_history.ps1        (the history check's cases over made-up pages under
+                                             target/history-test/, then check_history.ps1 over every tracked
+                                             markdown file: no pass number, revision, date or quotation; red on one)
+      5. method/gate/check_colours.ps1       (no colour literal in page/ outside the stylesheet's tokens; red on
+                                             one; the extension's copies are held by its own repository's check)
+      6. start/test_new_project.ps1          (the new project's command on made-up folders under
+                                             target/new-project-test/, the project's own gate run there; red on a
+                                             non-zero exit)
+      7. method/gate/test_pages.ps1 -Kind counts    (no literal count in a page: its cases under
+                                             target/pages-test/, then check_pages.ps1; red on one)
+      8. method/gate/test_pages.ps1 -Kind paths     (every backticked path of a page is there)
+      9. method/gate/test_pages.ps1 -Kind coverage  (each CONTRACT's clauses have their rows in its VALIDATION,
+                                             every step cited is there, none ticked)
+     10. method/gate/check_halves.ps1        (its cases under target/halves-test/, then the method's half read:
+                                             nothing there loads, runs or needs a file of a tool's half; red on one)
+     11. method/gate/test_scripts.ps1        (every script read as Windows PowerShell 5.1 reads it and opening on
+                                             its help block: its cases under target/scripts-test/, then
+                                             check_scripts.ps1 over the repository's scripts; red on one finding)
+     then the steps claude-code/gate/steps.ps1 lists, when the file is there (its own help says which); without
+     it, the method's steps alone.
+    Steps 4, 7 to 9 and 10 read every file git tracks in the repository but me/, target/ and vscode/
     (method/gate/pages_lib.ps1).
 
     The record carries `tests`, one line built from what the counting steps print, in the shape
-    "hooks <n> cases, settings <n> checks, feedback reader <n> checks, ..." (the numbers parsed,
-    never typed).
+    "page <n> checks, review cases <n> checks, ..." (the numbers parsed, never typed).
 
 .PARAMETER Quick
     Kept for the shape of the gate: here every step takes seconds, so -Quick skips nothing; the
@@ -103,7 +79,7 @@ function Write-Gate {
         quick   = [bool] $Quick
         steps   = @($script:steps)
     }
-    # The counts of the counting steps as one line the project page prints: "hooks <n> cases, settings <n> checks, ...".
+    # The counts of the counting steps as one line the project page prints: "page <n> checks, ...".
     if ($script:tests.Count) {
         $gate['tests'] = (@($script:tests.Keys | ForEach-Object { '{0} {1}' -f $_, $script:tests[$_] }) -join ', ')
     }
@@ -166,69 +142,53 @@ function Read-Count {
     Stop-Red -Name $Name -Why 'its green line was not printed' -Seconds $last.seconds
 }
 
-$total = [System.Diagnostics.Stopwatch]::StartNew()
-
-Invoke-Step -Name 'hooks (test_hooks.ps1)' -Script (Join-Path $repoRoot 'claude-code\hooks\test_hooks.ps1') -Capture
-$script:tests['hooks'] = ('{0} cases' -f (Read-Count -Name 'hooks (test_hooks.ps1)' -Pattern '^hooks: ALL GREEN \((\d+) cases\)'))
-
-Invoke-Step -Name 'settings lint (check-settings.ps1)' -Script (Join-Path $repoRoot 'claude-code\lists\check-settings.ps1') -Capture
-$script:tests['settings'] = ('{0} checks' -f (Read-Count -Name 'settings lint (check-settings.ps1)' -Pattern '^settings: (\d+) checks green'))
-
-Invoke-Step -Name 'feedback reader (test_read_feedback.ps1)' -Script (Join-Path $repoRoot 'claude-code\skills\feedback\scripts\test_read_feedback.ps1') -Capture
-$script:tests['feedback reader'] = ('{0} checks' -f (Read-Count -Name 'feedback reader (test_read_feedback.ps1)' -Pattern '^read_feedback: ALL GREEN \((\d+) checks\)'))
-
-Invoke-Step -Name 'page (test_page.ps1)' -Script (Join-Path $repoRoot 'page\test_page.ps1') -Capture
-$script:tests['page'] = ('{0} checks' -f (Read-Count -Name 'page (test_page.ps1)' -Pattern '^page: ALL GREEN \((\d+) checks\)'))
-
-# The spend record's cases, part of the page's step: made-up transcripts under target/spend-test/.
-Invoke-Step -Name 'spend record (test_spend_record.ps1)' -Script (Join-Path $repoRoot 'page\test_spend_record.ps1') -Capture
-$script:tests['spend record'] = ('{0} cases' -f (Read-Count -Name 'spend record (test_spend_record.ps1)' -Pattern '^spend record: ALL GREEN \((\d+) cases\)'))
-
-# The open of /open: the skill's open script over a made-up folder under target/open-test/.
-Invoke-Step -Name 'open (test_open.ps1)' -Script (Join-Path $repoRoot 'claude-code\skills\open\scripts\test_open.ps1') -Capture
-$script:tests['open'] = ('{0} cases' -f (Read-Count -Name 'open (test_open.ps1)' -Pattern '^open: ALL GREEN \((\d+) cases\)'))
-
-# A report that never fails (method/README.md): which documents the owner has reviewed.
-Invoke-Step -Name 'review report (check_reviews.ps1)' -Script (Join-Path $repoRoot 'method\checks\check_reviews.ps1') -Arguments @('-Summary')
-
-# The review report's cases (method/checks/review_cases.json) over made-up repositories under target/.
-Invoke-Step -Name 'review cases (test_reviews.ps1)' -Script (Join-Path $repoRoot 'method\checks\test_reviews.ps1') -Capture
-$script:tests['review cases'] = ('{0} checks' -f (Read-Count -Name 'review cases (test_reviews.ps1)' -Pattern '^review cases: ALL GREEN \((\d+) checks\)'))
-
-# A page carries no history (method/CONTRACT.md C-8.5): the check's cases, then the check over every tracked page.
-Invoke-Step -Name 'history (test_history.ps1, check_history.ps1)' -Script (Join-Path $repoRoot 'method\gate\test_history.ps1') -Arguments @('-Root', $repoRoot) -Capture
-$script:tests['history'] = ('{0} cases' -f (Read-Count -Name 'history (test_history.ps1, check_history.ps1)' -Pattern '^history: ALL GREEN \((\d+) cases\)'))
-
-# The branches and worktrees of /disk: the report and the prune over made-up repositories under target/disk-test/.
-Invoke-Step -Name 'disk (test_disk.ps1)' -Script (Join-Path $repoRoot 'claude-code\skills\disk\scripts\test_disk.ps1') -Arguments @('-Root', $repoRoot) -Capture
-$script:tests['disk'] = ('{0} cases' -f (Read-Count -Name 'disk (test_disk.ps1)' -Pattern '^disk: ALL GREEN \((\d+) cases\)'))
-
-# The colours from the tokens: red on a literal in page/.
-Invoke-Step -Name 'colours (check_colours.ps1)' -Script (Join-Path $repoRoot 'method\gate\check_colours.ps1')
-
-# A clone in any folder: the install from here and from a copy in a folder with a space, into made-up user folders.
-Invoke-Step -Name 'install (test_install.ps1)' -Script (Join-Path $repoRoot 'claude-code\install\test_install.ps1') -Capture
-$script:tests['install'] = ('{0} cases' -f (Read-Count -Name 'install (test_install.ps1)' -Pattern '^install: ALL GREEN \((\d+) cases\)'))
-
-# A new project on the method: the command on made-up folders under target/new-project-test/, the project's own gate run.
-Invoke-Step -Name 'new project (test_new_project.ps1)' -Script (Join-Path $repoRoot 'start\test_new_project.ps1') -Capture
-$script:tests['new project'] = ('{0} cases' -f (Read-Count -Name 'new project (test_new_project.ps1)' -Pattern '^new project: ALL GREEN \((\d+) cases\)'))
-
-# The pages stay true (method/CONTRACT.md section 6): no literal count, every path there, every clause covered.
-foreach ($kind in 'counts', 'paths', 'coverage') {
-    $name = 'pages: {0} (test_pages.ps1, check_pages.ps1)' -f $kind
-    Invoke-Step -Name $name -Script (Join-Path $repoRoot 'method\gate\test_pages.ps1') -Arguments @('-Kind', $kind, '-Root', $repoRoot) -Capture
-    $script:tests[('pages ' + $kind)] = ('{0} cases' -f (Read-Count -Name $name -Pattern ('^pages ' + $kind + ': ALL GREEN \((\d+) cases\)')))
+# A step: `name` as the record names it; `script` from the repository's root; `args` its arguments, `<root>` standing
+# for the repository the gate runs on; `count` the key of the record's `tests` (empty: no count read), `pattern` the
+# green line its count is read off (its first group), `unit` the word after the count.
+function New-Step([string] $name, [string] $script, [string[]] $arguments = @(), [string] $count = '', [string] $pattern = '', [string] $unit = '') {
+    return [pscustomobject] @{ name = $name; script = $script; args = $arguments; count = $count; pattern = $pattern; unit = $unit }
 }
 
-# The lists' walk (claude-code/lists/CONTRACT.md C-4.14): the four copies under target/lists-walk/, each copy's lint and its finding.
-Invoke-Step -Name 'lists walk (test_settings.ps1)' -Script (Join-Path $repoRoot 'claude-code\lists\test_settings.ps1') -Capture
-$script:tests['lists walk'] = ('{0} cases' -f (Read-Count -Name 'lists walk (test_settings.ps1)' -Pattern '^lists walk: ALL GREEN \((\d+) cases\)'))
+# The method's own checks, in their order.
+$methodSteps = @(
+    (New-Step 'page (test_page.ps1)' 'page\test_page.ps1' @() 'page' '^page: ALL GREEN \((\d+) checks\)' 'checks')
+    # A report that never fails (method/README.md): which documents the owner has reviewed.
+    (New-Step 'review report (check_reviews.ps1)' 'method\checks\check_reviews.ps1' @('-Summary'))
+    (New-Step 'review cases (test_reviews.ps1)' 'method\checks\test_reviews.ps1' @() 'review cases' '^review cases: ALL GREEN \((\d+) checks\)' 'checks')
+    # A page carries no history (method/CONTRACT.md C-8.5): the check's cases, then the check over every tracked page.
+    (New-Step 'history (test_history.ps1, check_history.ps1)' 'method\gate\test_history.ps1' @('-Root', '<root>') 'history' '^history: ALL GREEN \((\d+) cases\)' 'cases')
+    # The colours from the tokens: red on a literal in page/.
+    (New-Step 'colours (check_colours.ps1)' 'method\gate\check_colours.ps1')
+    # A new project on the method: the command on made-up folders under target/new-project-test/, the project's own gate run.
+    (New-Step 'new project (test_new_project.ps1)' 'start\test_new_project.ps1' @() 'new project' '^new project: ALL GREEN \((\d+) cases\)' 'cases')
+    # The pages stay true (method/CONTRACT.md section 6): no literal count, every path there, every clause covered.
+    (New-Step 'pages: counts (test_pages.ps1, check_pages.ps1)' 'method\gate\test_pages.ps1' @('-Kind', 'counts', '-Root', '<root>') 'pages counts' '^pages counts: ALL GREEN \((\d+) cases\)' 'cases')
+    (New-Step 'pages: paths (test_pages.ps1, check_pages.ps1)' 'method\gate\test_pages.ps1' @('-Kind', 'paths', '-Root', '<root>') 'pages paths' '^pages paths: ALL GREEN \((\d+) cases\)' 'cases')
+    (New-Step 'pages: coverage (test_pages.ps1, check_pages.ps1)' 'method\gate\test_pages.ps1' @('-Kind', 'coverage', '-Root', '<root>') 'pages coverage' '^pages coverage: ALL GREEN \((\d+) cases\)' 'cases')
+    # The two halves apart (method/CONTRACT.md C-5.6): nothing of the method's half needs a file of a tool's half.
+    (New-Step 'halves (check_halves.ps1)' 'method\gate\check_halves.ps1' @('-Root', '<root>') 'halves' '^halves: ALL GREEN \((\d+) cases\)' 'cases')
+    # Every script read as Windows PowerShell 5.1 reads it, on its help block (method/CONTRACT.md C-5.4): the cases, then the check.
+    (New-Step 'scripts (test_scripts.ps1, check_scripts.ps1)' 'method\gate\test_scripts.ps1' @('-Root', '<root>') 'scripts' '^scripts cases: ALL GREEN \((\d+) cases\)' 'cases')
+)
 
-# Every script read as Windows PowerShell 5.1 reads it, on its help block (method/CONTRACT.md C-5.4): the cases, then the check.
-Invoke-Step -Name 'scripts (test_scripts.ps1, check_scripts.ps1)' -Script (Join-Path $repoRoot 'method\gate\test_scripts.ps1') -Arguments @('-Root', $repoRoot) -Capture
-$script:tests['scripts'] = ('{0} cases' -f (Read-Count -Name 'scripts (test_scripts.ps1, check_scripts.ps1)' -Pattern '^scripts cases: ALL GREEN \((\d+) cases\)'))
+# A tool's half lists its own checks in the same shape (method/CONTRACT.md C-5.5): read when the file is there,
+# run after the method's own; without it, the method's steps alone.
+$toolSteps = @()
+$toolList = Join-Path $repoRoot 'claude-code\gate\steps.ps1'
+if (Test-Path -LiteralPath $toolList -PathType Leaf) { . $toolList }
 
+$total = [System.Diagnostics.Stopwatch]::StartNew()
+
+foreach ($s in @($methodSteps) + @($toolSteps)) {
+    $arguments = @($s.args | ForEach-Object { if ($_ -eq '<root>') { $repoRoot } else { $_ } })
+    $file = Join-Path $repoRoot $s.script
+    if ($s.count) {
+        Invoke-Step -Name $s.name -Script $file -Arguments $arguments -Capture
+        $script:tests[$s.count] = ('{0} {1}' -f (Read-Count -Name $s.name -Pattern $s.pattern), $s.unit)
+    } else {
+        Invoke-Step -Name $s.name -Script $file -Arguments $arguments
+    }
+}
 
 $total.Stop()
 Write-Gate -State 'green'

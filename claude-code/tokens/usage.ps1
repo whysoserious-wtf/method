@@ -25,9 +25,9 @@
 
     A machine without the transcripts gets an empty JSON with "transcripts": false, and the page says so.
 
-    Run: powershell -NoProfile -ExecutionPolicy Bypass -File page/usage.ps1 [-Days 10] [-Quiet] [-Root <repository>]
-    -Root: the repository whose target/ is written; empty, the folder above this script's (a copy run from elsewhere,
-    the VS Code extension's media/page/, passes it).
+    Run: powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/tokens/usage.ps1 [-Days 10] [-Quiet] [-Root <repository>]
+    -Root: the repository whose target/ is written; empty, the repository this script sits in, two folders up (a copy
+    run from elsewhere, the VS Code extension's media/page/, passes it).
     -Out: the folder written in place of <Root>/target (project_view.ps1 passes its own). Both read from the caller's
     folder.
 
@@ -52,7 +52,7 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 # two logs read and price alike.
 . (Join-Path $PSScriptRoot 'rates.ps1')
 # The paths given are read from the caller's folder.
-if ($Root) { $root = (Resolve-Path -LiteralPath $Root).Path } else { $root = Split-Path -Parent $PSScriptRoot }
+if ($Root) { $root = (Resolve-Path -LiteralPath $Root).Path } else { $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 if ($Out) { $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out) }
 $projects = TranscriptsDir
 if ($Out) { $dir = $Out } else { $dir = Join-Path $root 'target' }

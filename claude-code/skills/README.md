@@ -10,8 +10,8 @@ There are five. Each is a folder of `claude-code/skills/` with its `SKILL.md` (w
 
 | You type | When | What it does | What it writes | May ask you |
 |---|---|---|---|---|
-| `/open` | first word of every session | pulls your repositories, reads the table, the reviews and the gate, then says in five lines what came in, where things stand, what waits for you, the asks, the next move | a review date where you left `// read` | nothing; one question if a file is missing |
-| `/open tour` | when you come back after a while, or on a new machine | walks you through the repository, one line per file: what it is for, when you read it | nothing | nothing |
+| `/method` | first word of every session | pulls your repositories, reads the table, the reviews and the gate, then says in five lines what came in, where things stand, what waits for you, the asks, the next move | a review date where you left `// read` | nothing; one question if a file is missing |
+| `/method tour` | when you come back after a while, or on a new machine | walks you through the repository, one line per file: what it is for, when you read it | nothing | nothing |
 | `/feedback` (or "check the feedbacks") | after an app of yours left feedback notes in its `feedback/` folder | reads each unread note, answers it in two lines in the folder's log, books it as a decision or a pass item when it is one, marks it read | the answers; the decisions and pass items; the date on each note | nothing, unless a note is a question only you can answer |
 | `/notes` | after you annotated pages (`// ` lines, `// ok`, `// read`) | answers each note right under it, makes the edit a note asks for, closes a thread you okayed, dates the page you read | the pages you annotated | nothing |
 | `/asks` (or "the asks") | when the permission prompts annoy you | reads the asks log, groups the prompts by kind, says why each prompted, proposes one rule per kind | nothing until you say apply; then the lists and the install | your word on each rule |

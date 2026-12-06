@@ -57,10 +57,15 @@ A project that follows the method does not point at this folder: it carries its 
 | `status_header.yaml` | puts its lines at the top of its own `status.yaml`; the rows are the project's |
 | `review_line.md` | copies it as `docs/review_line.md` |
 | the scripts of `checks/` | copies them to `scripts/`; its own swept paths go in `scripts/comment_paths.txt` |
-| the feedback reader, `read_feedback.ps1` (in the `/feedback` skill's `scripts/`, under `claude-code/skills/feedback/scripts/`) | copies it to `scripts/` |
-| `claude-code/hooks/guard_edits.ps1` | copies it to `scripts/hooks/` and wires it in `.claude/settings.json`, before an edit and after it; the other two guards are set for the whole machine by `claude-code/install/` |
 | `gate/verify.ps1` | does not copy it: a project gets its own gate from `start/new-project.ps1` (`start/project/verify.ps1`), which runs the review report and the copies check, and adds its own checks |
 | `practices/design_review.md`, `practices/feedback.md` | reads them: nothing to copy |
+
+The project's reading order for its agent, whatever the agent, is `AGENTS.md` at its root, written by `start/new-project.ps1`. What Claude Code adds, by its own step (`claude-code/install/add-to-project.ps1`):
+
+- `CLAUDE.md`, pointing at `AGENTS.md`;
+- the edit guard, `claude-code/hooks/guard_edits.ps1`, copied to `scripts/hooks/` and wired in `.claude/settings.json` before an edit and after it; the other two guards are set for the whole machine by `claude-code/install/`;
+- the feedback reader of the `/feedback` skill, copied to `scripts/`;
+- the worktrees' folder, ignored by git.
 
 A piece is copied whole, never edited in place. The copies check says, for each, `same`, `differs`, `missing here` or `missing in the method`: a `differs` is a port waiting, or a rule to bring here. A rule learned in a project is written here first, then ported.
 

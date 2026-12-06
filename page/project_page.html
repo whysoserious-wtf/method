@@ -1284,8 +1284,8 @@ function renderMade() {
 
 // ── the tokens: tokens {transcripts, scoped, rows[[day, project, model, all, output, usd, here, pass]], passes, unpriced,
 //    rates_read, figures, models, sessions} ──
-// This project's rows (a row's `here`). Two switches (C-8.10): the layers are the thread and the passes it launched (a
-// row's `pass`, read off the sub-agents' own transcripts by usage.ps1; a data block without `pass` draws one layer), or
+// This project's rows (a row's `here`). Two switches (C-8.2): the layers are the thread and the passes it launched (a
+// row's `pass`, as usage.json says it; a data block without `pass` draws one layer), or
 // the models in the generator's fixed order (`models`), named as the passes' list names them; and dollars or tokens, a
 // layer then its tokens. Both, and the range, kept for the project by the browser.
 const tok = { unit: "usd", range: "30", view: "who" };
@@ -1315,11 +1315,11 @@ function renderTokens() {
   // a token log that failed is said over the figures it leaves, never drawn as if they were today's
   if (t && t.failed) notes.appendChild(el("p", "pv-flag", `${t.failed[0].toUpperCase()}${t.failed.slice(1)}.`));
   if (t && !t.transcripts && t.failed) return;
-  if (!t || !t.transcripts) { notes.appendChild(el("p", "pv-empty", "No transcripts here: this machine has no Claude Code transcripts to read (page/usage.ps1 found none).")); return; }
+  if (!t || !t.transcripts) { notes.appendChild(el("p", "pv-empty", "No tokens here: no usage.json to show (no counter beside the page, or it found nothing to count).")); return; }
   const rows = tokRows();
-  if (!rows.length) { notes.appendChild(el("p", "pv-empty", "No transcript of this project on this machine: no Claude Code session was opened in this repository or its worktrees here.")); return; }
+  if (!rows.length) { notes.appendChild(el("p", "pv-empty", "No tokens of this project: usage.json holds no row of this repository or its worktrees.")); return; }
   const sum = (rs) => rs.reduce((s, r) => s + tokVal(r), 0);
-  // the three figures (C-8.9): today, the last seven days, since the first day, in dollars; under each in one grey line
+  // the three figures (C-8.1): today, the last seven days, since the first day, in dollars; under each in one grey line
   // its tokens apart, the input (with the cache written), the output, the cache read. An older data block: the dollars alone.
   const td = iso(today()), wk = iso(addDays(today(), -6)), first = rows.map((r) => r[0]).sort()[0];
   const fg = t.figures || { today: { usd: rows.filter((r) => r[0] === td).reduce((s, r) => s + r[5], 0) }, week: { usd: rows.filter((r) => r[0] >= wk).reduce((s, r) => s + r[5], 0) }, all: { usd: rows.reduce((s, r) => s + r[5], 0) }, since: first };
@@ -1340,7 +1340,7 @@ function renderTokens() {
   chips(clear("tok-view"), TOK_VIEWS, "view", "pv-tok-view");
   chips(unit, [["usd", "dollars"], ["tokens", "tokens"]], "unit", "pv-tok-unit");
   chips(range, TOK_RANGES, "range", "pv-tok-range");
-  notes.appendChild(el("p", "pv-hint", `The dollars are the API's list prices for what the transcripts count (the rates read ${t.rates_read || "in page/rates.ps1"}): the measure, not the invoice.`));
+  notes.appendChild(el("p", "pv-hint", `The dollars are the API's list prices for what the counter counted (the rates read ${t.rates_read || "on a day usage.json does not give"}): the measure, not the invoice.`));
   // a model without a rate is a warning row of its own, never a silent zero
   for (const id of t.unpriced || []) notes.appendChild(el("p", "pv-flag", `rates: no rate for ${id}, counted at $0: the totals are low by its tokens`));
 }
@@ -1387,7 +1387,7 @@ function drawTokens() {
     hover(hit, text, i > bins.length / 2);
   });
 }
-// ── the sessions (C-8.11): tokens.sessions[{start, end, day, part, subject, from, passes, pass_usd, thread_usd, usd,
+// ── the sessions (C-8.3): tokens.sessions[{start, end, day, part, subject, from, passes, pass_usd, thread_usd, usd,
 //    items[[ended, pass, model, minutes, tokens, in, out, usd, here]]}], newest first, as the generator cut them at an
 //    hour's pause; twenty shown, then "older sessions"; a click unfolds a session's passes, each drawn as a pass ──
 const SESSIONS_SHOWN = 20;
@@ -1401,9 +1401,9 @@ function passLi([ended, name, model, minutes, , pin, pout, pusd]) {
 }
 function renderSessions() {
   const box = clear("sessions"), t = D.tokens;
-  if (!t || !t.transcripts) { box.appendChild(el("p", "pv-hint pv-sess-end", t && t.failed ? "The token logs could not be read." : "No transcripts here.")); return; }
+  if (!t || !t.transcripts) { box.appendChild(el("p", "pv-hint pv-sess-end", t && t.failed ? "The token logs could not be read." : "No tokens here.")); return; }
   const ss = t.sessions;
-  if (!Array.isArray(ss)) { box.appendChild(el("p", "pv-hint pv-sess-end", "The sessions need the hour of each message: this token log is older and has none; page/usage.ps1 run again writes it.")); return; }
+  if (!Array.isArray(ss)) { box.appendChild(el("p", "pv-hint pv-sess-end", "The sessions need the hour of each message: this usage.json is older and has none; the counter run again writes it.")); return; }
   if (!ss.length) { box.appendChild(el("p", "pv-hint pv-sess-end", "No session recorded for this project.")); return; }
   const head = el("div", "pv-ses pv-ses-head");
   head.append(el("span", "", "when"), el("span", "", "subject"), el("span", "pv-n", "passes"), el("span", "pv-n", "the passes"), el("span", "pv-n", "the thread"), el("span", "pv-n", "together"));
@@ -1501,7 +1501,7 @@ function load() {
   try { const v = JSON.parse(stored("pv-off") || "[]"); offKinds = new Set(Array.isArray(v) ? v.map(String).filter((a) => AREAS.includes(a)) : []); } catch (e) { offKinds = new Set(); }
   try { const v = JSON.parse(stored("pv-fam") || "[]"); famOpen = new Set(Array.isArray(v) ? v.map(String) : []); } catch (e) { famOpen = new Set(); }
   from = stored("pv-from") || "all"; if (!FROM_PICKS.some((p) => p[0] === from)) from = "all";
-  // the tokens' two switches and range, kept for the project as the code's range is (C-8.10)
+  // the tokens' two switches and range, kept for the project as the code's range is (C-8.2)
   const tv = stored("pv-tok-view"), tu = stored("pv-tok-unit"), tr = stored("pv-tok-range");
   if (TOK_VIEWS.some((x) => x[0] === tv)) tok.view = tv;
   if (tu === "usd" || tu === "tokens") tok.unit = tu;

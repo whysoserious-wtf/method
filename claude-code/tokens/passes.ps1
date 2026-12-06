@@ -22,9 +22,9 @@
     "transcripts": false, and the page says so. A transcript that cannot be opened (held by Claude Code) is skipped and
     counted in one line.
 
-    Run: powershell -NoProfile -ExecutionPolicy Bypass -File page/passes.ps1 [-Last 20] [-Quiet] [-Root <repository>]
-    -Root: the repository whose target/ is written; empty, the folder above this script's (a copy run from elsewhere,
-    the VS Code extension's media/page/, passes it).
+    Run: powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/tokens/passes.ps1 [-Last 20] [-Quiet] [-Root <repository>]
+    -Root: the repository whose target/ is written; empty, the repository this script sits in, two folders up (a copy
+    run from elsewhere, the VS Code extension's media/page/, passes it).
     -Out: the folder written in place of <Root>/target (project_view.ps1 passes its own); both read from the caller's
     folder. A row is `here` when the thread that launched the pass was opened in this repository, its worktrees
     included: the same names as usage.ps1 (its head says how a transcript folder is matched).
@@ -33,7 +33,7 @@ param([int] $Last = 15, [switch] $Quiet, [string] $Root = '', [string] $Out = ''
 $ErrorActionPreference = 'Stop'
 $inv = [Globalization.CultureInfo]::InvariantCulture
 . (Join-Path $PSScriptRoot 'rates.ps1')
-if ($Root) { $root = (Resolve-Path -LiteralPath $Root).Path } else { $root = Split-Path -Parent $PSScriptRoot }
+if ($Root) { $root = (Resolve-Path -LiteralPath $Root).Path } else { $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 if ($Out) { $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out) }
 $projects = TranscriptsDir
 if ($Out) { $dir = $Out } else { $dir = Join-Path $root 'target' }

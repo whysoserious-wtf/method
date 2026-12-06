@@ -18,6 +18,9 @@
          ours under the skills' names (home f); a folder of their own under a skill's name (home g); a failure
          forced after the first write, after some, after the last (-FailAfter), and in an empty folder (home h,
          home h2); the preview (home i); a file an earlier install wrote (home j); each compared to the byte
+      6. add-to-project.ps1 on projects start/new-project.ps1 makes (project k, l, m): the files written and
+         wired, a second run keeping each, a CLAUDE.md of the project's own kept, the preview; a folder that is
+         no project refused
     and checks: each install's lint is green and the settings it writes name its own folder (the hooks'
     commands, the push repositories, the install's ask rules, the Edit rules in their three spellings, a
     skill's script in the repository and in the user folder), in quotes in a shell text when the folder
@@ -410,6 +413,57 @@ try { $sJ = [IO.File]::ReadAllText((Join-Path $homeJ 'settings.json')) | Convert
 Case 'a file of ours: installed with no question' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and -not (Has $r 'the settings file is someone'))
 Case 'a file of ours: no first copy, the old one in .bak' (-not (Test-Path -LiteralPath (Join-Path $homeJ 'settings.json.before-method')) -and (Hash (Join-Path $homeJ 'settings.json.bak')) -eq $oldHash)
 Case 'a file of ours: the lists'' values in place, the old names of those values not carried' ($sJ -and ([string] $sJ.env.METHOD_PUSH_REPOS).StartsWith($fwdRepo) -and ([string] $sJ.env.METHOD_DATA_FOLDERS) -ceq $listsData -and -not (@($sJ.env.PSObject.Properties.Name) -contains 'LORISSE_PUSH_REPOS'))
+
+# Claude Code added to a project of the method (add-to-project.ps1): a project made by start/new-project.ps1 in a
+# folder whose name holds a space, then the step run on it, again, on a project holding a CLAUDE.md of its own, as a
+# preview, and on a folder that is no project.
+$add = Join-Path $repo 'claude-code\install\add-to-project.ps1'
+function Add-To([string] $folder, [string[]] $more = @()) {
+    $ErrorActionPreference = 'Continue'
+    $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $add -Path $folder @more 2>&1
+    return [pscustomobject] @{ code = $LASTEXITCODE; lines = @($out | ForEach-Object { "$_" }) }
+}
+function New-MethodProject([string] $folder) {
+    $ErrorActionPreference = 'Continue'
+    $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'start\new-project.ps1') -Path $folder -Name 'sample' 2>&1
+}
+$added = @('CLAUDE.md', '.claude/settings.json', 'scripts/hooks/guard_edits.ps1', 'scripts/read_feedback.ps1')
+$projK = Join-Path $base 'project k'
+New-MethodProject $projK
+$r = Add-To $projK
+Case 'add to a project: exit 0, one wrote line a file, the line added to .gitignore, the last line naming the folder' ($r.code -eq 0 -and (Last $r) -eq ('Claude Code added -> ' + $projK) -and @($added | Where-Object { $r.lines -contains ('wrote -> ' + $_) }).Count -eq $added.Count -and $r.lines -contains 'added -> .gitignore (.claude/worktrees/)')
+$pointerLines = @()
+if (Test-Path -LiteralPath (Join-Path $projK 'CLAUDE.md')) { $pointerLines = @([IO.File]::ReadAllText((Join-Path $projK 'CLAUDE.md')).Replace("`r`n", "`n").TrimEnd("`n") -split "`n") }
+Case 'add to a project: CLAUDE.md two lines, each pointing at AGENTS.md' ($pointerLines.Count -eq 2 -and @($pointerLines | Where-Object { $_.Contains('AGENTS.md') }).Count -eq 2)
+$wiredK = $false
+try {
+    $sK = [IO.File]::ReadAllText((Join-Path $projK '.claude\settings.json')) | ConvertFrom-Json
+    $preK = @($sK.hooks.PreToolUse | Where-Object { $_.matcher -match 'Edit' -and $_.matcher -match 'Write' } | ForEach-Object { $_.hooks } | Where-Object { $_.command -match 'scripts/hooks/guard_edits\.ps1' -and $_.command -notmatch '-Grant' })
+    $postK = @($sK.hooks.PostToolUse | Where-Object { $_.matcher -match 'Edit' -and $_.matcher -match 'Write' } | ForEach-Object { $_.hooks } | Where-Object { $_.command -match 'scripts/hooks/guard_edits\.ps1.*-Grant' })
+    $wiredK = $preK.Count -eq 1 -and $postK.Count -eq 1
+} catch { $wiredK = $false }
+Case 'add to a project: the edit guard wired before an edit and after it, the settings read as JSON' $wiredK
+Case 'add to a project: the edit guard and the feedback reader the same bytes as this repository''s' ((Hash (Join-Path $projK 'scripts\hooks\guard_edits.ps1')) -eq (Hash (Join-Path $repo 'claude-code\hooks\guard_edits.ps1')) -and (Hash (Join-Path $projK 'scripts\read_feedback.ps1')) -eq (Hash (Join-Path $repo 'claude-code\skills\feedback\scripts\read_feedback.ps1')))
+$ignoreK = @([IO.File]::ReadAllText((Join-Path $projK '.gitignore')).Replace("`r`n", "`n") -split "`n" | Where-Object { $_ })
+Case 'add to a project: .gitignore keeps its lines and ignores the worktrees'' folder' (($ignoreK -join '|') -eq 'target/|.claude/worktrees/')
+$beforeK = Snapshot $projK
+$r = Add-To $projK
+Case 'add to a project, a second run: each file kept and named, .gitignore kept, no byte changed' ($r.code -eq 0 -and @($added | Where-Object { $r.lines -contains ('kept -> ' + $_) }).Count -eq $added.Count -and @($r.lines | Where-Object { $_ -match '^(wrote|added) -> ' }).Count -eq 0 -and (Has $r 'kept -> .gitignore') -and (($beforeK -join "`n") -ceq ((Snapshot $projK) -join "`n")))
+$projL = Join-Path $base 'project l'
+New-MethodProject $projL
+[IO.File]::WriteAllText((Join-Path $projL 'CLAUDE.md'), "# a guide of its own`n", $enc)
+$ownL = Hash (Join-Path $projL 'CLAUDE.md')
+$r = Add-To $projL
+Case 'add to a project holding a CLAUDE.md of its own: kept to the byte and named, the other files written' ($r.code -eq 0 -and $r.lines -contains 'kept -> CLAUDE.md' -and (Hash (Join-Path $projL 'CLAUDE.md')) -eq $ownL -and @($added | Where-Object { $_ -ne 'CLAUDE.md' } | Where-Object { $r.lines -contains ('wrote -> ' + $_) }).Count -eq 3)
+$projM = Join-Path $base 'project m'
+New-MethodProject $projM
+$beforeM = Snapshot $projM
+$r = Add-To $projM @('-Preview')
+Case 'add to a project, the preview: one would write line a file and the line it would add, nothing written' ($r.code -eq 0 -and @($added | Where-Object { $r.lines -contains ('would write -> ' + $_) }).Count -eq $added.Count -and $r.lines -contains 'would add -> .gitignore (.claude/worktrees/)' -and (Last $r) -eq 'nothing written' -and (($beforeM -join "`n") -ceq ((Snapshot $projM) -join "`n")))
+$notProject = Join-Path $base 'not a project'
+New-Item -ItemType Directory -Force -Path $notProject | Out-Null
+$r = Add-To $notProject
+Case 'add to a folder that is no project of the method: refused in one sentence, nothing written' ($r.code -eq 1 -and @($r.lines | Where-Object { $_.Trim() }).Count -eq 1 -and (Last $r) -match '^refused: .*no status\.yaml.*; nothing written$' -and @(Get-ChildItem -LiteralPath $notProject -Force).Count -eq 0)
 
 
 if (-not $Keep) { Remove-Box }

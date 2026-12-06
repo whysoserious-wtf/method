@@ -75,6 +75,6 @@ the shell hook judges it.
 
 ## The tour
 
-If the owner typed `/open tour`: after the reading, walk him through the repository instead,
+If the owner typed `/method tour`: after the reading, walk him through the repository instead,
 in this order and one line each, what the file is for and when he reads it: `README.md`,
 `method/README.md`, `claude-code/agents.md`, `status.yaml`, `briefs/` (newest first). One line each, then stop.

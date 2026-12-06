@@ -39,7 +39,8 @@ method/
 │   ├── hooks/       the guards: they read the table and the lists before every change
 │   ├── install/     puts the lists, the guards and the skills in place on a machine
 │   ├── lists/       what passes alone, what asks, what is refused
-│   ├── skills/      the skills, one word each: /open  /asks  /notes  /feedback  /disk
+│   ├── skills/      the skills, one word each: /method  /asks  /notes  /feedback  /disk
+│   ├── tokens/      the token counter: this project's tokens from the transcripts, priced, the spend record
 │   ├── agents.md    who runs here, and with what rights
 │   └── README.md    what runs, what is refused and why, the install
 ├── me/              where the guards log (me/logs/); empty at first
@@ -63,4 +64,4 @@ Every part is a row of `status.yaml` and a folder with its three pages on top: `
 4. Run the gate: `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`. It ends on green.
 5. Start a project of your own: `powershell -NoProfile -ExecutionPolicy Bypass -File start/new-project.ps1 -Path <folder> -Name <name>` (`start/README.md`).
 
-With Claude Code: `claude-code/README.md` says what the tool is held to and how; from your copy of this repository, wherever you put it, run the install (`powershell -NoProfile -ExecutionPolicy Bypass -File <your copy>/claude-code/install/sync-claude.ps1`), then type `/open` in a session.
+With Claude Code: `claude-code/README.md` says what the tool is held to and how; from your copy of this repository, wherever you put it, run the install (`powershell -NoProfile -ExecutionPolicy Bypass -File <your copy>/claude-code/install/sync-claude.ps1`), then type `/method` in a session.

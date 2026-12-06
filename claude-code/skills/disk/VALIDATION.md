@@ -47,7 +47,7 @@ The kinds: **output**, what it prints; **writes**, what it changes in a reposito
 | C-4.5 | 3 cases · output and writes (the removed worktree's build folder in its row; the space freed equal to the line, with a pass working and without) | H-1, H-2 |
 | C-4.6 | 2 cases · output and writes (the line naming the working worktree; the registry kept with a pass working, "hard" too); the registry gone without one: the last case of C-4.5 | — |
 | C-4.7 | 3 cases · output (another set of repositories refused, another cargo folder refused, a test folder left by `..` refused; nothing measured) | — |
-| C-4.8 | 5 cases · input, in the gate's open step (this folder's `scripts/repo_root.ps1` finds the repository directly, through a junction and from the plugin's `skills/`, none from a folder in neither layout; the pages name no drive-letter folder) | — |
+| C-4.8 | 5 cases · input, in the gate's method step (this folder's `scripts/repo_root.ps1` finds the repository directly, through a junction and from the plugin's `skills/`, none from a folder in neither layout; the pages name no drive-letter folder) | — |
 | C-4.9 | 2 cases · input and output (a copy of the skill in a made-up repository: no list, its own repository walked alone, no build folder; a list marking two repositories disk and one not: both walked with it, their build folders measured, the third left out) | — |
 | C-5.1 | 6 cases · output (the merged branches, the worktrees, the stale entry, the one line, the fresh branch; nothing removed) | H-1 |
 | C-5.2 | 1 case · writes (the merged branch deleted, the unmerged one left) | H-2 |

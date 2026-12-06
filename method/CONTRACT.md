@@ -38,11 +38,13 @@ When a project copies a piece of the method and one side changes later, the two 
 
 ## 5. This repository's gate
 
-We want one command that says this repository is green, and a record the project page reads. The clauses: the one command (C-5.1), its record (C-5.2), every script read as written (C-5.4).
+We want one command that says this repository is green, and a record the project page reads, the method's half standing apart from a tool's. The clauses: the one command (C-5.1), its record (C-5.2), every script read as written (C-5.4), a tool's checks listed in its half (C-5.5), nothing of the method's half needing a tool's (C-5.6).
 
 - **C-5.1** The gate is one command. It runs every check this repository has, in a fixed order, stops at the first red and prints that check's name last.
 - **C-5.2** Each run writes `target/gate.json`, small on purpose, the project page drawing its gate from it: `state` (green or red), `at` (when), `seconds` (how long), `quick` (the short run or the full one), `steps` (each check's name, state and seconds) and `tests` (how many cases each suite ran).
 - **C-5.4** Every script of this repository is one Windows PowerShell 5.1 reads as written, and it opens on its help block. A script that is not is named with its line, and the gate is red.
+- **C-5.5** The checks of a tool's half are listed in that half and run after the method's own; without that half, the gate runs the method's checks alone.
+- **C-5.6** Nothing in the method's half needs a file of a tool's half: the gate is red on a script or a page there that loads or runs one, the gate's own list of the tool's checks and the page's token counter left out.
 
 ## 6. The pages stay true
 

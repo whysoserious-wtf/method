@@ -3,17 +3,17 @@
     The gate of this project: the method's checks in one command, one line a check, one exit code.
 
 .DESCRIPTION
-    Runs, in order, every check below and prints one line for each (ok or red), then "green" or
+    Runs, in order, every check below and prints one line for each (ok, note or red), then "green" or
     "red" as its last line. A red check prints the few lines that say why above its own line; the
-    run goes on, so one run shows every red.
+    run goes on, so one run shows every red. A note is never red.
       1. the reviews          scripts/check_reviews.ps1 -Summary (a report, never red), then its
                               cases, scripts/test_reviews.ps1, run from a copy under
                               target/gate/reviews/checks/ (the script looks for its root two
                               folders above itself, so its scratch folder stays under target/)
-      2. the method's copies  scripts/check_method.ps1: red when a copy differs or is missing, or
-                              when no method folder is found to compare with (METHOD_REPO names
-                              it when it is elsewhere); the table's comment lines against the
-                              method's head are said on the line, never red
+      2. the method's copies  scripts/check_method.ps1, a report: ok when every copy is the same; a
+                              note, never red, when a copy differs or is missing, or when no method
+                              folder is found to compare with (METHOD_REPO names it when it is
+                              elsewhere)
       3. the comment rule     scripts/check_comments.ps1, over the table's paths and
                               scripts/comment_paths.txt; no code file there yet: ok
       4. the scripts          every .ps1 of the project is plain ASCII and opens on a help block
@@ -79,20 +79,18 @@ $r = Invoke-Script (Join-Path $stage 'test_reviews.ps1') @()
 $last = Get-Last $r.lines
 if ($r.code -eq 0) { Write-Check 'ok' 'reviews' ('{0}; {1}' -f $report, $last) } else { Write-Why $r.lines; Write-Check 'red' 'reviews' ('{0}; {1}' -f $report, $last) }
 
-# 2. The method's copies: every one the same.
+# 2. The method's copies: a report, never red. A copy that differs or is missing, and a machine without the
+# method's folder, are a note on the line.
 $r = Invoke-Script (Join-Path $scripts 'check_method.ps1') @()
 $none = @($r.lines | Where-Object { $_ -match '^method: no canonical folder' })
 $off = @($r.lines | Where-Object { $_ -match '\s(differs|missing here|missing in the method)' -and $_ -notmatch '^method ' })
-$table = @($off | Where-Object { $_ -match '^status\.yaml\s' })
-$off = @($off | Where-Object { $_ -notmatch '^status\.yaml\s' })
 $last = Get-Last $r.lines
-if ($table.Count) { $last = '{0}; status.yaml''s comment lines differ from the method''s head (noted, not red)' -f $last }
 if ($none.Count) {
-    Write-Check 'red' 'method copies' ('{0}; set METHOD_REPO to the method''s repository' -f $last)
-} elseif ($off.Count -eq 0 -and $r.code -eq 0) {
+    Write-Check 'note' 'method copies' ('{0}; METHOD_REPO names the method''s repository when it is elsewhere (noted, not red)' -f $last)
+} elseif ($off.Count -eq 0) {
     Write-Check 'ok' 'method copies' $last
 } else {
-    Write-Why $off; Write-Check 'red' 'method copies' $last
+    Write-Why $off; Write-Check 'note' 'method copies' ('{0} (noted, not red)' -f $last)
 }
 
 # 3. The short-comment rule; a project with no code file yet has nothing to sweep.

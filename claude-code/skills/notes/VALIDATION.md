@@ -4,7 +4,7 @@
 
 This part is validated two ways:
 
-- **By the gate**: the pages' own folder-free check, in the gate's open step. Promise by promise, it is in the table at the end.
+- **By the gate**: the pages' own folder-free check, in the gate's method step. Promise by promise, it is in the table at the end.
 - **By hand**: the steps below, in a session of Claude Code opened in the sample repository the project page makes for its own walk. It is the same at each run, and no step reads or changes this repository's pages.
 
 ## Before you start
@@ -42,7 +42,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.1 | — | H-1 |
 | C-4.2 | — | H-1 |
 | C-4.3 | — | H-2 |
-| C-4.4 | 1 case · input, in the gate's open step (the pages name no drive-letter folder) | — |
+| C-4.4 | 1 case · input, in the gate's method step (the pages name no drive-letter folder) | — |
 
 ## Run log
 

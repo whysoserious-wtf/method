@@ -51,7 +51,7 @@ The kinds: **output**, what the reader prints; **writes**, what it changes in a 
 | C-4.4 | 6 checks · refusal (an unknown stamp, a bad stamp, a bad date: nothing written) | — |
 | C-4.5 | 4 checks · writes (a read note of a closed month moved with its picture, the rest stays) | — |
 | C-4.6 | — | H-2, H-3 |
-| C-4.7 | 1 case · input, in the gate's open step (the pages name no drive-letter folder); the reader's cases run it on a made-up folder given by `-Root` | — |
+| C-4.7 | 1 case · input, in the gate's method step (the pages name no drive-letter folder); the reader's cases run it on a made-up folder given by `-Root` | — |
 
 ## Run log
 

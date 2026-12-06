@@ -65,10 +65,10 @@ allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -F
 allow | Bash       | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/skills/feedback/scripts/test_read_feedback.ps1
 allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/skills/disk/scripts/test_disk.ps1 -Root <METHOD>
 # the skills' scripts, as their pages call them (quoted) and by hand, in the repository and through the junctions
-allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/skills/open/scripts/open.ps1
-allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File "<METHOD>/claude-code/skills/open/scripts/open.ps1"
-allow | Bash       | C:/software/app | powershell -NoProfile -ExecutionPolicy Bypass -File "<USER_SKILLS>/open/scripts/open.ps1"
-allow | PowerShell | C:/software/app | powershell -NoProfile -ExecutionPolicy Bypass -File <USER_SKILLS>/open/scripts/open.ps1 -NoPull
+allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/skills/method/scripts/method.ps1
+allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File "<METHOD>/claude-code/skills/method/scripts/method.ps1"
+allow | Bash       | C:/software/app | powershell -NoProfile -ExecutionPolicy Bypass -File "<USER_SKILLS>/method/scripts/method.ps1"
+allow | PowerShell | C:/software/app | powershell -NoProfile -ExecutionPolicy Bypass -File <USER_SKILLS>/method/scripts/method.ps1 -NoPull
 allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/skills/feedback/scripts/read_feedback.ps1 -Root <METHOD> -Unread
 allow | PowerShell | C:/software/app | powershell -NoProfile -ExecutionPolicy Bypass -File "<USER_SKILLS>/feedback/scripts/read_feedback.ps1" -Root C:/software/app -Unread
 allow | Bash       | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File "<METHOD>/claude-code/skills/feedback/scripts/read_feedback.ps1" -Root <METHOD> -Summary
@@ -83,7 +83,7 @@ ask   | Bash       | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -F
 ask   | PowerShell | <METHOD> | powershell -NoProfile -Command "Get-Date"
 ask   | Bash       | <METHOD> | powershell -NoProfile -Command "Remove-Item x"
 ask   | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/target/asks_count.ps1
-ask   | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <USER_SKILLS>/open/scripts/repo_root.ps1
+ask   | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <USER_SKILLS>/method/scripts/repo_root.ps1
 # cargo and npm in the code repository
 allow | Bash       | C:/software/app | cargo build
 allow | Bash       | C:/software/app | cargo test -p store

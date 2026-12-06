@@ -4,7 +4,7 @@
 
 This part is validated two ways:
 
-- **By the gate**: the pages' own folder-free check, in the gate's open step; the log's lines themselves are the hooks' cases (`claude-code/hooks/VALIDATION.md`). Promise by promise, it is in the table at the end.
+- **By the gate**: the pages' own folder-free check, in the gate's method step; the log's lines themselves are the hooks' cases (`claude-code/hooks/VALIDATION.md`). Promise by promise, it is in the table at the end.
 - **By hand**: the steps below, in a session of Claude Code: nothing runs but the agent reading the logs.
 
 ## Before you start
@@ -35,7 +35,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.3 | — | H-1 |
 | C-4.4 | — | H-1 |
 | C-4.5 | — | H-1, H-2 |
-| C-4.6 | 1 case · input, in the gate's open step (the pages name no drive-letter folder) | — |
+| C-4.6 | 1 case · input, in the gate's method step (the pages name no drive-letter folder) | — |
 
 ## Run log
 

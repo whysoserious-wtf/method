@@ -33,7 +33,7 @@ The stylesheet's yellow-green (a warning) and its verdict green are not sticky c
 |---|---|---|
 | 1 | The agent | draws the artboards with real data, places the stickies, sends the canvas link |
 | 2 | the owner | answers as comments on the canvas, one per sticky, short ("ok", "rows, …") |
-| 3 | The agent | a comment sent to Claude is answered in its thread; every other answer lands on a gray sticky of the next version, beside what it changed |
+| 3 | The agent | a comment sent to the agent is answered in its thread; every other answer lands on a gray sticky of the next version, beside what it changed |
 | 4 | The agent | the round is logged as a decision (`D<n>`) in the project's session file the same hour, with the canvas link; an idea not for now goes purple on the canvas and one line in the row's `next` |
 | 5 | both | the next version, until no orange and no pink sticky is left |
 

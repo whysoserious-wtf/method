@@ -1,28 +1,27 @@
 <#
 .SYNOPSIS
-    Makes a folder a project that follows the method: its table, the root's three pages, its dev guide,
-    the method's copies, the edit guard wired and a gate, each where method/README.md ("In a project")
-    puts it. A file already there is kept.
+    Makes a folder a project that follows the method: its table, the root's three pages, the agent's
+    reading order, the method's copies and a gate, each where method/README.md ("In a project") puts it.
+    A file already there is kept. It writes no file of any one agent's tool: a tool adds its own by its
+    own step.
 
 .DESCRIPTION
-    Every piece is taken from the repository this script sits in, found from the script's own folder,
-    at the moment it runs:
+    Every piece is taken from the method's half of the repository this script sits in, found from the
+    script's own folder, at the moment it runs:
       status.yaml                 the method's head (method/status_header.yaml), one row for the root
                                   named -Name: stage design, edits open, the method's current revision
                                   (the revision: line of method/README.md), today's date
       README.md, CONTRACT.md,     the three templates of method/contract_spec.md, read from that page,
       VALIDATION.md               the part's name in place of <part>; the review line left as the
                                   template has it, for its writer to fill
-      CLAUDE.md                   the dev guide: what to read first, the method and its revision, the
-                                  review line and the notes, the gate, the passes, nothing pushed unasked
+      AGENTS.md                   the agent's reading order: what to read first, the method and its
+                                  revision, the review line and the notes, the gate, the passes, nothing
+                                  pushed unasked
       docs/contract_spec.md       a copy of method/contract_spec.md
       docs/review_line.md         a copy of method/review_line.md
-      scripts/                    a copy of each file of method/checks/ and of the feedback reader
-                                  (claude-code/skills/feedback/scripts/read_feedback.ps1); comment_paths.txt
-                                  with no path yet; verify.ps1, the gate (start/project/verify.ps1)
-      scripts/hooks/guard_edits.ps1  a copy of claude-code/hooks/guard_edits.ps1, wired in .claude/settings.json
-                                  before an edit and after it
-      .gitignore, .gitattributes  target/ and .claude/worktrees/ ignored; line endings by git (text=auto)
+      scripts/                    a copy of each file of method/checks/; comment_paths.txt with no path
+                                  yet; verify.ps1, the gate (start/project/verify.ps1)
+      .gitignore, .gitattributes  target/ ignored; line endings by git (text=auto)
     A file that is already there is never replaced: one line `kept -> <file>`. Each file written: one line
     `wrote -> <file>`. A folder that is not a git folder of its own is made one (git init). No commit, no
     remote, nothing written outside the folder. The last line is `project ready -> <folder>`.
@@ -54,7 +53,37 @@ param(
     [switch] $Preview
 )
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '..\claude-code\hooks\repo_root.ps1')
+
+# A path with every junction or link on its way replaced by its target.
+function Resolve-RealPath([string] $Path) {
+    $p = [IO.Path]::GetFullPath($Path)
+    if ($p.Length -gt 3) { $p = $p.TrimEnd('\') }
+    for ($hop = 0; $hop -lt 32; $hop++) {
+        $changed = $false
+        $cur = $p
+        while ($cur) {
+            $item = Get-Item -LiteralPath $cur -Force -ErrorAction SilentlyContinue
+            if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                $target = @($item.Target | Where-Object { $_ })[0]
+                if ($target) {
+                    $target = $target -replace '^\\\\\?\\', ''
+                    if (-not [IO.Path]::IsPathRooted($target)) { $target = Join-Path (Split-Path -Parent $cur) $target }
+                    $target = [IO.Path]::GetFullPath($target)
+                    if ($target.Length -gt 3) { $target = $target.TrimEnd('\') }
+                    $p = $target + $p.Substring($cur.Length)
+                    $changed = $true
+                    break
+                }
+            }
+            $parent = Split-Path -Parent $cur
+            if (-not $parent -or $parent -eq $cur) { break }
+            $cur = $parent
+        }
+        if (-not $changed) { return $p }
+    }
+    return $p
+}
+
 # The script sits in start/: the repository is one level up.
 $repo = Split-Path -Parent (Resolve-RealPath $PSScriptRoot)
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -83,11 +112,9 @@ $spec = Join-Path $method 'contract_spec.md'
 $reviewLine = Join-Path $method 'review_line.md'
 $header = Join-Path $method 'status_header.yaml'
 $readme = Join-Path $method 'README.md'
-$guard = Join-Path $repo 'claude-code\hooks\guard_edits.ps1'
 $checks = Join-Path $method 'checks'
-$reader = Join-Path $repo 'claude-code\skills\feedback\scripts\read_feedback.ps1'
 $gate = Join-Path $PSScriptRoot 'project\verify.ps1'
-foreach ($piece in @($spec, $reviewLine, $header, $readme, $guard, $reader, $gate)) {
+foreach ($piece in @($spec, $reviewLine, $header, $readme, $gate)) {
     if (-not (Test-Path -LiteralPath $piece -PathType Leaf)) { Stop-Refused ('the method''s piece {0} is not here' -f $piece) }
 }
 $checkFiles = @()
@@ -142,7 +169,7 @@ while ($i -lt $headLines.Count -and $headLines[$i] -match '^\s+#') { $i++ }
 for (; $i -lt $headLines.Count; $i++) { [void] $tableLines.Add($headLines[$i]) }
 $tableText = (@($tableLines) -join "`n") + "`n"
 
-# The dev guide.
+# The agent's reading order, for any agent.
 $guide = @(
     ('# {0}: how to work here' -f $Name),
     '',
@@ -154,47 +181,16 @@ $guide = @(
     '',
     '## The rules',
     '',
-    ('- **The method**: this repository follows the method''s revision {0}. A part is a folder with README, CONTRACT, VALIDATION on top, written by `docs/contract_spec.md`; `status.yaml` is the table, and its `edits` column is enforced on every edit by `scripts/hooks/guard_edits.ps1`, wired in `.claude/settings.json`. The method''s copies (`docs/contract_spec.md`, `docs/review_line.md`, the method''s scripts in `scripts/`, the edit guard, the comment lines of `status.yaml`) are compared by the gate; a copy that differs is ported from the method, never mended here.' -f $revision),
+    ('- **The method**: this repository follows the method''s revision {0}. A part is a folder with README, CONTRACT, VALIDATION on top, written by `docs/contract_spec.md`; `status.yaml` is the table, and its `edits` column says what the agent may do in each part: work freely, ask first, or not touch. The method''s copies (`docs/contract_spec.md`, `docs/review_line.md`, the method''s scripts in `scripts/`, the comment lines of `status.yaml`) are compared by the gate; a copy that differs is ported from the method, never mended here.' -f $revision),
     ('- **The review line**: under every page''s title, `> written by <who> <date> {0} reviewed by the owner: <not yet, or his date and his word>`, as `docs/review_line.md` says. Only the owner writes his mark.' -f [char] 0x00B7),
     '- **The notes**: a `// ` line of the owner''s in a page is a note; the answer goes right under it on a `// agent: ` line, the two one thread, his never removed; `// ok` under the answer is his go.',
     '- **The gate**: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` at the repository root, its last line `green` before any commit. The project''s own checks go at the place marked in it.',
-    '- **A pass** works in its own worktree, `.claude/worktrees/<name>` inside this repository, on its branch `agent/<name>`, one part at a time, and commits once when the gate is green. At the merge its worktree is removed and its branch deleted.',
+    '- **A pass** works in its own worktree inside this repository, on its branch `agent/<name>`, one part at a time, and commits once when the gate is green. At the merge its worktree is removed and its branch deleted.',
     '- **Nothing is pushed** without the owner''s word.',
     '- **Scripts**: plain ASCII, a help block on top.',
     '- No name of a person or of a company, no address in anything written here. "Another user", never "colleague".'
 )
 $guideText = ($guide -join "`n") + "`n"
-
-$settingsText = (@(
-    '{',
-    '  "hooks": {',
-    '    "PreToolUse": [',
-    '      {',
-    '        "matcher": "Edit|Write|MultiEdit|NotebookEdit",',
-    '        "hooks": [',
-    '          {',
-    '            "type": "command",',
-    '            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_edits.ps1\"",',
-    '            "timeout": 15',
-    '          }',
-    '        ]',
-    '      }',
-    '    ],',
-    '    "PostToolUse": [',
-    '      {',
-    '        "matcher": "Edit|Write|MultiEdit|NotebookEdit",',
-    '        "hooks": [',
-    '          {',
-    '            "type": "command",',
-    '            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_edits.ps1\" -Grant",',
-    '            "timeout": 15',
-    '          }',
-    '        ]',
-    '      }',
-    '    ]',
-    '  }',
-    '}'
-) -join "`n") + "`n"
 
 # What the project holds, in order: a text written, or a file copied whole.
 $plan = New-Object System.Collections.ArrayList
@@ -204,16 +200,13 @@ Add-Text 'status.yaml' $tableText
 Add-Text 'README.md' $pages['README']
 Add-Text 'CONTRACT.md' $pages['CONTRACT']
 Add-Text 'VALIDATION.md' $pages['VALIDATION']
-Add-Text 'CLAUDE.md' $guideText
+Add-Text 'AGENTS.md' $guideText
 Add-Copy 'docs/contract_spec.md' $spec
 Add-Copy 'docs/review_line.md' $reviewLine
 foreach ($f in $checkFiles) { Add-Copy ('scripts/' + $f.Name) $f.FullName }
-Add-Copy 'scripts/read_feedback.ps1' $reader
 Add-Text 'scripts/comment_paths.txt' "# The paths the short-comment rule sweeps beside the table's parts (scripts/check_comments.ps1), one a line.`n"
-Add-Copy 'scripts/hooks/guard_edits.ps1' $guard
-Add-Text '.claude/settings.json' $settingsText
 Add-Copy 'scripts/verify.ps1' $gate
-Add-Text '.gitignore' "target/`n.claude/worktrees/`n"
+Add-Text '.gitignore' "target/`n"
 Add-Text '.gitattributes' "# Line endings travel with the repository, not with a machine's git settings.`n* text=auto`n"
 
 # A git folder of its own: the folder is the top of its own repository, not a folder inside another.

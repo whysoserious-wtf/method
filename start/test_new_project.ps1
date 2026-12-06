@@ -6,15 +6,16 @@
 .DESCRIPTION
     Each case runs the command in its own process, on a folder made for it under target/new-project-test/:
       a        an empty folder: every piece in its place, the copies the method's to the byte (the contract
-               spec and the review line among them), the edit guard wired, the dev guide; the project's own
-               gate run right after (METHOD_REPO set to this repository): green, every copy the same, the
-               three pages never reviewed; a second run keeps every file to the byte; no commit, no remote,
-               its own git folder
+               spec and the review line among them), the agent's reading order in AGENTS.md, no file of
+               any one agent's tool; the project's own gate run right after (METHOD_REPO set to this
+               repository): green, every copy the same, the three pages never reviewed; then a copy that
+               differs and a machine without the method's folder, each a note and the gate still green;
+               a second run keeps every file to the byte; no commit, no remote, its own git folder
       b        a folder with a table and a README of its own: both kept to the byte, the rest added
       c, d     the preview: on a folder that is not there, and on one with a file of its own
       box      a folder beside the project with a file in it, compared before and after
-      source   a copy of the pieces the command reads (method/, the command and start/project/,
-               claude-code/hooks/, the feedback reader), its contract
+      source   a copy of the pieces the command reads (method/, the command and start/project/, no
+               folder of a tool's half), its contract
                spec's template and its revision changed: the project made from it carries both (the
                templates are read at run time), and the copy is the same after
       refused  no folder, no name, names that are no folder names: refused, nothing written
@@ -29,9 +30,8 @@
 #>
 param([switch] $Keep)
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '..\claude-code\hooks\repo_root.ps1')
 # The script sits in start/: the repository is one level up.
-$repo = Split-Path -Parent (Resolve-RealPath $PSScriptRoot)
+$repo = Split-Path -Parent ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\'))
 $base = Join-Path $repo 'target\new-project-test'
 $command = Join-Path $repo 'start\new-project.ps1'
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -85,7 +85,9 @@ function Invoke-Git([string] $dir, [string[]] $a) {
 }
 
 $checkNames = @(Get-ChildItem -LiteralPath (Join-Path $repo 'method\checks') -File | ForEach-Object { 'scripts/' + $_.Name })
-$expected = @('status.yaml', 'README.md', 'CONTRACT.md', 'VALIDATION.md', 'CLAUDE.md', 'docs/contract_spec.md', 'docs/review_line.md') + $checkNames + @('scripts/read_feedback.ps1', 'scripts/comment_paths.txt', 'scripts/hooks/guard_edits.ps1', '.claude/settings.json', 'scripts/verify.ps1', '.gitignore', '.gitattributes')
+$expected = @('status.yaml', 'README.md', 'CONTRACT.md', 'VALIDATION.md', 'AGENTS.md', 'docs/contract_spec.md', 'docs/review_line.md') + $checkNames + @('scripts/comment_paths.txt', 'scripts/verify.ps1', '.gitignore', '.gitattributes')
+# The files of one agent's tool, none of which a new project holds: that tool adds them by its own step.
+$toolFiles = @('CLAUDE.md', '.claude/settings.json', 'scripts/hooks/guard_edits.ps1', 'scripts/read_feedback.ps1')
 $revision = [regex]::Match((Read-Text (Join-Path $repo 'method\README.md')), '(?m)^revision:\s*(r\d+)').Groups[1].Value
 $today = (Get-Date).ToString('yyyy-MM-dd')
 
@@ -98,26 +100,20 @@ if ($r.code -ne 0) { $r.lines | Select-Object -First 12 | ForEach-Object { '    
 $missing = @($expected | Where-Object { -not (Test-Path -LiteralPath (Join-Path $a $_) -PathType Leaf) })
 $wrote = @($expected | Where-Object { $r.lines -contains ('wrote -> ' + $_) })
 Case 'C-4.1' 'every piece in its place, one wrote line each and no other file line' ($missing.Count -eq 0 -and $wrote.Count -eq $expected.Count -and $fileLines.Count -eq $expected.Count)
-$copies = [ordered]@{ 'docs/contract_spec.md' = 'method\contract_spec.md'; 'docs/review_line.md' = 'method\review_line.md'; 'scripts/read_feedback.ps1' = 'claude-code\skills\feedback\scripts\read_feedback.ps1'; 'scripts/hooks/guard_edits.ps1' = 'claude-code\hooks\guard_edits.ps1'; 'scripts/verify.ps1' = 'start\project\verify.ps1' }
+$copies = [ordered]@{ 'docs/contract_spec.md' = 'method\contract_spec.md'; 'docs/review_line.md' = 'method\review_line.md'; 'scripts/verify.ps1' = 'start\project\verify.ps1' }
 foreach ($n in $checkNames) { $copies[$n] = 'method\checks\' + $n.Substring('scripts/'.Length) }
 $off = @($copies.Keys | Where-Object { -not (Same-Bytes (Join-Path $a $_) (Join-Path $repo $copies[$_])) })
 Case 'C-4.1' 'the copies and the gate the same bytes as their source' ($off.Count -eq 0)
-$wired = $false
-try {
-    $s = Get-Content -LiteralPath (Join-Path $a '.claude\settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    $pre = @($s.hooks.PreToolUse | Where-Object { $_.matcher -match 'Edit' -and $_.matcher -match 'Write' } | ForEach-Object { $_.hooks } | Where-Object { $_.command -match 'scripts/hooks/guard_edits\.ps1' -and $_.command -notmatch '-Grant' })
-    $post = @($s.hooks.PostToolUse | Where-Object { $_.matcher -match 'Edit' -and $_.matcher -match 'Write' } | ForEach-Object { $_.hooks } | Where-Object { $_.command -match 'scripts/hooks/guard_edits\.ps1.*-Grant' })
-    $wired = $pre.Count -eq 1 -and $post.Count -eq 1
-} catch { $wired = $false }
-Case 'C-4.1' 'the edit guard wired before an edit and after it, the settings read as JSON' $wired
+$tool = @($toolFiles | Where-Object { Test-Path -LiteralPath (Join-Path $a $_) }) + @(Get-ChildItem -LiteralPath $a -Recurse -File -Force | Where-Object { $_.FullName.Substring($a.Length) -match '[\\/]\.claude[\\/]' } | ForEach-Object { $_.Name })
+Case 'C-4.1' 'no file of one agent''s tool: no CLAUDE.md, no .claude/ folder, no edit guard, no feedback reader' ($tool.Count -eq 0)
 $ignore = @((Read-Text (Join-Path $a '.gitignore')) -split "`n" | Where-Object { $_ })
 $attrs = Read-Text (Join-Path $a '.gitattributes')
 $paths = @((Read-Text (Join-Path $a 'scripts\comment_paths.txt')) -split "`n" | ForEach-Object { ($_ -replace '#.*$', '').Trim() } | Where-Object { $_ })
-Case 'C-4.1' '.gitignore holds target/ and .claude/worktrees/, .gitattributes text=auto, comment_paths.txt no path' ($ignore -contains 'target/' -and $ignore -contains '.claude/worktrees/' -and $attrs -match '(?m)^\* text=auto$' -and $paths.Count -eq 0)
-$guide = Read-Text (Join-Path $a 'CLAUDE.md')
-$said = @('status.yaml', ('revision ' + $revision), 'docs/contract_spec.md', 'reviewed by the owner:', '// agent: ', 'scripts/verify.ps1', '.claude/worktrees/<name>', 'agent/<name>', 'pushed')
+Case 'C-4.1' '.gitignore holds target/ and no folder of a tool, .gitattributes text=auto, comment_paths.txt no path' ($ignore -contains 'target/' -and -not ($ignore -match 'claude') -and $attrs -match '(?m)^\* text=auto$' -and $paths.Count -eq 0)
+$guide = Read-Text (Join-Path $a 'AGENTS.md')
+$said = @('status.yaml', ('revision ' + $revision), 'docs/contract_spec.md', 'reviewed by the owner:', '// agent: ', 'scripts/verify.ps1', 'agent/<name>', 'pushed')
 $notSaid = @($said | Where-Object { $guide.IndexOf($_) -lt 0 })
-Case 'C-4.1' 'the dev guide: read first, the method and its revision, the review line, the notes, the gate, the passes, nothing pushed' ($notSaid.Count -eq 0 -and $guide.StartsWith('# sample: '))
+Case 'C-4.1' 'the agent''s reading order in AGENTS.md: read first, the method and its revision, the review line, the notes, the gate, the passes, nothing pushed; no word of one tool' ($notSaid.Count -eq 0 -and $guide.StartsWith('# sample: ') -and $guide -notmatch '(?i)claude|\.claude')
 
 # The project's own gate, right after, the copies compared with this repository.
 $was = $env:METHOD_REPO
@@ -132,6 +128,20 @@ Case 'C-4.2' 'its copies check says every copy the same' ($rows.Count -ge 6 -and
 $rep = Invoke-Ps (Join-Path $a 'scripts\check_reviews.ps1') @()
 $never = @('README.md', 'CONTRACT.md', 'VALIDATION.md' | Where-Object { $n = $_; @($rep.lines | Where-Object { $_ -match ('^' + [regex]::Escape($n) + '\s+never reviewed') }).Count -eq 1 })
 Case 'C-4.2' 'the three pages carry their review line, never reviewed' ($never.Count -eq 3)
+
+# The copies check never turns the project's gate red: a copy that differs, then a machine without the method's
+# folder, each a note on its line, the gate still green. The copy is put back as it was after.
+$copyFile = Join-Path $a 'docs\review_line.md'
+$copyBytes = [IO.File]::ReadAllBytes($copyFile)
+[IO.File]::AppendAllText($copyFile, "a line of the project's own`n", $utf8)
+$env:METHOD_REPO = $repo
+$gd = Invoke-Ps (Join-Path $a 'scripts\verify.ps1') @()
+$env:METHOD_REPO = Join-Path $base 'no-method-here'
+$gn = Invoke-Ps (Join-Path $a 'scripts\verify.ps1') @()
+if ($null -eq $was) { Remove-Item Env:METHOD_REPO -ErrorAction SilentlyContinue } else { $env:METHOD_REPO = $was }
+[IO.File]::WriteAllBytes($copyFile, $copyBytes)
+Case 'C-4.2' 'a copy that differs: a note on the copies'' line, the gate still green' ($gd.code -eq 0 -and (Get-Last $gd.lines) -eq 'green' -and @($gd.lines | Where-Object { $_ -match '^note\s+method copies: .*1 differs.*noted, not red' }).Count -eq 1)
+Case 'C-4.2' 'a machine without the method''s folder: a note on the copies'' line, the gate still green' ($gn.code -eq 0 -and (Get-Last $gn.lines) -eq 'green' -and @($gn.lines | Where-Object { $_ -match '^note\s+method copies: method: no canonical folder' }).Count -eq 1)
 
 # The table and the three pages.
 $headLines = @((Read-Text (Join-Path $repo 'method\status_header.yaml')) -split "`n" | Where-Object { $_ -match '^#' })
@@ -192,14 +202,14 @@ Case 'C-4.5' 'the preview on a folder not there: one would write line a file, th
 Case 'C-4.5' 'the preview on a folder not there: the folder still not there' (-not (Test-Path -LiteralPath $c))
 $d = Join-Path $base 'd'
 [void] [IO.Directory]::CreateDirectory($d)
-[IO.File]::WriteAllText((Join-Path $d 'CLAUDE.md'), "# its own guide`n", $utf8)
+[IO.File]::WriteAllText((Join-Path $d 'AGENTS.md'), "# its own guide`n", $utf8)
 $dBefore = Get-Snapshot $d
 $rd = New-Project $d 'sample' @('-Preview')
-Case 'C-4.5' 'the preview on a folder with a file of its own: that file kept, the others would be written, nothing written, no git folder' ($rd.code -eq 0 -and $rd.lines -contains 'kept -> CLAUDE.md' -and @($rd.lines | Where-Object { $_ -match '^would write -> ' }).Count -eq ($expected.Count - 1) -and (($dBefore -join "`n") -ceq ((Get-Snapshot $d '') -join "`n")) -and -not (Test-Path -LiteralPath (Join-Path $d '.git')))
+Case 'C-4.5' 'the preview on a folder with a file of its own: that file kept, the others would be written, nothing written, no git folder' ($rd.code -eq 0 -and $rd.lines -contains 'kept -> AGENTS.md' -and @($rd.lines | Where-Object { $_ -match '^would write -> ' }).Count -eq ($expected.Count - 1) -and (($dBefore -join "`n") -ceq ((Get-Snapshot $d '') -join "`n")) -and -not (Test-Path -LiteralPath (Join-Path $d '.git')))
 
 # ---- box and source: nothing outside the folder, the templates read at run time ----
 $source = Join-Path $base 'source\method'
-foreach ($dir in 'method', 'start\new-project.ps1', 'start\project', 'claude-code\hooks', 'claude-code\skills\feedback\scripts') {
+foreach ($dir in 'method', 'start\new-project.ps1', 'start\project') {
     [void] [IO.Directory]::CreateDirectory((Split-Path -Parent (Join-Path $source $dir)))
     Copy-Item -LiteralPath (Join-Path $repo $dir) -Destination (Join-Path $source $dir) -Recurse -Force
 }

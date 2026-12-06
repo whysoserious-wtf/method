@@ -27,7 +27,7 @@
     silent for the session, a builder's edits included. The script itself is in the ask list on both shells: every run is
     the owner's yes. The markers live under %LOCALAPPDATA%\method-grants\asks, a folder the shell
     hook and the edit guard refuse to write, and die with the session, as a yes's do.
-    Run by the agent on the owner's yes at a pass's launch (claude-code/skills/open/builders.md).
+    Run by the agent on the owner's yes at a pass's launch (claude-code/skills/method/builders.md).
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File <the repository>/claude-code/hooks/grant.ps1 -Kinds "PowerShell git status @ method","PowerShell cargo test @ app"

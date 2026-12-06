@@ -24,7 +24,7 @@
     the asks log of that folder takes it ($env:COMPUTERNAME); -Out <file> for another place.
     Writes that file, and usage.ps1's files under target/spend-record/; nothing else.
 
-    Run: powershell -NoProfile -ExecutionPolicy Bypass -File page/spend_record.ps1 [-Out <file>] [-Today <yyyy-MM-dd>]
+    Run: powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/tokens/spend_record.ps1 [-Out <file>] [-Today <yyyy-MM-dd>]
     -Today: the day taken as today (the cases name it); empty, the machine's date.
 
     Prints usage.ps1's warnings, then one line: "spend record: <n> day(s) added -> <file>".
@@ -34,7 +34,8 @@
 param([string] $Out = '', [string] $Today = '')
 $ErrorActionPreference = 'Stop'
 $inv = [Globalization.CultureInfo]::InvariantCulture
-$root = Split-Path -Parent $PSScriptRoot
+# The script sits in claude-code/tokens/: the repository is two levels up.
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 
 if ($Out) { $record = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out) }
 else { $record = Join-Path $root ('me\logs\spend-{0}.log' -f $env:COMPUTERNAME) }

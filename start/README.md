@@ -7,8 +7,8 @@ A way of working for a person who leads and an AI that builds: this folder is th
 ## The words
 
 - **The method**: the three pages of a part, the table, the gate and the pass, as the root `README.md` says them.
-- **A project on the method**: a repository with its table (`status.yaml`), the three pages at its root, a dev guide, its copies of the method's pieces and its own gate.
-- **The method's copies**: the pieces a project carries as they are in this repository (the contract spec, the review line, the table's header, the checks, the edit guard), compared by the project's gate.
+- **A project on the method**: a repository with its table (`status.yaml`), the three pages at its root, its agent's reading order (`AGENTS.md`), its copies of the method's pieces and its own gate.
+- **The method's copies**: the pieces a project carries as they are in this repository (the contract spec, the review line, the table's header, the checks), compared by the project's gate, which notes a copy that differs and is never red for it.
 
 ## What is in it
 
@@ -22,4 +22,4 @@ A way of working for a person who leads and an AI that builds: this folder is th
 1. Read `entry_point.md`: what the method is, and the first steps.
 2. Read `example-project/`, its `status.yaml` first, then one part's `README.md`, `CONTRACT.md`, `VALIDATION.md`.
 3. Start a project of your own: `powershell -NoProfile -ExecutionPolicy Bypass -File start/new-project.ps1 -Path <folder> -Name <name>`, then its gate, `powershell -NoProfile -ExecutionPolicy Bypass -File <folder>/scripts/verify.ps1`, ends on `green`.
-4. With Claude Code: `claude-code/install/sync-claude.ps1` puts the lists, the guards and the skills on the machine (the steps are section 6 of `../claude-code/README.md`); `METHOD_REPO`, an environment variable, names your clone for a project's copies check when the clone is not at its default place.
+4. For one agent's tool, that tool's own step: for Claude Code, `../claude-code/README.md`. `METHOD_REPO`, an environment variable, names your clone for a project's copies check when the clone is not at its default place.

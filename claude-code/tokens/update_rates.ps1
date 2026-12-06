@@ -26,8 +26,8 @@
     The last usage run's JSON, for its unpriced ids. Default: target/usage.json of this repository.
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File page/update_rates.ps1
-    powershell -NoProfile -ExecutionPolicy Bypass -File page/update_rates.ps1 -Write
+    powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/tokens/update_rates.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/tokens/update_rates.ps1 -Write
 
 .NOTES
     Windows PowerShell 5.1 compatible. One download: the pricing page. Exit 0 read (and written), 1 refused.
@@ -47,7 +47,7 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 function FullOf([string] $p) { return $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($p) }
 if ($From) { $From = FullOf $From }
 if ($RatesFile) { $RatesFile = FullOf $RatesFile } else { $RatesFile = Join-Path $PSScriptRoot 'rates.ps1' }
-if ($Usage) { $Usage = FullOf $Usage } else { $Usage = Join-Path (Split-Path -Parent $PSScriptRoot) 'target/usage.json' }
+if ($Usage) { $Usage = FullOf $Usage } else { $Usage = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'target/usage.json' }
 $beginMark = '# -- the rates: update_rates.ps1 writes from here to the end line; a change by hand here is lost at its next write --'
 $endMark = '# -- the rates: end --'
 $kinds = @('input', 'cache_write', 'cache_write_5m', 'cache_read', 'output')

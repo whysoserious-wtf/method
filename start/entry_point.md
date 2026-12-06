@@ -22,9 +22,9 @@ It is a template repository under the MIT license (`../LICENSE`): "Use this temp
 1. **Get your copy.** On the method's repository, "Use this template", keep the new repository private, and clone it into any folder.
 2. **Read the format.** `../method/contract_spec.md` is the method on one page: how a part's README, CONTRACT and VALIDATION are written.
 3. **Look at a project that follows it.** `example-project/` is a made-up unit converter: two parts with their three pages, its table (`example-project/status.yaml`) and its gate.
-4. **Start your own.** In a terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File <your clone>/start/new-project.ps1 -Path <folder> -Name <name>`; it makes the table, the three pages of a first part from the templates, the copies of the method's pieces and a gate.
+4. **Start your own.** In a terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File <your clone>/start/new-project.ps1 -Path <folder> -Name <name>`; it makes the table, the three pages of a first part from the templates, the agent's reading order (`AGENTS.md`), the copies of the method's pieces and a gate.
 5. **Run the gate.** One command, green or red: `powershell -NoProfile -ExecutionPolicy Bypass -File <folder>/scripts/verify.ps1`. Nothing is kept while it is red.
-6. **Give the agent its rules.** The method does not depend on one assistant. For Claude Code, the lists, the guards and the skills are ready in `../claude-code/`, and `../claude-code/README.md` says what they do and how to install them. Another tool needs its own.
+6. **Give the agent its rules.** The method does not depend on one assistant. Another tool needs its own; for Claude Code, see `../claude-code/README.md`. Claude Code is added to a project by its own step, `../claude-code/install/add-to-project.ps1`.
 
 ## What to read next
 

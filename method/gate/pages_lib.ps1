@@ -16,8 +16,9 @@
     page's folder, its project's root (the nearest folder above it holding a status.yaml, up to <top>) and <top>;
     it counts as a path of the repository only when its first folder is one of the project's root or of <top>
     (a project's `scripts/` named from another project is not). Not read as a path: a placeholder, a pattern, a
-    folder of a machine, a command without -File, a word; what is made at run time (`target/`); a project's own
-    Claude Code settings; the page a user writes himself (`me/repositories.txt`).
+    folder of a machine, a command without -File, a word; what is made at run time (`target/`); the settings and
+    commands an agent's tool keeps in a project's own dot folder; the page a user writes himself
+    (`me/repositories.txt`).
 
 .NOTES
     Windows PowerShell 5.1. Reads only. The source stays ASCII.
@@ -74,7 +75,8 @@ function Get-PathOf([string] $Span) {
     if ($c -match '[<>*$%{}|?"'']' -or $c -match '^(~|/|-|https?:|[A-Za-z]:)' -or $c -notmatch '[\\/]') { return $null }
     $c = ($c -replace '(:\d+)+$', '' -replace '#.*$', '').TrimEnd(',', ';', ')', ':')
     if ($c.StartsWith('./')) { $c = $c.Substring(2) }
-    if ($c -match '(^|[\\/])target([\\/]|$)' -or $c -match '^\.claude[\\/](settings(\.local)?\.json|commands[\\/]?)$' -or $c -in @('me/repositories.txt')) { return $null }
+    # an agent's tool's own settings and commands, in a project's dot folder: made by that tool's step, never tracked here
+    if ($c -match '(^|[\\/])target([\\/]|$)' -or $c -match '^\.[A-Za-z][\w-]*[\\/](settings(\.local)?\.json|commands[\\/]?)$' -or $c -in @('me/repositories.txt')) { return $null }
     return $c
 }
 

@@ -10,11 +10,6 @@ This folder makes the project page: one file, `target/project_page.html`, that s
 |---|---|
 | `project_view.ps1` | the generator: reads the repository and writes the page and its data |
 | `project_page.html` | the template the generator fills: the style, and the script that draws each block |
-| `usage.ps1` | the first of the two token logs: the tokens of every message, by day → `target/usage.json` |
-| `passes.ps1` | the second token log: the tokens of each pass a sub-agent ran → `target/passes.json` |
-| `spend_record.ps1` | the spend record: one line a finished day of the machine's dollars, in all, by model, the main thread and its passes, appended to `me/logs/spend-<machine>.log`, a day never written twice; `test_spend_record.ps1` its cases |
-| `rates.ps1` | the API's prices, one table that both logs price with |
-| `update_rates.ps1` | brings those prices in from the public pricing page |
 | `areas.ps1` | the areas: the kinds of files the code chart counts apart (rust, front, docs, scripts…), and the files it never counts |
 | `test_page.ps1` | the tests, run by the gate |
 | `walk_sample.ps1` | the walk's own repository: a made-up sample under `target/walk-sample/`, the same at each run whatever the day, and its page; `-Open` opens it. The walk by hand reads and changes that sample only, never this repository |
@@ -28,7 +23,7 @@ From the repository root, after the gate (`method/gate/verify.ps1`) so the page 
 powershell -NoProfile -ExecutionPolicy Bypass -File page/project_view.ps1 -Json -Html -Open
 ```
 
-It runs the two token logs first and writes under `target/` only. `-NoTokens` reads their last result instead. `-Root <repository>` makes another repository's page; `-Out <folder>` writes the files there instead. The road file is `road.yaml` at the repository's root, else `docs/road.yaml`: the project's name (`name:`), the agent's (`agent:`, the agent without it), your moves, the pick, the steps, the kinds.
+It writes under `target/` only. When a token counter stands beside it (`claude-code/tokens/` from the root of the repository the generator sits in), it runs it first; `-NoTokens`, or no counter, reads the last `usage.json` and `passes.json` as they are. `-Root <repository>` makes another repository's page; `-Out <folder>` writes the files there instead. The road file is `road.yaml` at the repository's root, else `docs/road.yaml`: the project's name (`name:`), the agent's (`agent:`, the agent without it), your moves, the pick, the steps, the kinds.
 
 ## The page tells the truth and touches nothing
 
@@ -48,15 +43,7 @@ The rows of `status.yaml` are read one line each, a row in braces; a line that i
 
 ## The tokens and their prices
 
-`usage.ps1` reads every transcript of the machine (under `~/.claude/projects`, or the folder `CLAUDE_CONFIG_DIR` names) and writes the day's tokens and dollars; `passes.ps1` writes each pass, priced from its own transcript. Both price with `rates.ps1`, a cache write by its kind. `usage.ps1` also writes this project's messages by the minute, from which `project_view.ps1` cuts the sessions at an hour's pause and gives each its subject from the road file's `sessions:`. The trap: when a log fails, the page keeps its last figures and says their day.
-
-### Update the prices
-
-```
-powershell -NoProfile -ExecutionPolicy Bypass -File page/update_rates.ps1
-```
-
-It reads the public pricing page (`platform.claude.com/docs/en/about-claude/pricing.md`, its table "Model pricing") and says, a model a line, what would change. It writes nothing. With `-Write` it rewrites the table of `rates.ps1`, whole or not at all; a page it cannot read whole is refused and the file left as it was. Then copy `rates.ps1` again into the extension's `media/page/`.
+The page counts no token: it reads `target/usage.json` (the day's tokens and dollars, each row this project's or not, a pass's or the thread's, and this project's messages by the minute) and `target/passes.json` (each pass, priced), and draws them. From the minutes `project_view.ps1` cuts the sessions at an hour's pause and gives each its subject from the road file's `sessions:`. The two files are written by a counter; for Claude Code it is `claude-code/tokens/`, with its own three pages, prices and spend record. The trap: when the counter fails, the page keeps its last figures and says their day.
 
 ## The screens
 
@@ -78,15 +65,15 @@ For whoever repairs these scripts, a person or an agent.
 | a page "changed" though you read it | its text changed since your mark, or it holds an answer to a note of yours | the extension's what-changed view |
 | a contract in "a promise changed" | a line starting `- **C-` differs from the one you marked | the same view, on that clause |
 | a step "to run again" | you walked it and it was good; then the step's words were edited; the good run was for the old words | the run log's date, against the step's last change |
-| no tokens for a project | its transcripts are found by its folder's name under `~/.claude/projects/`, or under `CLAUDE_CONFIG_DIR` when it is set | that folder |
+| no tokens for a project | `usage.json` holds no row of it, or there is no counter beside the page | `target/usage.json`, then the counter's own page (`claude-code/tokens/README.md`) |
 | "the review check is not here", every page "unknown" | the generator runs only its own check: `check_reviews.ps1` beside it, else `method/checks/` of its repository | that file |
-| "the token logs could not be read" over the tokens | `usage.ps1` or `passes.ps1` failed; the figures are of the day named | the generator's output, then run the log alone |
+| "the token logs could not be read" over the tokens | the counter beside the page failed; the figures are of the day named | the generator's output, then run the counter alone |
 | "1 row of the table could not be read: line 14" | that line of `status.yaml` is not one row in braces | that line |
 | a page or a row "outside the repository" | a `pick:` entry or a row's `path` leads out of the folder read; it is never read | the road file, the table |
 | a step "verdict unknown" | its run log's verdict starts with a word the page does not know | the run log's row |
 | a kind of files missing from the code chart | the kinds are the road file's `areas:`, else the default list; `page_hide_kinds` and `page_hide_paths` hide some | the road file |
 | no refresh icon in the head | it shows only inside the extension, never in a browser | — |
 | the extension shows an older page than the browser | the extension carries its own copy of seven of these files and of the review check | copy them again into its `media/page/`, repackage |
-| a slow build | about 8 s for the generator alone here, 22 s with the two token logs | `-NoTokens` skips the logs |
+| a slow build | about 8 s for the generator alone here, 22 s with the token counter | `-NoTokens` skips the counter |
 
 What it promises: `CONTRACT.md`. How to see it: `VALIDATION.md`.

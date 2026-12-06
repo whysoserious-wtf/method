@@ -6,8 +6,9 @@
     $env:LORISSE_REPO, the setting's old name, read with one line saying so; else C:\software\method).
     Each is compared with the project's copy, line endings
     normalised: same, differs (+N -M lines: N only here, M only in the method), missing here,
-    missing in the method. For status.yaml only the comment lines before `parts:` count.
-    A report, never a failure: exit 0 always. Called by scripts/verify.ps1 with -Summary.
+    missing in the method. For status.yaml only the comment lines before `parts:` count. The edit guard
+    is compared only when the project holds its copy (scripts/hooks/guard_edits.ps1).
+    A report, never a failure: exit 0 always. Called by scripts/verify.ps1, whose line for it is a note.
 .EXAMPLE
     .\scripts\check_method.ps1 -Summary
 #>
@@ -38,15 +39,19 @@ if (Test-Path -LiteralPath $readme) {
     if ($found.Success) { $revision = $found.Groups[1].Value }
 }
 
-# Canonical file under method/ (the guard under claude-code/hooks/, beside it) -> the project's copy.
+# Canonical file under method/ -> the project's copy. The edit guard a tool's step copies into a project
+# (claude-code/hooks/, beside method/) is paired only when the project holds that copy: a project without it
+# gets no row for it.
 $pairs = [ordered]@{
     'contract_spec.md'      = 'docs/contract_spec.md'
     'review_line.md'        = 'docs/review_line.md'
     'checks/check_reviews.ps1'  = 'scripts/check_reviews.ps1'
     'checks/check_comments.ps1' = 'scripts/check_comments.ps1'
-    '../claude-code/hooks/guard_edits.ps1' = 'scripts/hooks/guard_edits.ps1'
     'checks/check_method.ps1'   = 'scripts/check_method.ps1'
     'status_header.yaml'    = 'status.yaml'
+}
+if (Test-Path -LiteralPath (Join-Path $root 'scripts/hooks/guard_edits.ps1') -PathType Leaf) {
+    $pairs['../claude-code/hooks/guard_edits.ps1'] = 'scripts/hooks/guard_edits.ps1'
 }
 
 # A file's lines, LF only; for a status table, its comment lines at column 0 (the head above the

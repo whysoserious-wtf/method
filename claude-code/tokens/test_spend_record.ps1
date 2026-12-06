@@ -11,10 +11,11 @@
     "spend record: n of m cases failed". Exit code 0 when green, 1 otherwise.
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File page/test_spend_record.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/tokens/test_spend_record.ps1
 #>
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+# The script sits in claude-code/tokens/: the repository is two levels up.
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $base = Join-Path $root 'target\spend-test'
 if (Test-Path -LiteralPath $base) { Remove-Item -LiteralPath $base -Recurse -Force }
 New-Item -ItemType Directory -Path $base | Out-Null
@@ -98,9 +99,9 @@ try {
 
     # without -Out, the record is me/logs/spend-<machine>.log of the repository the script sits in (a copy here)
     $copy = Join-Path $base 'repo'
-    New-Item -ItemType Directory -Path (Join-Path $copy 'page') -Force | Out-Null
-    foreach ($f in 'spend_record.ps1', 'usage.ps1', 'rates.ps1') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination (Join-Path $copy ('page\' + $f)) }
-    $r = RunOf (Join-Path $copy 'page\spend_record.ps1') @('-Today', '2026-01-13')
+    New-Item -ItemType Directory -Path (Join-Path $copy 'claude-code\tokens') -Force | Out-Null
+    foreach ($f in 'spend_record.ps1', 'usage.ps1', 'rates.ps1') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination (Join-Path $copy ('claude-code\tokens\' + $f)) }
+    $r = RunOf (Join-Path $copy 'claude-code\tokens\spend_record.ps1') @('-Today', '2026-01-13')
     $default = Join-Path $copy ('me\logs\spend-{0}.log' -f $env:COMPUTERNAME)
     Check 'without -Out the record is me/logs/spend-<machine>.log of the repository the script sits in' (($r.Code -eq 0) -and ((LinesOf $default).Count -eq 3) -and (@($r.Said | Where-Object { $_ -ceq ('spend record: 3 days added -> ' + $default) }).Count -eq 1)) ($r.Said -join ' / ')
 } finally {

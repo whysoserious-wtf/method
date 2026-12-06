@@ -46,20 +46,20 @@ For the gate, which checks that each promise of the contract has one row here an
 
 | Clause | Automated | By hand |
 |---|---|---|
-| C-4.1 | the gate's step 15: 2 cases · output (the `not-json` copy's own lint: exit 1, the one line `settings: not valid JSON: …`, nothing else red) | H-2 |
-| C-4.2 | the gate's step 15: 3 cases · output (the `one-shell` copy: both rules in the lists it was made from; its own lint exits 1; the one line `ask: Bash(node *) has no twin PowerShell(node *)`, nothing else red) | H-3 |
-| C-4.3 | the gate's step 2 (the wired lines count among the checks) | H-1 |
-| C-4.4 | the gate's step 2; the gate's step 11 (the data folders' value cut, then a data folder named in no deny list, in a copy: the install fails, the lint names it) | H-1 |
-| C-4.5 | the gate's step 2 | H-1, H-2 |
-| C-4.6 | the gate's step 2 | H-1 |
-| C-4.7 | the gate's step 2 (one check per shell rule of the allow and ask lists) | H-1, H-5 |
-| C-4.8 | the gate's step 2 (one check per script an allow rule names) | H-1, H-5 |
-| C-4.9 | the gate's step 2 (one check per shell rule of the allow list) | H-1, H-4 |
-| C-4.10 | the gate's step 2 (one check per row) | H-1 |
-| C-4.11 | the gate's step 2 (one check per everyday call, its verdict let through, asked or refused) | H-1, H-4 |
-| C-4.12 | the gate's step 2 (the source names no folder; one twin check per rule naming a skill's script; one check per script under `claude-code/skills/`; the everyday calls written for the checkout); the gate's step 11 (the install from this repository and from a copy in a folder with a space, each lint green on what it writes; a skill's script rule cut from the user skills folder, then from the repository: each time the lint names the rule left alone and its missing twin) | H-1 |
-| C-4.13 | the gate's step 2: 16 checks · the check tried on rules made for it (6 caught, each install by its prefix and by a wider rule; 2 builds left alone), each install an ask rule on both shells (3), the everyday installs asked (5); plus one check per shell rule of the allow list | H-1 |
-| C-4.14 | the gate's step 15: 21 cases · writes (5: the sample made twice, the same files and bytes, its last line the folder, the four copies there, the green one holding the lists to the byte), output (10: each copy's own lint as the walk types it, from the repository's root; the green one exit 0 and its one green line; each broken one exit 1 and only the findings read off its own lists, the wide rule's own line and each everyday call it moves), refused (6: its folder a junction, its target a junction with a folder there and without: refused each time, nothing removed or written through it) | H-1 to H-4 |
+| C-4.1 | the gate's lists walk step: 2 cases · output (the `not-json` copy's own lint: exit 1, the one line `settings: not valid JSON: …`, nothing else red) | H-2 |
+| C-4.2 | the gate's lists walk step: 3 cases · output (the `one-shell` copy: both rules in the lists it was made from; its own lint exits 1; the one line `ask: Bash(node *) has no twin PowerShell(node *)`, nothing else red) | H-3 |
+| C-4.3 | the gate's settings lint step (the wired lines count among the checks) | H-1 |
+| C-4.4 | the gate's settings lint step; the gate's install step (the data folders' value cut, then a data folder named in no deny list, in a copy: the install fails, the lint names it) | H-1 |
+| C-4.5 | the gate's settings lint step | H-1, H-2 |
+| C-4.6 | the gate's settings lint step | H-1 |
+| C-4.7 | the gate's settings lint step (one check per shell rule of the allow and ask lists) | H-1, H-5 |
+| C-4.8 | the gate's settings lint step (one check per script an allow rule names) | H-1, H-5 |
+| C-4.9 | the gate's settings lint step (one check per shell rule of the allow list) | H-1, H-4 |
+| C-4.10 | the gate's settings lint step (one check per row) | H-1 |
+| C-4.11 | the gate's settings lint step (one check per everyday call, its verdict let through, asked or refused) | H-1, H-4 |
+| C-4.12 | the gate's settings lint step (the source names no folder; one twin check per rule naming a skill's script; one check per script under `claude-code/skills/`; the everyday calls written for the checkout); the gate's install step (the install from this repository and from a copy in a folder with a space, each lint green on what it writes; a skill's script rule cut from the user skills folder, then from the repository: each time the lint names the rule left alone and its missing twin) | H-1 |
+| C-4.13 | the gate's settings lint step: 16 checks · the check tried on rules made for it (6 caught, each install by its prefix and by a wider rule; 2 builds left alone), each install an ask rule on both shells (3), the everyday installs asked (5); plus one check per shell rule of the allow list | H-1 |
+| C-4.14 | the gate's lists walk step: 21 cases · writes (5: the sample made twice, the same files and bytes, its last line the folder, the four copies there, the green one holding the lists to the byte), output (10: each copy's own lint as the walk types it, from the repository's root; the green one exit 0 and its one green line; each broken one exit 1 and only the findings read off its own lists, the wide rule's own line and each everyday call it moves), refused (6: its folder a junction, its target a junction with a folder there and without: refused each time, nothing removed or written through it) | H-1 to H-4 |
 
 ## Run log
 

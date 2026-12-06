@@ -21,7 +21,7 @@ remove`, `git branch -d`, never forced): a worktree left behind is a folder nobo
 
 Each worktree builds in its own `target/`. What a project's worktree needs besides (a junction
 to drop before the remove, a build folder never shared) is the project's own rule, in its
-`CLAUDE.md`, not here.
+`AGENTS.md`, not here.
 
 ## The brief's shape
 

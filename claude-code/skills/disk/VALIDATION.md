@@ -28,6 +28,7 @@ This part is validated two ways:
   1. In a Claude Code session, type `/disk`.
      - See: the script's two tables as it prints them, one row a folder with its size and what a prune does to it, the line `prune would free about` and a size, then one line a repository.
   2. Type `/disk prune`.
+     - See: a permission prompt naming `prune.ps1`. Say yes.
      - See: the tables again, then the `Pruning...` lines and one line saying what was freed.
   3. Look at your user folder.
      - See: `.rustup` and `.cargo\bin` there, and the `node_modules` of each repository.

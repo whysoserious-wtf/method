@@ -1,6 +1,6 @@
 # page — the project page
 
-> written by the agent 2026-11-04 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-04 · reviewed by the owner: not yet
 
 This folder makes the project page: one file, `target/project_page.html`, that shows where a repository stands. You open it in a browser or in the extension's tab. One script reads the repository and writes the page; the page itself counts nothing, it draws what the script counted. It runs nothing of the repository it reads. On the public copy (`-Public`) every personal name is replaced by the placeholders of the data file `-NamesFile` names before anything is written (no file named, none applies); your own page keeps the words as they are.
 

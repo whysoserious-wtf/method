@@ -1,6 +1,6 @@
 # lists — permissions: how a call is judged, in order
 
-> written by the agent 2026-10-23 · reviewed by the owner: not yet
+> written by Lorisse 2026-10-23 · reviewed by the owner: not yet
 
 Every tool call an agent makes (a shell command, a file edit, a read, a fetch) goes through the same gate, on every machine. The layers are read top to bottom, the shell hook first; the first that speaks decides. These lists are your own rules, a file you edit; the way of working that applies them, the same for everyone, is `method/`.
 

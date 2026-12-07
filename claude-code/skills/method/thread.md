@@ -1,6 +1,6 @@
 # While the thread lives: the notes, the shell, the tour
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-10 · reviewed by the owner: not yet
 
 Read once before the first edit, commit or script of a session. What the open needs is in
 `SKILL.md`; this page is the rules that hold for the rest of the session.

@@ -1,6 +1,6 @@
 # method — contract
 
-> written by the agent 2026-11-04 · reviewed by the owner: 2026-12-05, ok
+> written by Lorisse 2026-11-04 · reviewed by the owner: 2026-12-05, ok
 
 Covers the copies check, this repository's gate, the checks that keep the pages true, the comment rule, the review line and the review report; the hooks have their own contract (`claude-code/hooks/CONTRACT.md`).
 

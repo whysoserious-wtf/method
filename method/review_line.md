@@ -1,6 +1,6 @@
 # The review line
 
-> written by Claude (Opus 5.5) 2026-10-22 · reviewed by the owner: 2026-11-28, ok
+> written by Lorisse 2026-10-22 · reviewed by the owner: 2026-11-28, ok
 
 The line under a document's title that says who wrote it and whether the owner has read it.
 
@@ -16,7 +16,7 @@ The line holds two things only: who wrote the page and when, and the owner's rea
 
 | Field | Rule |
 |---|---|
-| `written by <who> <date>` | the author (the owner, or the agent with its model) and the date of the first writing |
+| `written by <who> <date>` | the author (the owner, or the agent by the name it works under, whichever model typed the page) and the date of the first writing |
 | `reviewed by the owner: <date>` | the date of his last read, or `not yet`; then his mark after a comma, if any. The date and the mark are the owner's act: he writes them by hand or with the reader he uses, or the agent writes the date for him from his read mark (`// read` as the page's last line, or his read in his app). An agent never dates a page on its own: what it writes is `not yet`, whoever committed the page |
 | Position | a blockquote among the first eight lines, normally the line after the title; after the front matter when the file has one |
 | Separator | ` · ` (a middle dot between spaces) |

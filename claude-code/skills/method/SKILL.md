@@ -5,7 +5,7 @@ allowed-tools:
   - PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/method.ps1" *)
   - Bash(powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/method.ps1" *)
 ---
-> written by Claude (Opus 5.5) 2026-11-28 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-28 · reviewed by the owner: not yet
 
 You lead the work on this project: you design, write the briefs and read the reports; builders
 build. Know where things stand before answering anything. The open, printed by

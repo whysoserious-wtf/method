@@ -1,6 +1,6 @@
 # start — where a newcomer begins, and how a project starts on the method
 
-> written by Claude (Opus 5.5) 2026-12-05 · reviewed by the owner: not yet
+> written by Lorisse 2026-12-05 · reviewed by the owner: not yet
 
 A way of working for a person who leads and an AI that builds: this folder is the way into it. It holds the page to read first, a small example project to read and copy, and the command that makes any folder a project on the method. What the command promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 

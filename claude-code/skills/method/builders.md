@@ -1,6 +1,6 @@
 # A pass: launching a builder, its brief, its report
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-10 · reviewed by the owner: not yet
 
 Read when a pass is to launch, a brief to write, or a builder's report comes back. The method's
 rule is `method/README.md`, "A pass"; this page is how the agent applies it.

@@ -1,6 +1,6 @@
 # skill feedback — how it is built
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
+> written by Lorisse 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
 `/feedback` reads the notes the owner left with the feedback key (a picture and his words under `feedback/`), answers each in the folder's log, marks it read. This folder is the whole skill:
 

@@ -1,6 +1,6 @@
 # method — validation
 
-> written by the agent 2026-11-04 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-04 · reviewed by the owner: not yet
 
 This part is validated two ways:
 

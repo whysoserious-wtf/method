@@ -1,6 +1,6 @@
 # skill asks — how it is built
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
+> written by Lorisse 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
 `/asks` reads the log of the permission prompts, groups them by kind, says why each prompted and proposes a rule per kind. This folder is the whole skill:
 

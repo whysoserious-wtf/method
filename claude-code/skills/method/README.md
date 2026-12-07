@@ -1,6 +1,6 @@
 # skill method — the start of a session, in one call
 
-> written by Claude (Opus 5.5) 2026-11-28 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-28 · reviewed by the owner: not yet
 
 `/method`, typed in Claude Code in any folder, prints what a session on a project of the method needs at its start, so the agent that leads the work knows where things stand before it answers. It reads the project, and nothing an agent keeps of its own. The owner calls it; nothing else does.
 What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.

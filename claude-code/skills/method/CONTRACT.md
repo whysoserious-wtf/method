@@ -1,6 +1,6 @@
 # skill method — contract
 
-> written by Claude (Opus 5.5) 2026-11-28 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-28 · reviewed by the owner: not yet
 
 ## 1. Role
 

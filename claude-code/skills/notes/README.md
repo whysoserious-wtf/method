@@ -1,6 +1,6 @@
 # skill notes — how it is built
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
+> written by Lorisse 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
 `/notes` acts on the owner's notes in the documents of the repository it is typed in: the `// ` lines, the `// ok` under an answer, a `// read` left at a page's end. This folder is the whole skill:
 

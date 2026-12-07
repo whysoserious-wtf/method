@@ -1,6 +1,6 @@
 # tokens — Claude Code's token counter
 
-> written by Claude (Opus 5.5) 2026-12-06 · reviewed by the owner: not yet
+> written by Lorisse 2026-12-06 · reviewed by the owner: not yet
 
 The scripts that read Claude Code's transcripts on this machine and write what this project's threads and passes ate, priced at the API's list prices, as two files the project page shows (`target/usage.json`, `target/passes.json`); and the spend record, one line a finished day. The page runs `usage.ps1` and `passes.ps1` first when this folder stands beside it; `/method` runs `spend_record.ps1`.
 What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.

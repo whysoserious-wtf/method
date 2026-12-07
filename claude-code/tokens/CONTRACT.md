@@ -1,6 +1,6 @@
 # tokens — contract
 
-> written by Claude (Opus 5.5) 2026-12-06 · reviewed by the owner: not yet
+> written by Lorisse 2026-12-06 · reviewed by the owner: not yet
 
 ## 1. Role
 

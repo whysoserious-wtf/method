@@ -1,6 +1,6 @@
 # The skills, a walkthrough
 
-> written by the agent 2026-11-05 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-05 · reviewed by the owner: not yet
 
 A skill is what you type as `/<name>` in Claude Code: a page the agent then follows. Nothing runs by itself: a skill runs when you type it, in the folder you are in. Two of them, `/feedback` and `/asks`, the agent also picks on your plain words.
 

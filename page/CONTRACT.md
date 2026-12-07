@@ -1,6 +1,6 @@
 # page — contract
 
-> written by the agent 2026-11-20 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-20 · reviewed by the owner: not yet
 
 ## 1. Role
 

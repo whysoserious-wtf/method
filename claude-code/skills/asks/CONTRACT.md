@@ -1,6 +1,6 @@
 # skill asks — contract
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: 2026-11-28, ok
+> written by Lorisse 2026-11-10 · reviewed by the owner: 2026-11-28, ok
 
 ## 1. Role
 

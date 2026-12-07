@@ -1,6 +1,6 @@
 # claude-code/hooks
 
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-10 · reviewed by the owner: not yet
 
 The three hooks Claude Code runs around a tool call: the shell hook (`one_command.ps1`), the edit guard (`guard_edits.ps1`), the asks log (`asks.ps1`); their cases are `test_hooks.ps1`, their promises `CONTRACT.md`, their walk `VALIDATION.md`.
 

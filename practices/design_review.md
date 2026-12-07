@@ -1,6 +1,6 @@
 # The canvas review
 
-> written by the agent 2026-11-05 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-05 · reviewed by the owner: not yet
 
 How a screen or a page is designed with the owner before it is built. It is a standard of the owner's stack: no screen or page is built without a round on the canvas first, and a standard he named is not a preference to re-ask.
 

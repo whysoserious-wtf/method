@@ -1,6 +1,6 @@
 # install — the setup on a machine, from this repository
 
-> written by the agent 2026-11-04 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-04 · reviewed by the owner: not yet
 
 The scripts that put this repository's setup where Claude Code reads it, on a machine and in a project of the method, on Windows PowerShell 5.1, and their cases. The repository is the source; nothing is copied back. The disk keeper is the `/disk` skill's, in its own folder (`../skills/disk/scripts/disk.ps1`).
 

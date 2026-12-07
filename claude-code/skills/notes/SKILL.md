@@ -3,7 +3,7 @@ name: notes
 description: "Check the owner's notes and okays in the documents, answer each, act"
 disable-model-invocation: true
 ---
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-10 · reviewed by the owner: not yet
 
 The owner annotates a document in the file itself: a `// ` line outside a code fence is a
 note, `// ok` under an answer is his go. His read of a page is its review line: the date and

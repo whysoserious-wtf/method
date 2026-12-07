@@ -1,6 +1,6 @@
 # claude-code — the method under Claude Code
 
-> written by the agent 2026-10-25 · reviewed by the owner: not yet
+> written by Lorisse 2026-10-25 · reviewed by the owner: not yet
 
 The method asks an agent to work under rules it cannot bend. This folder is those rules made real for one tool, Claude Code: the lists of what passes, asks or is refused, the guards the tool runs around every call, the skills, and the installer that puts them on a machine. The files named here are the law; this page only explains them: what runs, what is refused and why, and how to check it yourself. You do not click "yes" all day: what is safe runs, what is risky is refused before you see it, and the few things that must be asked are asked once.
 

@@ -3,7 +3,7 @@ name: asks
 description: "Read the asks log, group the prompts by kind, propose the rules; also run when the owner says 'the asks'"
 disable-model-invocation: false
 ---
-> written by Claude (Opus 5.5) 2026-11-10 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-10 · reviewed by the owner: not yet
 
 Typed as `/asks`, or picked by the agent when the owner says "the asks": the same run.
 

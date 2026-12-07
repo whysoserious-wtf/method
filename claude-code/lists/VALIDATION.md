@@ -17,7 +17,7 @@ This part is validated two ways:
 ## The lint, on the four copies
 
 - [ ] **H-1** The lists as they are pass the lint.
-  It proves C-4.3 to C-4.13: the hooks wired and blocking on their failure, the kinds never granted named on both sides, every shell rule in the form that matches, every allowed script on disk, no wide allow rule and none that installs, the layer's rows under `ask`, every everyday call with its verdict.
+  It proves C-4.3 to C-4.13 and C-4.15: the hooks wired and blocking on their failure, the kinds never granted named on both sides, every shell rule in the form that matches, the deny list's too, every allowed script on disk, no wide allow rule and none that installs, the layer's rows under `ask`, every everyday call with its verdict.
   1. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File target/lists-walk/green/claude-code/lists/check-settings.ps1`.
      - See: one line, `settings:`, a number, `checks green`.
 - [ ] **H-2** A file that does not parse is one finding.
@@ -60,6 +60,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.12 | the gate's settings lint step (the source names no folder; one twin check per rule naming a skill's script; one check per script under `claude-code/skills/`; the everyday calls written for the checkout); the gate's install step (the install from this repository and from a copy in a folder with a space, each lint green on what it writes; a skill's script rule cut from the user skills folder, then from the repository: each time the lint names the rule left alone and its missing twin) | H-1 |
 | C-4.13 | the gate's settings lint step: 16 checks · the check tried on rules made for it (6 caught, each install by its prefix and by a wider rule; 2 builds left alone), each install an ask rule on both shells (3), the everyday installs asked (5); plus one check per shell rule of the allow list | H-1 |
 | C-4.14 | the gate's lists walk step: 21 cases · writes (5: the sample made twice, the same files and bytes, its last line the folder, the four copies there, the green one holding the lists to the byte), output (10: each copy's own lint as the walk types it, from the repository's root; the green one exit 0 and its one green line; each broken one exit 1 and only the findings read off its own lists, the wide rule's own line and each everyday call it moves), refused (6: its folder a junction, its target a junction with a folder there and without: refused each time, nothing removed or written through it) | H-1 to H-4 |
+| C-4.15 | the gate's settings lint step: 6 checks · the check tried on rules made for it (4 dead rules caught: a star glued to `/`, to `C:\`, to `C:`, one in the middle of a path; 2 rules that fire left alone, an exact one and one ending on a space and a star); plus one check per shell rule of the deny list | H-1 |
 
 ## Run log
 

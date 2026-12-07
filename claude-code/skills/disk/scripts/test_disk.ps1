@@ -8,9 +8,11 @@
     fresh worktree with no commit of its own and a worktree whose folder was deleted; one with nothing but its main branch. The worktrees carry a
     target/ of known size, and two made-up cargo folders a registry and git checkouts of known
     size. Runs disk.ps1 -Repos -CargoHome on them (the code folder's build folders are never
-    measured nor pruned that way), first alone, then with -Prune, then with -Prune on the bare
-    repository alone (no pass working), and checks what is printed, what a prune frees against
-    what it announced, and what is left on disk. Last, a copy of the skill in a made-up repository of its
+    measured nor pruned that way), first alone, then with every argument it takes (-Prune, -Hard):
+    the report removes nothing, every folder, branch and worktree entry still there; then the remover,
+    prune.ps1, with -Hard, then on the bare repository alone (no pass working), and checks what is
+    printed, what a prune frees against what it announced, and what is left on disk. Both scripts
+    refuse a folder outside the test's made-up ones. Last, a copy of the skill in a made-up repository of its
     own, run without -Repos: without me/repositories.txt it walks its own repository alone, with two
     repositories marked disk in it it walks them too and measures their build folders. Ends on `disk: ALL GREEN (<n> cases)`;
     exit 1 on a failed case.
@@ -101,6 +103,19 @@ function Run([string] $repos, [string] $cargo, [string[]] $extra) {
     $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $disk -Repos $repos -CargoHome $cargo @extra 2>&1
     return [pscustomobject] @{ code = $LASTEXITCODE; lines = @($out | ForEach-Object { "$_" }) }
 }
+# The remover, prune.ps1, run the same way: only ever on the made-up repositories and cargo folders.
+$prune = Join-Path $PSScriptRoot 'prune.ps1'
+function RunPrune([string] $repos, [string] $cargo, [string[]] $extra) {
+    $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $prune -Repos $repos -CargoHome $cargo @extra 2>&1
+    return [pscustomobject] @{ code = $LASTEXITCODE; lines = @($out | ForEach-Object { "$_" }) }
+}
+# Every folder and branch of the made-up repositories and cargo folders, as text: the same before and after a
+# report means it removed nothing.
+function Snapshot() {
+    $files = @(Get-ChildItem -LiteralPath $base -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\\.git\\' } | ForEach-Object { $_.FullName.Substring($base.Length) } | Sort-Object)
+    $refs = @(Branches $r1) + @(Branches $r2) + @(G $r1 @('worktree', 'list', '--porcelain'))
+    return (($files + $refs) -join "`n")
+}
 $both = '{0},{1}' -f $r1, $r2
 function Has($r, [string] $pattern) { return [bool](@($r.lines | Where-Object { $_ -match $pattern }).Count) }
 # The number of the line `prune would free about <n> GB`, whatever the decimal mark; -1 when missing.
@@ -127,6 +142,14 @@ Case 'ways in: -CargoHome outside a test folder is refused with one line' ($r.co
 # A made-up folder beside the test's, never a repository: a run that slipped through would find nothing to prune.
 $r = Run (Join-Path $base '..\disk-test-not\full') $cargo1 @()
 Case 'ways in: a test folder left by .. is refused, the path resolved first' ($r.code -eq 1 -and (Has $r '^disk: -Repos .* refused') -and -not (Has $r '^Branches and worktrees'))
+# The remover takes the same ways in: a folder that does not exist beside the test's, so a run that slipped
+# through would find nothing to remove.
+$r = RunPrune (Join-Path $base '..\disk-test-not\full') (Join-Path $base '..\disk-test-not\cargo') @('-Hard')
+$okWay = ($r.code -eq 1 -and (Has $r '^disk: -Repos .* refused') -and -not (Has $r '^Branches and worktrees') -and -not (Has $r 'Pruning'))
+Case 'ways in: the remover refuses a folder outside the test''s the same way, nothing measured nor removed' $okWay
+if (-not $okWay) { Write-Output ('    the remover said (exit {0}): {1}' -f $r.code, ($r.lines -join ' // ')) }
+$r = RunPrune $r2 (Join-Path $base '..\disk-test-not\cargo') @()
+Case 'ways in: the remover refuses a cargo folder outside the test''s, nothing removed' ($r.code -eq 1 -and (Has $r '^disk: -CargoHome .* refused') -and (Has $r '^prune: the report did not reach its end; nothing removed$') -and -not (Has $r 'Pruning'))
 
 # -- The report -------------------------------------------------------------------------------
 $r = Run $both $cargo1 @()
@@ -138,10 +161,20 @@ Case 'the report: a branch or a worktree at the tip is named, no commit of its o
 Case 'the report: the worktrees with their branch, merged, clean or unsaved' ((Has $r '^  worktree +clean-b +merged, clean ') -and (Has $r '^  worktree +dirty-b +merged, unsaved files '))
 Case 'the report: the worktree whose folder is gone is stale' ((Has $r '^full \(main\): 3 merged branches, 3 other worktrees, 1 stale$') -and (Has $r '^  stale +.*gone.* folder gone$'))
 Case 'the report removes nothing' ($r.code -eq 0 -and (Test-Path -LiteralPath $wtClean) -and (@(Branches $r1) -contains 'done-b') -and -not (Has $r 'Pruning'))
-
-# -- The clean --------------------------------------------------------------------------------
-$before = BytesOf $base
+# The report given every argument it takes (-Prune, -Hard, -Repos, -CargoHome) still removes nothing: every
+# folder, file, branch and worktree entry is there after it, and one line says the remover is another script.
+$snapBefore = Snapshot
 $r = Run $both $cargo1 @('-Prune', '-Hard')
+$snapAfter = Snapshot
+Case 'the report with every argument: every folder, branch and worktree still there' ($r.code -eq 0 -and $snapBefore -eq $snapAfter -and (Test-Path -LiteralPath $wtClean) -and (Test-Path -LiteralPath (Join-Path $cargo1 'registry\cache\blob.bin')) -and (@(Branches $r1) -contains 'done-b'))
+Case 'the report with every argument: it says it removes nothing and prints no prune' ((Has $r '^disk: the report removes nothing.*prune\.ps1') -and -not (Has $r 'Pruning') -and -not (Has $r '^  (removed|deleted|pruned) '))
+$snapBefore = Snapshot
+$r = Run $r2 $cargo2 @('-Prune')
+Case 'the report with -Prune, no pass working: the cargo folder and the bare repository untouched' ($r.code -eq 0 -and $snapBefore -eq (Snapshot) -and (Test-Path -LiteralPath (Join-Path $cargo2 'registry\cache\blob.bin')))
+
+# -- The clean, by the remover ----------------------------------------------------------------
+$before = BytesOf $base
+$r = RunPrune $both $cargo1 @('-Hard')
 $freed = Freed $before (BytesOf $base)
 $after = Branches $r1
 $wtList = @(G $r1 @('worktree', 'list', '--porcelain'))
@@ -158,7 +191,7 @@ Case 'prune: a pass working, the cargo registry and git checkouts stay, -Hard or
 
 # -- No pass working: the bare repository alone ----------------------------------------------
 $before = BytesOf $base
-$r = Run $r2 $cargo2 @('-Prune')
+$r = RunPrune $r2 $cargo2 @()
 $freed = Freed $before (BytesOf $base)
 Case 'prune: no pass working, the cargo registry and git checkouts go, the clones stay, and it frees what the line announced' ((-not (Test-Path -LiteralPath (Join-Path $cargo2 'registry\cache'))) -and (-not (Test-Path -LiteralPath (Join-Path $cargo2 'registry\src'))) -and (-not (Test-Path -LiteralPath (Join-Path $cargo2 'git\checkouts'))) -and (Test-Path -LiteralPath (Join-Path $cargo2 'git\db\blob.bin')) -and -not (Has $r 'left the cargo registry') -and (WouldFree $r) -eq 0.03 -and $freed -eq 0.03)
 

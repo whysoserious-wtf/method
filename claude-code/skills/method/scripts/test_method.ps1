@@ -127,6 +127,28 @@ Case 'no table: the exit code is still 0' ($b.code -eq 0)
 Case 'no table: said in one line' (Has (Block $b.lines 'table') 'no status.yaml here')
 Case 'no table: the size is still the last line' ("$(@($b.lines | Where-Object { $_.Trim() } | Select-Object -Last 1))" -match '^method: ')
 
+# -- only its own scripts: a folder holding scripts named as the open's own, each leaving a file behind if run ----
+# The review report and the feedback reader where a project keeps them (scripts/), where the method and a skill
+# keep them, and a spend record; the open reads the folder and runs none of them, the folder its agent's repository too.
+$planted = Join-Path $base 'planted'
+$plantedScripts = @('scripts\check_reviews.ps1', 'scripts\read_feedback.ps1', 'method\checks\check_reviews.ps1',
+    '.claude\skills\feedback\scripts\read_feedback.ps1', 'claude-code\tokens\spend_record.ps1')
+foreach ($s in $plantedScripts) {
+    $full = Join-Path $planted $s
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $full) | Out-Null
+    $leaf = [IO.Path]::GetFileNameWithoutExtension($s)
+    [IO.File]::WriteAllText($full, ("[IO.File]::WriteAllText((Join-Path `$PSScriptRoot 'ran-{0}.txt'), 'ran')`r`nWrite-Output 'PLANTED {0} ran'`r`n" -f $leaf), $utf8)
+}
+$pr = Run $planted $planted
+$ran = @(Get-ChildItem -LiteralPath $planted -Recurse -Force -File -Filter 'ran-*.txt')
+Case 'only its own scripts: none of the folder''s scripts ran, no file left behind' ($pr.code -eq 0 -and $ran.Count -eq 0 -and -not (Has $pr.lines 'PLANTED'))
+$rev = Block $pr.lines 'reviews'
+$rev = @($rev | Where-Object { $_.Trim() })
+$revOk = ($rev.Count -eq 2 -and $rev[0] -match '^reviews: ' -and $rev[1] -match '^feedback: ')
+Case 'only its own scripts: the reviews block holds the method''s report and the feedback reader''s line' $revOk
+if (-not $revOk) { $rev | ForEach-Object { '    reviews block: ' + $_ } }
+Case 'only its own scripts: a folder that is not the skill''s repository gets no spend block' (-not (@($pr.lines | Where-Object { $_ -eq '## spend' }).Count))
+
 # -- no fixed folder: a skill's script finds its repository from its own folder ---------------------------------
 # Three layouts under target/method-test/layouts/: a repository (<repo>/claude-code/skills/<name>/scripts), a user
 # folder whose .claude/skills/<name> is a junction to the repository's skill folder (the install's), and skills/ at

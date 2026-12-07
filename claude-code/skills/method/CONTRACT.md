@@ -25,7 +25,7 @@ Windows PowerShell 5.1, git, Claude Code's skills. The repository this skill's f
 
 ## 4. The open
 
-We want the agent to know where the project stands before its first answer, from one call that never fails the command. The clauses: the blocks and their order (C-4.1), a pull that fails (C-4.2), the exit (C-4.3), the table and the state blocks (C-4.4), the reviews and the gate blocks (C-4.5), the last line (C-4.6), a clone in any folder (C-4.7), the repositories pulled (C-4.8).
+We want the agent to know where the project stands before its first answer, from one call that never fails the command. The clauses: the blocks and their order (C-4.1), a pull that fails (C-4.2), the exit (C-4.3), the table and the state blocks (C-4.4), the reviews and the gate blocks (C-4.5), the last line (C-4.6), a clone in any folder (C-4.7), the repositories pulled (C-4.8), only its own scripts run (C-4.9).
 
 - **C-4.1** The open prints its blocks in this order, each under its `## ` heading: pull, came in, table, state, reviews, gate; a repository that keeps a spend record gets its block before the gate.
 - **C-4.2** A pull that fails never aborts the call: it prints one line naming the repository and why, and the open goes on; a block that cannot be read says so in one line.
@@ -35,6 +35,7 @@ We want the agent to know where the project stands before its first answer, from
 - **C-4.6** The last line printed is the size, `method: <n> k bytes printed`.
 - **C-4.7** A clone in any folder runs with no line edited: a script finds the repository it belongs to from its own folder, directly, through the install's junction or from the plugin's `skills/`, and a folder in neither layout finds none. The open prints that repository's real folder on one line, `the repository: <folder>`.
 - **C-4.8** The open pulls the repository it belongs to and the repositories the owner lists to pull, no other; without the list, that repository alone.
+- **C-4.9** The skill runs only its own scripts and the method's: it reads the repository it is called in and runs nothing that repository holds.
 
 ## 5. Behaviour
 

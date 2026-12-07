@@ -46,9 +46,10 @@ The kinds: **output**, what it prints; **writes**, what it changes in a reposito
 | C-4.4 | — | H-3 |
 | C-4.5 | 3 cases · output and writes (the removed worktree's build folder in its row; the space freed equal to the line, with a pass working and without) | H-1, H-2 |
 | C-4.6 | 2 cases · output and writes (the line naming the working worktree; the registry kept with a pass working, "hard" too); the registry gone without one: the last case of C-4.5 | — |
-| C-4.7 | 3 cases · output (another set of repositories refused, another cargo folder refused, a test folder left by `..` refused; nothing measured) | — |
+| C-4.7 | 5 cases · output (another set of repositories refused, another cargo folder refused, a test folder left by `..` refused; nothing measured; the remover refusing a set of repositories and a cargo folder outside the test's the same way, nothing removed) | — |
 | C-4.8 | 5 cases · input, in the gate's method step (this folder's `scripts/repo_root.ps1` finds the repository directly, through a junction and from the plugin's `skills/`, none from a folder in neither layout; the pages name no drive-letter folder) | — |
 | C-4.9 | 2 cases · input and output (a copy of the skill in a made-up repository: no list, its own repository walked alone, no build folder; a list marking two repositories disk and one not: both walked with it, their build folders measured, the third left out) | — |
+| C-4.10 | 3 cases · writes and output (the report given every argument it takes, `-Prune` and `-Hard` among them: every folder, file, branch and worktree entry still there, one line naming the remover, no prune printed; the same with `-Prune` where no pass is working: the cargo folder untouched); the remover in the ask list on both shells and in no allow rule: the settings lint, `claude-code/lists/VALIDATION.md`; a yes to it never remembered: `claude-code/hooks/VALIDATION.md`, C-5.13 | — |
 | C-5.1 | 6 cases · output (the merged branches, the worktrees, the stale entry, the one line, the fresh branch; nothing removed) | H-1 |
 | C-5.2 | 1 case · writes (the merged branch deleted, the unmerged one left) | H-2 |
 | C-5.3 | 3 cases · writes (the clean worktree gone, the one with an unsaved file kept, the stale entry cleared) | H-2 |

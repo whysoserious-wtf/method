@@ -15,7 +15,8 @@
     pwsh, py ..., grant.ps1 itself); that reader missing, nothing is granted.
     The session: -Session, else $env:CLAUDE_SESSION_ID, else $env:CLAUDE_CODE_SESSION_ID (the id
     Claude Code sets in its shells, the one its hooks receive as session_id); none -> it says so and
-    exits 1, granting nothing. Refused, one line each, never written: a never-kind (the list
+    exits 1, granting nothing. Refused, one line each, never written: a kind whose call deletes, moves
+    or renames a file, or runs the disk skill's prune.ps1 (C-5.13, Get-OnceReason of the same reader); a never-kind (the list
     `$never` of asks.ps1, read from that file, and a kind naming a data folder of the lists'
     `env.METHOD_DATA_FOLDERS`, data_folders.ps1 beside it; the value absent: nothing granted, one
     line, exit 1), WebFetch, and an edit kind (Edit, Write, MultiEdit,
@@ -104,6 +105,14 @@ function Get-KindNever([string]$kind) {
     $tool = $Matches[1]; $words = $Matches[2].Trim()
     if ($words -match '^(powershell|pwsh)\s+([^-].*)$') { $words = '{0} -File {1}' -f $Matches[1], $Matches[2] }
     return (Get-NeverReason $words $tool)
+}
+# C-5.13: a kind whose call deletes, moves or renames a file (or runs the disk skill's prune.ps1) is asked every
+# time, none granted up front; read as Get-KindNever reads a kind, by the shell hook's Get-OnceReason.
+function Get-KindOnce([string]$kind) {
+    if ($kind -notmatch '^(Bash|PowerShell) (.+?)( @ .+)?$') { return '' }
+    $tool = $Matches[1]; $words = $Matches[2].Trim()
+    if ($words -match '^(powershell|pwsh)\s+([^-].*)$') { $words = '{0} -File {1}' -f $Matches[1], $Matches[2] }
+    try { return [string](Get-OnceReason $words $tool) } catch { return 'a kind the reader could not read' }
 }
 # The old form of a script's kind: its file name alone, no folder (C-5.2), unless the script stands at the
 # root of the repository the kind names: there its file name is its path from the root, the asks hook's kind.
@@ -203,6 +212,7 @@ foreach ($kind in $list) {
     if ($kind -match $never) { $why = 'a never-kind, prompted every time' }
     elseif ($neverWhy) { $why = ('a never-kind ({0}), prompted every time' -f $neverWhy) }
     elseif (Test-DataFolder $kind $dataFolders) { $why = 'a data folder, a never-kind, prompted every time' }
+    elseif ($onceWhy = Get-KindOnce $kind) { $why = ('{0}: asked every time, the owner''s yes covers that call only, none granted up front' -f $onceWhy) }
     elseif ($kind -match '^WebFetch\b') { $why = 'a fetch of the network, prompted every time' }
     elseif (Test-OldScriptKind $kind) { $why = 'a script is named by its path from the repository''s root, never by its file name alone: write it as `PowerShell powershell method/gate/verify.ps1 @ method`' }
     elseif ($kind -match '^(Edit|Write|MultiEdit|NotebookEdit) (.+)$') {

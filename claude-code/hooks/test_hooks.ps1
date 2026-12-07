@@ -315,6 +315,14 @@ Want 'C-6.13 near-miss: rd /s of a folder of a repository' 'silent' ('rd /s /q '
 Want 'C-6.13 near-miss: a folder of a repository through the pipe' 'silent' ('Get-ChildItem ' + $o + '/target/x | Remove-Item -Recurse -Force') 'PowerShell'
 Want 'C-6.13 near-miss: xargs rm without -r' 'silent' 'ls | xargs rm -f'
 Want 'C-6.13 near-miss: a delete of a root without -r' 'silent' 'Get-Item C:\x.txt | Remove-Item' 'PowerShell'
+# C-6.13: the spellings the deny list held with a star glued to a word (rules that never fired, gone from the
+# lists): the hook refuses each.
+Want 'C-6.13 rm -rf /*, a deny rule that never fired'  'deny' 'rm -rf /*'
+Want 'C-6.13 rm -rf ~/*, a deny rule that never fired' 'deny' 'rm -rf ~/*'
+Want 'C-6.13 rm -rf C:*, a deny rule that never fired' 'deny' 'rm -rf C:*'
+Want 'C-6.13 rm -rf c:*, a deny rule that never fired' 'deny' 'rm -rf c:*'
+Want 'C-6.13 rm -rf /c/*, a deny rule that never fired' 'deny' 'rm -rf /c/*'
+Want 'C-6.13 Remove-Item -Recurse -Force C:\*, a deny rule that never fired' 'deny' 'Remove-Item -Recurse -Force C:\*' 'PowerShell'
 
 # C-6.1: a program that runs text as a command, wherever a command starts, however its name is written.
 Want 'C-6.1 iex joined to the call operator' 'deny' '&iex x' 'PowerShell'
@@ -815,6 +823,17 @@ $broken = Join-Path $box 'broken'
 New-Item -ItemType Directory -Force -Path (Join-Path $broken 'status.yaml') | Out-Null
 $r = Send (Edit-Call (Join-Path $broken 'x.md')) $guard
 Check 'C-4.5 unreadable table' ($r.code -eq 2) 'wanted exit 2'
+# C-4.2, C-4.3 on this repository's own table, copied as it is into a made-up repository: the files of Claude
+# Code's half under no other row (its entry page) fall under the row `tool`, asked; the longest path still wins,
+# so the token counter's row keeps its own state, open.
+$tableCopy = Join-Path $box 'tablecopy'
+New-Item -ItemType Directory -Force -Path (Join-Path $tableCopy '.git') | Out-Null
+Copy-Item -LiteralPath (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'status.yaml') -Destination (Join-Path $tableCopy 'status.yaml')
+$sidT = $sid + '-table'
+$r = Send (Edit-CallIn (Join-Path $tableCopy 'claude-code\README.md') $sidT) $guard
+Check 'C-4.2 this repository''s table: an edit of claude-code/README.md asks, row tool' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"' -and $r.text -match 'row tool') ('wanted ask naming the row tool: ' + $r.text)
+$r = Send (Edit-CallIn (Join-Path $tableCopy 'claude-code\tokens\README.md') $sidT) $guard
+Check 'C-4.3 this repository''s table: an edit of claude-code/tokens/README.md is silent, the longest path winning' ($r.code -eq 0 -and -not $r.text) ('wanted silence: ' + $r.text)
 
 # -- The asks hook and grant.ps1, C-5.2 and C-5.7 --------------------------------------------
 $asks = Join-Path $hooksDir 'asks.ps1'
@@ -981,6 +1000,79 @@ Test-Refused 'C-5.7 the grant itself' 'PowerShell powershell claude-code/hooks/g
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $grantScript -Session $sid -Kinds 'Bash bash scripts/x.sh @ beta'
 Check 'C-5.7 near-miss: a script given to bash, granted' ($LASTEXITCODE -eq 0 -and "$out" -match '^granted') ('wanted granted: ' + "$out")
 
+# C-5.13: a call that deletes, moves or renames a file is asked every time, logged `ask` with the kind followed
+# by `once`; the owner's yes covers that call only, and none is granted up front.
+function Want-Once([string]$id, [string]$cmd, [string]$tool = 'PowerShell', [string]$cwd = $alpha) {
+    $out = Send-AskTool $cwd $tool @{ command = $cmd }
+    $line = Last-Line
+    Check $id (-not $out -and $line -match '^[^|]+\| ask \| [^|]+ \| [^|]+ once \|') ('wanted a prompt logged ask ... once: ' + $line)
+}
+function Want-NotOnce([string]$id, [string]$cmd, [string]$tool = 'PowerShell', [string]$cwd = $alpha) {
+    $out = Send-AskTool $cwd $tool @{ command = $cmd }
+    $line = Last-Line
+    Check $id (-not $out -and $line -match '\| ask \|' -and $line -notmatch ' once \|') ('wanted a prompt logged ask, not once: ' + $line)
+}
+Want-Once 'C-5.13 Remove-Item' 'Remove-Item x.txt'
+Want-Once 'C-5.13 the alias ri' 'ri x.txt'
+Want-Once 'C-5.13 the alias del' 'del x.txt'
+Want-Once 'C-5.13 the alias erase' 'erase x.txt'
+Want-Once 'C-5.13 the alias rd' 'rd emptyfolder'
+Want-Once 'C-5.13 the alias rmdir' 'rmdir emptyfolder'
+Want-Once 'C-5.13 rm, PowerShell' 'rm x.txt'
+Want-Once 'C-5.13 Move-Item' 'Move-Item a.txt b.txt'
+Want-Once 'C-5.13 the alias mi' 'mi a.txt b.txt'
+Want-Once 'C-5.13 the alias move' 'move a.txt b.txt'
+Want-Once 'C-5.13 mv, PowerShell' 'mv a.txt b.txt'
+Want-Once 'C-5.13 Rename-Item' 'Rename-Item a.txt b.txt'
+Want-Once 'C-5.13 the alias ren' 'ren a.txt b.txt'
+Want-Once 'C-5.13 the alias rni' 'rni a.txt b.txt'
+Want-Once 'C-5.13 rm, Bash' 'rm -f x.txt' 'Bash'
+Want-Once 'C-5.13 mv, Bash' 'mv a.txt b.txt' 'Bash'
+Want-Once 'C-5.13 unlink, Bash' 'unlink x.txt' 'Bash'
+Want-Once 'C-5.13 the name in quotes, Bash' '"rm" x.txt' 'Bash'
+Want-Once 'C-5.13 a backslash inside the name, Bash' 'r\m x.txt' 'Bash'
+Want-Once 'C-5.13 rm by its path, Bash' '/usr/bin/rm x.txt' 'Bash'
+Want-Once 'C-5.13 a backtick inside the name, PowerShell' 'Remove-It`em x.txt'
+Want-Once 'C-5.13 the module-qualified name' 'Microsoft.PowerShell.Management\Move-Item a.txt b.txt'
+Want-Once 'C-5.13 after the call operator' '& Remove-Item x.txt'
+Want-Once 'C-5.13 at the end of a pipe' 'Get-ChildItem *.tmp | Remove-Item'
+Want-Once 'C-5.13 git rm' ('git -C ' + $a_ + ' rm x.txt')
+Want-Once 'C-5.13 git mv' 'git mv a.txt b.txt'
+Want-Once 'C-5.13 git rm after --no-pager' 'git --no-pager rm --cached x.txt'
+Want-Once 'C-5.13 robocopy /MOV' 'robocopy a b /MOV'
+Want-Once 'C-5.13 robocopy /MIR by its path' 'C:/Windows/System32/robocopy.exe a b /MIR'
+Want-Once 'C-5.13 the disk skill''s prune.ps1 by -File' ('powershell -NoProfile -ExecutionPolicy Bypass -File ' + $a_ + '/claude-code/skills/disk/scripts/prune.ps1')
+Want-Once 'C-5.13 prune.ps1 run directly' ('& "' + $a_ + '/claude-code/skills/disk/scripts/prune.ps1" -Hard')
+Want-NotOnce 'C-5.13 near-miss: a read of a file named move' 'Get-Content move.txt'
+Want-NotOnce 'C-5.13 near-miss: rm as a word' 'Write-Output rm'
+Want-NotOnce 'C-5.13 near-miss: git log of a removed file' 'git log -- removed.txt'
+Want-NotOnce 'C-5.13 near-miss: robocopy that copies' 'robocopy a b /E'
+Want-NotOnce 'C-5.13 near-miss: a script named after the prune' ('powershell -NoProfile -ExecutionPolicy Bypass -File ' + $a_ + '/tools/prune_report.ps1')
+# A yes covers that call only: after it, the same call asks again, no marker written.
+$null = Send-AskTool $alpha 'PowerShell' @{ command = 'Remove-Item x.txt' } -Grant
+$again = Send-AskTool $alpha 'PowerShell' @{ command = 'Remove-Item x.txt' }
+$onceMarker = Join-Path $env:LOCALAPPDATA ('method-grants\asks\{0}-{1}' -f $sid, (Get-MarkerName 'PowerShell remove-item @ alpha'))
+$oncePending = Join-Path $env:LOCALAPPDATA ('method-grants\pending\{0}-{1}' -f $sid, (Get-MarkerName 'PowerShell remove-item @ alpha'))
+Check 'C-5.13 after a yes the same delete asks again' (-not $again -and (Last-Line) -match '\| ask \| alpha \| PowerShell remove-item @ alpha once \|') ('wanted a prompt again: ' + (Last-Line))
+Check 'C-5.13 no marker written, none pending' (-not (Test-Path -LiteralPath $onceMarker) -and -not (Test-Path -LiteralPath $oncePending)) 'wanted no marker and no pending file for the delete'
+# A kind granted for the start of the line never covers a delete at its end.
+$out = & powershell -NoProfile -ExecutionPolicy Bypass -File $grantScript -Session $sid -Kinds 'PowerShell get-childitem @ beta'
+Check 'C-5.13 near-miss: a listing granted up front' ($LASTEXITCODE -eq 0 -and "$out" -match '^granted') ('wanted granted: ' + "$out")
+$ran = Send-AskTool $beta 'PowerShell' @{ command = 'Get-ChildItem *.tmp' }
+$del = Send-AskTool $beta 'PowerShell' @{ command = 'Get-ChildItem *.tmp | Remove-Item' }
+Check 'C-5.13 a granted listing passes, the same listing piped into a delete asks' ($ran -match '"behavior":"allow"' -and -not $del -and (Last-Line) -match ' once \|') ('wanted the listing allowed and the delete asked: ' + (Last-Line))
+# None granted up front, one line each.
+Test-Refused 'C-5.13 grant: Remove-Item' 'PowerShell remove-item @ beta' 'asked every time'
+Test-Refused 'C-5.13 grant: Move-Item in capitals' 'PowerShell Move-Item @ beta' 'asked every time'
+Test-Refused 'C-5.13 grant: Rename-Item' 'PowerShell rename-item @ beta' 'asked every time'
+Test-Refused 'C-5.13 grant: rm, Bash' 'Bash rm @ beta' 'asked every time'
+Test-Refused 'C-5.13 grant: mv, Bash' 'Bash mv @ beta' 'asked every time'
+Test-Refused 'C-5.13 grant: del' 'PowerShell del @ beta' 'asked every time'
+Test-Refused 'C-5.13 grant: git rm' 'PowerShell git rm @ beta' 'asked every time'
+Test-Refused 'C-5.13 grant: git mv' 'PowerShell git mv @ beta' 'asked every time'
+Test-Refused 'C-5.13 grant: git clean' 'PowerShell git clean @ beta'
+Test-Refused 'C-5.13 grant: the disk skill''s prune.ps1' 'PowerShell powershell claude-code/skills/disk/scripts/prune.ps1 @ beta' 'asked every time'
+
 # C-5.9: a pass's worktree calling its copy of a script the lists let the repository run, the same bytes.
 # Under own/.claude/worktrees/: wt-copy (the listed scripts copied as they are, and one the lists do not
 # name), wt-diff (a listed script changed); own/target/wt-copy, the same files outside any worktree.
@@ -1087,6 +1179,10 @@ $out = Send-AskAs $alpha 'cmd /c dir' $asOther
 Check 'C-5.11 a never-kind by anyone else: prompts, logged never' (-not $out -and (Last-Line) -match '\| never \|') ('wanted never: ' + (Last-Line))
 $r = Send-Bytes (New-CallJson $sidB $alpha 'PowerShell' @{ command = 'git push origin main' } $asBuilder) $asks
 Check 'C-5.11 the real entry: a builder''s prompt refused' ($r.code -eq 0 -and $r.text -match '"behavior":"deny"' -and (Last-Line) -match '\| refused \|') ('wanted refused: ' + $r.text + ' / ' + (Last-Line))
+# C-5.13 with C-5.11: a builder's delete is refused, even on a kind granted for the start of its line.
+$null = & powershell -NoProfile -ExecutionPolicy Bypass -File $grantScript -Session $sidB -Kinds 'PowerShell get-childitem @ beta'
+$out = Send-AskAs $beta 'Get-ChildItem *.tmp | Remove-Item' $asBuilder
+Check 'C-5.13 a builder''s delete: refused, logged once' ("$out" -match '"behavior":"deny"' -and (Last-Line) -match '\| refused \| beta \| PowerShell get-childitem @ beta once \|') ('wanted refused, the kind followed by once: ' + "$out" + ' / ' + (Last-Line))
 
 # C-5.12: an edit kind of an ask row granted up front; the row then silent, a builder's edits included.
 function Edit-CallAs([string]$file, [string]$session, $who) { return (New-CallJson $session $own 'Edit' @{ file_path = $file } $who) }

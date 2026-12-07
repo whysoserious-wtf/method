@@ -1457,6 +1457,57 @@ function Get-NeverReason([string]$cmd, [string]$tool = 'Bash') {
     return ''
 }
 
+# C-5.13, for the asks hook and grant.ps1: why a call is asked every time, the owner's yes covering that call
+# only, or nothing. A call that deletes, moves or renames a file: the command by any of its names (rm, del,
+# erase, rd, rmdir, ri, Remove-Item, mv, move, mi, Move-Item, ren, rename, rni, Rename-Item, unlink), however
+# written (as C-6.13 reads a name: quotes, a backslash or a backtick inside it, a path, a module's name), in any
+# segment of a pipe, past a wrapper and inside the command cmd /c, bash -c or powershell -Command is handed;
+# robocopy given a flag that moves or deletes (/mov, /move, /purge, /mir); git rm, git mv, git clean, wherever
+# git's options sit; and a run of prune.ps1 (the disk skill's remover), by any path, as the program or by -File.
+$Removers = @('rm', 'del', 'erase', 'rd', 'rmdir', 'ri', 'remove-item', 'mv', 'move', 'mi', 'move-item', 'ren', 'rename', 'rni',
+    'rename-item', 'unlink')
+function Test-PruneName([string]$w) {
+    $f = $w.Replace('`', '').Trim().TrimStart('&').Replace('\', '/')
+    return (($f -split '/')[-1]).Equals('prune.ps1', [StringComparison]::OrdinalIgnoreCase)
+}
+function Get-OnceReason([string]$cmd, [string]$tool = 'Bash', [int]$depth = 0) {
+    $segs = @(Split-Pipeline $cmd $tool)
+    foreach ($g in $segs) {
+        $a = @($g.args)
+        if (-not $a.Count) { continue }
+        foreach ($argv in @(, $a) + @(, @(Get-InnerArgs $a $g.tool))) {
+            $argv = @($argv)
+            if (-not $argv.Count) { continue }
+            $forms = @(Get-ProgramForms $argv)
+            $hit = @($forms | Where-Object { $_ -in $Removers } | Select-Object -First 1)
+            if ($hit.Count) { return ('{0} deletes, moves or renames a file' -f $hit[0]) }
+            $rest = @(Get-Rest $argv)
+            if ($forms -contains 'robocopy' -and @($rest | Where-Object { [string]$_ -match '(?i)^[/-](mov|move|purge|mir)$' }).Count) { return 'robocopy moving or deleting files' }
+            if (Test-PruneName ([string]$argv[(Get-HeadIndex $argv)])) { return 'prune.ps1, the disk skill''s remover' }
+            if (@($forms | Where-Object { $_ -in @('powershell', 'pwsh') }).Count) {
+                $run = Get-PowerShellRun $rest
+                if ($run.kind -eq 'file' -and (Test-PruneName ([string]$run.script))) { return 'prune.ps1, the disk skill''s remover' }
+            }
+            if ($forms -contains 'git') {
+                $i = 0
+                while ($i -lt $rest.Count) {
+                    $t = [string]$rest[$i]
+                    if ($t -ceq '-C' -or $t -ceq '-c') { $i += 2; continue }
+                    if ($t.StartsWith('-')) { $i++; continue }
+                    break
+                }
+                if ($i -lt $rest.Count -and [string]$rest[$i] -cin @('rm', 'mv', 'clean')) { return ('git {0} deletes, moves or renames a file' -f $rest[$i]) }
+            }
+        }
+        $inner = Get-InnerCommand $g
+        if ($inner -and $depth -lt 3) {
+            $why = Get-OnceReason $inner.text $inner.tool ($depth + 1)
+            if ($why) { return $why }
+        }
+    }
+    return ''
+}
+
 function Get-Decision([string]$tool, [string]$cmd, [string]$cwd, [int]$depth = 0) {
     if (-not $HookRepo) { return Get-Verdict 'deny' 'the shell hook found no repository of its own (no method/ and me/ above its folder, none named by METHOD_REPO): every shell call is refused until it is found' }
     $found = Find-OneCommand $cmd $tool

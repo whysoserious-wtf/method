@@ -15,7 +15,7 @@ This part is validated two ways:
 ## In a real session
 
 - [ ] **H-1** The prompts read as one table by kind, and one proposal a kind.
-  It proves C-4.1 to C-4.5: every prompt is seen as a kind, a grant counted apart from a yes, the dangerous ones never offered, and nothing moves without you. It is one of the two steps that need a session.
+  It proves C-4.1 to C-4.5 and C-4.7: every prompt is seen as a kind, a grant counted apart from a yes, the dangerous ones never offered, each rule offered in the shape that fires with a call it would also let through, and nothing moves without you. It is one of the two steps that need a session.
   - Waits on: an asks log made for the walk, read in place of the machines' own: a kind asked in two sessions, a kind let through on a yes and on an up-front grant, a chain, a download, a force push, and the same lines at each run.
 - [ ] **H-2** The run is picked on your words.
   It proves C-4.5 and the Behaviour row of the plain words: they run the skill whole, and still change nothing. It is the other step that needs a session.
@@ -36,6 +36,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.4 | — | H-1 |
 | C-4.5 | — | H-1, H-2 |
 | C-4.6 | 1 case · input, in the gate's method step (the pages name no drive-letter folder) | — |
+| C-4.7 | — (the proposals are the agent's words; the lint then holds every rule applied to the shape that fires, `claude-code/lists/CONTRACT.md` C-4.7 and C-4.15) | H-1 |
 
 ## Run log
 

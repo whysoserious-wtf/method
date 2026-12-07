@@ -26,7 +26,7 @@ Windows PowerShell 5.1, git, Claude Code's skills. Its own scripts, in this fold
 
 ## 4. The disk
 
-We want the disk kept free without ever losing what takes long to bring back. The clauses: the table alone (C-4.1), what "prune" and "hard" remove (C-4.2), what is never removed (C-4.3), what was freed (C-4.4), what a prune would free (C-4.5), a worktree left keeps the shared caches (C-4.6), the tests' ways in (C-4.7), a clone in any folder (C-4.8), the repositories measured (C-4.9).
+We want the disk kept free without ever losing what takes long to bring back. The clauses: the table alone (C-4.1), what "prune" and "hard" remove (C-4.2), what is never removed (C-4.3), what was freed (C-4.4), what a prune would free (C-4.5), a worktree left keeps the shared caches (C-4.6), the tests' ways in (C-4.7), a clone in any folder (C-4.8), the repositories measured (C-4.9), the report apart from the removing (C-4.10).
 
 - **C-4.1** `/disk` alone prints the table, one row per folder with its size and what a prune does to it, and removes nothing.
 - **C-4.2** "prune" removes only the folders the table marks Prune; "hard" adds every `target/`.
@@ -37,6 +37,7 @@ We want the disk kept free without ever losing what takes long to bring back. Th
 - **C-4.7** The script's two ways in for its tests (another set of repositories, another cargo folder) take only the default folders or a folder under a test's made-up root (`target/disk-test/`), the path resolved first; any other folder is refused with one line, and nothing is measured or pruned.
 - **C-4.8** `/disk` works from a clone in any folder, installed by the install script or as a plugin: no path is edited.
 - **C-4.9** `/disk` measures this repository and the other repositories the owner lists for it in `me/repositories.txt` (one folder a line, marked `disk`). With no list it measures this repository only.
+- **C-4.10** The report removes nothing. Removing is a script of its own that the lists ask for at every run; the skill pre-approves the report only.
 
 ## 5. Branches and worktrees
 

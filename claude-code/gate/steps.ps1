@@ -20,9 +20,9 @@
       6. claude-code/skills/method/scripts/test_method.ps1  (the script of /method over a made-up folder under
                                                  target/method-test/, and no fixed folder in the five skills; red on
                                                  a non-zero exit)
-      7. claude-code/skills/disk/scripts/test_disk.ps1  (the branches and worktrees of disk.ps1 over made-up
-                                                 repositories under target/disk-test/: the report and the prune;
-                                                 red on a non-zero exit)
+      7. claude-code/skills/disk/scripts/test_disk.ps1  (the branches and worktrees over made-up repositories
+                                                 under target/disk-test/: the report of disk.ps1, which removes
+                                                 nothing, and the remover prune.ps1; red on a non-zero exit)
       8. claude-code/install/test_install.ps1    (the install run from this repository and from a copy in a
                                                  folder with a space, each into a made-up user folder under
                                                  target/install-test/, never ~/.claude, and the step that adds

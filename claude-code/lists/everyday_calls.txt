@@ -76,9 +76,12 @@ allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -F
 allow | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/skills/disk/scripts/disk.ps1 -Prune
 allow | PowerShell | C:/software/app | powershell -NoProfile -ExecutionPolicy Bypass -File "<USER_SKILLS>/disk/scripts/disk.ps1"
 allow | Bash       | C:/software/app | powershell -NoProfile -ExecutionPolicy Bypass -File "<METHOD>/claude-code/skills/disk/scripts/disk.ps1" -Prune
-# the scripts that always prompt: the install, a grant; any other script
+# the scripts that always prompt: the install, a grant, the disk skill's remover; any other script
 ask   | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/hooks/grant.ps1 -Kinds "PowerShell git push @ app"
 ask   | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/install/sync-claude.ps1
+ask   | PowerShell | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/skills/disk/scripts/prune.ps1
+ask   | PowerShell | C:/software/app | powershell -NoProfile -ExecutionPolicy Bypass -File "<USER_SKILLS>/disk/scripts/prune.ps1" -Hard
+ask   | Bash       | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File "<METHOD>/claude-code/skills/disk/scripts/prune.ps1"
 ask   | Bash       | <METHOD> | powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>\install\sync-claude.ps1
 ask   | PowerShell | <METHOD> | powershell -NoProfile -Command "Get-Date"
 ask   | Bash       | <METHOD> | powershell -NoProfile -Command "Remove-Item x"

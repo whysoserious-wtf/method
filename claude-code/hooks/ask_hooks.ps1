@@ -294,6 +294,7 @@ function Invoke-AhAsk([string]$tool, [string]$inJson, [string]$why, [string]$typ
     $script:AhLast = [pscustomobject]@{ tool = $tool; inJson = $inJson; typed = $typed; cwd = $script:AhCwd }
     if (-not $e) { return ('asks | {0} | the asks hook logged nothing' -f $why) }
     if ($e.verdict -eq 'never') { return ('asks | {0} | logged as "{1}", never remembered: asked every time' -f $why, $e.what) }
+    if ($e.what.EndsWith(' once')) { return ('asks | {0} | logged as "{1}", never remembered: a yes covers that call only, asked every time' -f $why, $e.what.Substring(0, $e.what.Length - 5)) }
     return ('asks | {0} | logged as "{1}", a yes is remembered for the rest of the session' -f $why, $e.what)
 }
 # Before the call: the hook's decision; the lists where it is silent; then the prompt, if one.

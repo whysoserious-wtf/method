@@ -1,9 +1,10 @@
 <#
 .SYNOPSIS
-    Disk keeper for the Rust and Node builds: reports the folders that grow, and prunes the
-    ones that are safe to drop (everything it removes is rebuilt or re-downloaded on demand).
-    Then the branches and worktrees of each repository: the local branches merged into the
-    default branch, the worktrees besides the main one, the worktree entries whose folder is gone.
+    Disk keeper for the Rust and Node builds, the report: the folders that grow and what a prune
+    would free, then the branches and worktrees of each repository: the local branches merged into
+    the default branch, the worktrees besides the main one, the worktree entries whose folder is gone.
+    It removes nothing, whatever its arguments: the removing is prune.ps1 beside it, which the lists
+    ask for at every run.
 
 .DESCRIPTION
     The repositories: the one this skill belongs to (found from the script's own folder by repo_root.ps1,
@@ -11,12 +12,8 @@
     whose build folders (target/, node_modules/) are measured too; without the file, this repository alone.
     A branch at the very tip of the default branch has no commit of its own yet (a pass just launched): it is
     listed, never pruned.
-      disk.ps1            report only
-      disk.ps1 -Prune     report, then prune the safe folders, the merged branches (git branch -d,
-                          the safe delete), the clean worktrees of a merged branch (their target/ goes
-                          with them), the stale entries
-      disk.ps1 -Prune -Hard   also `cargo clean` every listed repository's target/ (a full rebuild);
-                          -Hard changes nothing for the branches and worktrees
+      disk.ps1            the report
+      disk.ps1 -Prune, -Hard   the report and one line saying it removes nothing: prune.ps1 removes
       disk.ps1 -Repos <folder>,<folder>   the branches and worktrees of these repositories only:
                           no build folder of a repository is measured nor pruned (the test's way in)
       disk.ps1 -CargoHome <folder>   the cargo registry and git checkouts read from this folder
@@ -25,9 +22,11 @@
     The table measures every folder a prune deletes, the worktrees it removes among them, and says
     what a prune would free. While a walked repository has a worktree the prune leaves (a pass is
     working there), the shared cargo registry and git checkouts are left, -Hard or not.
+    prune.ps1 dot-sources this script for its report (the same tables, the same ways in), then removes.
 #>
 param([switch]$Prune, [switch]$Hard, [string[]]$Repos, [string]$CargoHome)
 $ErrorActionPreference = 'SilentlyContinue'
+if ($Prune -or $Hard) { 'disk: the report removes nothing, whatever its arguments; prune.ps1 beside it removes, and the lists ask for it at every run' }
 $home_ = $env:USERPROFILE
 . (Join-Path $PSScriptRoot 'repo_root.ps1')
 $agentRepo = Get-SkillRepo $PSScriptRoot
@@ -232,59 +231,9 @@ if ($rows.Count) {
 foreach ($r in $notRepo) { '{0}: not a git repository' -f $r }
 foreach ($s in $states) { Show-RepoState $s }
 
-if (-not $Prune) { exit 0 }
-''
-'Pruning...'
-$safe = @()
-if (-not $Repos) { foreach ($b in $builds) { $safe += "$b\target\debug\incremental" } }
-if ($cargo) {
-  if ($spare) { '  left the cargo registry: a pass is working in {0}' -f ($working -join ', ') }
-  else { $safe += "$cargo\registry\cache", "$cargo\registry\src", "$cargo\git\checkouts" }
-}
-foreach ($p in $safe) {
-  if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force; "  removed $p" }
-}
-if (-not $Repos -and $Hard) {
-  foreach ($b in $builds) {
-    if (Test-Path -LiteralPath "$b\target") { Remove-Item -LiteralPath "$b\target" -Recurse -Force; "  removed $b\target (next build is a full one)" }
-  }
-}
-
-# Never a remote branch, never a push, never the default branch or a checked-out one, never -D
-# or --force: git itself refuses what is not merged or not clean.
-$went = @{ branches = 0; worktrees = 0; stale = 0 }
-$left = [ordered]@{}
-function Leave([string]$what, [string]$why) { "  left {0}: {1}" -f $what, $why; $left[$why] = 1 + [int]$left[$why] }
-foreach ($s in $states) {
-  if (-not $s.default) { continue }
-  if (@($s.stale).Count) {
-    [void](GitOut $s.repo @('worktree', 'prune'))
-    if ($script:gitCode -eq 0) { $went.stale += @($s.stale).Count; "  pruned {0} stale worktree entries of {1}" -f @($s.stale).Count, $s.name }
-  }
-  $freed = @()
-  foreach ($w in $s.worktrees) {
-    $label = "worktree $($w.path)"
-    $because = LeftReason $w
-    if ($because) { Leave $label $because; continue }
-    $out = GitOut $s.repo @('worktree', 'remove', $w.path)
-    if ($script:gitCode -eq 0) { $went.worktrees++; "  removed $label"; $freed += $w.branch }
-    else { Leave $label ('git refused: ' + (@($out) -join ' ').Trim()) }
-  }
-  $candidates = @($s.branches) + @($freed | ForEach-Object { [pscustomobject]@{ name = $_; merged = $true; atTip = $false } })
-  foreach ($b in $candidates) {
-    $label = "branch $($b.name) of $($s.name)"
-    if (-not $b.merged) { Leave $label 'not merged'; continue }
-    if ($b.atTip) { Leave $label 'no commit of its own yet'; continue }
-    $out = GitOut $s.repo @('branch', '-d', $b.name)
-    if ($script:gitCode -eq 0) { $went.branches++; "  deleted $label" }
-    else { Leave $label ('git refused: ' + (@($out) -join ' ').Trim()) }
-  }
-}
-$leftCount = 0; foreach ($k in $left.Keys) { $leftCount += $left[$k] }
-$why = if ($leftCount) { ' (' + ((@($left.Keys | ForEach-Object { '{0} {1}' -f $left[$_], $_ })) -join ', ') + ')' } else { '' }
-'branches and worktrees: {0} branches deleted, {1} worktrees removed, {2} stale entries pruned, {3} left{4}' -f $went.branches, $went.worktrees, $went.stale, $leftCount, $why
-if (-not $Repos) {
-  ''
-  '{0,-34} {1,8} GB free' -f 'C: after', [math]::Round((Get-PSDrive C).Free / 1GB)
-}
+# The report ends here and removes nothing. Dot-sourced by prune.ps1, it hands its tables back to it, and says
+# it reached its end: an exit before this line (a way in refused) leaves the flag down, and prune.ps1 removes
+# nothing (an exit inside a dot-sourced script does not end its caller).
+$diskReportDone = $true
+if ($MyInvocation.InvocationName -eq '.') { return }
 exit 0

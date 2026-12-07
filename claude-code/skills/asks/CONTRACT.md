@@ -23,7 +23,7 @@ Claude Code's skills. The asks log's line shape, `time | verdict | folder | kind
 
 ## 4. The audit
 
-We want each prompt seen once as a kind, so the lists grow by rule and not by tired yeses. The clauses: one row per kind (C-4.1), a grant counted apart (C-4.2), the reason of a kind asked again (C-4.3), what no proposal allows (C-4.4), nothing written unasked (C-4.5), a clone in any folder (C-4.6).
+We want each prompt seen once as a kind, so the lists grow by rule and not by tired yeses. The clauses: one row per kind (C-4.1), a grant counted apart (C-4.2), the reason of a kind asked again (C-4.3), what no proposal allows (C-4.4), nothing written unasked (C-4.5), a clone in any folder (C-4.6), a rule that fires and how wide it is (C-4.7).
 
 - **C-4.1** The logs of every machine are read; the table has one row per kind: its verdict counts, the first and last time, one example call.
 - **C-4.2** A call let through on an up-front grant is counted apart from one let through on a yes.
@@ -31,6 +31,7 @@ We want each prompt seen once as a kind, so the lists grow by rule and not by ti
 - **C-4.4** No proposal ever allows an interpreter, a download, a force push, a history rewrite, a recursive delete, a write under a data folder or a key file.
 - **C-4.5** Nothing is written until the owner says which lines to apply.
 - **C-4.6** `/asks` works from a clone in any folder: nothing in it names a folder of one machine.
+- **C-4.7** A rule the skill proposes is in the shape that fires, and comes with one line naming another call it would let through.
 
 ## 5. Behaviour
 

@@ -27,5 +27,11 @@ was let through on a pass's up-front grant (`grant.ps1`): count those apart.
    `claude-code/skills/method/thread.md` (the way to write the call so it matches); nothing, because it
    must prompt. Never propose allowing an interpreter, a download, a force push, a history
    rewrite, a recursive delete, a write under a data folder, a key file.
+   A list rule is written in the one shape that fires, never another: exact, with no star
+   (`PowerShell(Get-Location)`), or the tool, the call's first words, a space and one star last
+   (`PowerShell(cargo test *)`); no star glued to a word (`verify.ps1*`), none in the middle of a
+   path. Under each proposed rule, one line naming a call it would also let through that the
+   owner did not see in the log (`Bash(cat *)` also lets `cat ~/notes/private.md` run), so the
+   owner sees how wide the rule is before saying yes.
 4. Show the table and the proposed lines in the reply. Apply only on the owner's word; then
    `claude-code/install/sync-claude.ps1`, and one line in the reply naming the rules added.

@@ -10,9 +10,13 @@
       came in    each repository's commits pulled, ten at most
       table      status.yaml of the folder: name, stage, edits, next's and last's first clause
       state      docs/STATE.md's first `## ` block
-      reviews    check_reviews.ps1 -Summary's line and read_feedback.ps1 -Summary's line
-      spend      only when the repository holds the spend record (claude-code/tokens/spend_record.ps1): its
-                 line, run when yesterday's line is not in the record yet
+      reviews    the line of the method's own review report (method/checks/check_reviews.ps1 of this skill's
+                 repository, given -Root <the folder> -Summary) and the line of the /feedback skill's own reader
+                 beside this skill (-Root <the folder> -Summary); one missing, one line says so
+      spend      only when the open is made for this skill's own repository: the line of its spend record
+                 (claude-code/tokens/spend_record.ps1 there), run when yesterday's line is not in the record yet;
+                 the record missing there, one line says so
+    No script of the folder read is run, whatever it holds: only this skill's scripts and the method's.
       gate       target/gate.json: its state, date and seconds
     and a last line `method: <n> k bytes printed`. A block that cannot be read says so in one line. The script
     always exits 0: a non-zero exit would abort the skill's call.
@@ -20,7 +24,8 @@
 .PARAMETER Root
     The folder the open is made in. Default: the current folder.
 .PARAMETER AgentRepo
-    The repository this skill runs from (its me/repositories.txt, its spend record). Default: METHOD_REPO (else
+    The repository this skill runs from (its me/repositories.txt; the spend block only when it is this skill's
+    own repository). Default: METHOD_REPO (else
     LORISSE_REPO, its old name, with one line saying so), else the repository this skill belongs to, found
     from the script's own folder by repo_root.ps1 (through the install's junction, or the plugin's skills/).
 .PARAMETER NoPull
@@ -173,20 +178,30 @@ function Child([string] $script, [string[]] $a) {
     $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script @a 2>&1
     return @($out | ForEach-Object { "$_" } | Where-Object { $_.Trim() })
 }
+# Only this skill's own scripts and the method's run, found from the skill's own place and given the folder to
+# read: the review report of the method beside this skill, the /feedback skill's reader beside it. No script of
+# the folder read is run, whatever it holds; one missing, its line says so and the rest goes on.
 try {
-    $rc = @('method/checks/check_reviews.ps1', 'scripts/check_reviews.ps1') | ForEach-Object { $Root + '/' + $_ } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($rc) { Say ((Child $rc @('-Summary')) | Select-Object -Last 1) } else { Say 'no review check here' }
-    # the folder's own reader first (its /feedback skill, a project's copy), then the one of the skill beside this one
-    $fr = @(($Root + '/.claude/skills/feedback/scripts/read_feedback.ps1'), ($Root + '/scripts/read_feedback.ps1'), (Join-Path $skillsDir 'feedback\scripts\read_feedback.ps1')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($fr) { Say ((Child $fr @('-Root', $Root, '-Summary')) | Select-Object -Last 1) } else { Say 'no feedback reader' }
+    $rc = $null
+    if ($skillRepo) { $rc = @((Join-Path $skillRepo 'method\checks\check_reviews.ps1')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1 }
+    if ($rc) { Say ((Child $rc @('-Root', $Root, '-Summary')) | Select-Object -Last 1) } else { Say 'no review report beside this skill (method/checks/check_reviews.ps1 of its repository): left out' }
+    $fr = @((Join-Path $skillsDir 'feedback\scripts\read_feedback.ps1')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($fr) { Say ((Child $fr @('-Root', $Root, '-Summary')) | Select-Object -Last 1) } else { Say 'no feedback reader beside this skill (the /feedback skill''s scripts/read_feedback.ps1): left out' }
 } catch { Say ('the reviews could not be read: ' + $_.Exception.Message) }
 
 # -- the spend record: one line a finished day; the log is read only when yesterday's line is not there yet -------
+# The spend record of claude-code/tokens in this skill's own repository, never one of the folder read: run only
+# when the open is made for that repository (the agent's repository is this skill's); missing there, one line.
 try {
-    $sr = $AgentRepo + '/claude-code/tokens/spend_record.ps1'
-    if (Test-Path -LiteralPath $sr) {
+    $own = $false
+    if ($skillRepo) {
+        try { $own = ((Resolve-RealPath (Fwd $skillRepo).Replace('/', '\')).TrimEnd('\') -ieq (Resolve-RealPath $AgentRepo.Replace('/', '\')).TrimEnd('\')) } catch { $own = $false }
+    }
+    $sr = if ($skillRepo) { Join-Path $skillRepo 'claude-code\tokens\spend_record.ps1' } else { '' }
+    if ($own -and -not (Test-Path -LiteralPath $sr)) { Head 'spend'; Say 'no spend record beside this skill (claude-code/tokens/spend_record.ps1 of its repository): left out' }
+    elseif ($own) {
         Head 'spend'
-        $log = $me + '/logs/spend-' + $env:COMPUTERNAME + '.log'
+        $log = (Fwd $skillRepo) + '/me/logs/spend-' + $env:COMPUTERNAME + '.log'
         $yesterday = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd')
         $lastLine = ''
         if (Test-Path -LiteralPath $log) { $lastLine = "$(@([IO.File]::ReadAllLines($log) | Where-Object { $_.Trim() } | Select-Object -Last 1))" }

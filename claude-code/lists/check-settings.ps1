@@ -6,8 +6,10 @@
     Checks, in order: the file is valid JSON; every `Bash(...)` line of the ask list has its exact
     `PowerShell(...)` twin and every `Bash(rm -rf ...)` deny has a `PowerShell(Remove-Item ...)`
     deny; the ask list names claude-code/install/sync-claude.ps1 and
-    claude-code/hooks/grant.ps1 on both shells; every shell rule of the allow and ask lists is in the
-    prefix form (its one star last, after a space); no allow rule opens a door the shell hook or a
+    claude-code/hooks/grant.ps1 on both shells; every shell rule of the allow, ask and deny lists is in
+    the prefix form (its one star last, after a space; the check tried first on rules made for it); the
+    disk skill's remover prune.ps1 is in the ask list on both shells in each spelling of a skill's
+    script, and no allow rule names it; no allow rule opens a door the shell hook or a
     prompt must keep (an interpreter, a shell, git, cargo or npm whole, a writing command, a
     powershell call other than one script by its path); no allow rule lets an install run (npm ci,
     cmake --build, code --install-extension: ask rules on both shells, the check tried first on
@@ -104,19 +106,56 @@ foreach ($script in 'claude-code/install/sync-claude.ps1', 'claude-code/hooks/gr
 
 # The prefix form: a shell rule matches as a prefix only when its one star is its last character,
 # after a space. A star glued to a word or in the middle of a path never fires: on an allow rule
-# that is a prompt every time, on an ask rule a prompt lost. A rule with no star is exact and fine.
-# The deny list is left out: its stars there are the shell's own (`rm -rf /*`), refused as typed.
-foreach ($list in @(@{ name = 'allow'; rules = $allow }, @{ name = 'ask'; rules = $ask })) {
+# that is a prompt every time, on an ask rule a prompt lost, on a deny rule a refusal lost. A rule
+# with no star is exact and fine. The deny list is read by the same rule (C-4.15): the shell hook
+# refuses a recursive delete of a root whatever its spelling, so no deny rule needs the shell's star.
+function Test-RuleShape([string]$r) {
+    if ($r -notmatch '^(Bash|PowerShell)\((.*)\)$') { return $true }
+    $inner = $Matches[2]
+    $star = $inner.IndexOf('*')
+    if ($star -lt 0) { return $true }
+    return ($star -eq $inner.Length - 1 -and $inner.EndsWith(' *'))
+}
+# The check tried first on rules made for it, so a lint that stopped seeing a dead rule is a finding too.
+$shapeCases = @(
+    @{ rule = 'Bash(rm -rf /*)'; fires = $false }, @{ rule = 'PowerShell(Remove-Item -Recurse -Force C:\*)'; fires = $false },
+    @{ rule = 'Bash(rm -rf C:*)'; fires = $false }, @{ rule = 'PowerShell(powershell -File C:/x/*/run.ps1 *)'; fires = $false },
+    @{ rule = 'Bash(rm -rf /)'; fires = $true }, @{ rule = 'PowerShell(Format-Volume *)'; fires = $true }
+)
+foreach ($c in $shapeCases) {
+    $checks++
+    if ((Test-RuleShape $c.rule) -ne $c.fires) { $findings += ('shape: the lint''s own case {0} is {1}: the check of C-4.7 and C-4.15 is broken' -f $c.rule, $(if ($c.fires) { 'caught' } else { 'not caught' })) }
+}
+foreach ($list in @(@{ name = 'allow'; rules = $allow }, @{ name = 'ask'; rules = $ask }, @{ name = 'deny'; rules = $deny })) {
     foreach ($r in $list.rules) {
-        if ($r -notmatch '^(Bash|PowerShell)\((.*)\)$') { continue }
+        if ($r -notmatch '^(Bash|PowerShell)\(') { continue }
         $checks++
-        $inner = $Matches[2]
-        $star = $inner.IndexOf('*')
-        if ($star -lt 0) { continue }
-        if ($star -ne $inner.Length - 1 -or -not $inner.EndsWith(' *')) {
+        if (-not (Test-RuleShape $r)) {
             $findings += ('{0}: {1} is not in the prefix form (one star, last, after a space)' -f $list.name, $r)
         }
     }
+}
+
+# The disk skill's remover asks at every run: prune.ps1 is in the ask list on both shells, in each spelling a
+# skill's script is called by (the repository's folder and the user-level skills folder, plain and in double
+# quotes; backslashes; relative), and no allow rule names it.
+$pruneForms = @(
+    'powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/skills/disk/scripts/prune.ps1 *',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File "<METHOD>/claude-code/skills/disk/scripts/prune.ps1" *',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>\claude-code\skills\disk\scripts\prune.ps1 *',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/skills/disk/scripts/prune.ps1 *',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File <USER_SKILLS>/disk/scripts/prune.ps1 *',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File "<USER_SKILLS>/disk/scripts/prune.ps1" *')
+foreach ($form in $pruneForms) {
+    $checks++
+    $line = Expand-ListsLine $form $Folder $Skills -Shell
+    foreach ($shell in @('Bash', 'PowerShell')) {
+        if ($ask -notcontains ('{0}({1})' -f $shell, $line)) { $findings += ('ask: {0}({1}) is missing: the disk skill''s remover asks at every run, on both shells' -f $shell, $line) }
+    }
+}
+foreach ($r in $allow) {
+    $checks++
+    if ([string]$r -match '(?i)prune\.ps1') { $findings += ('allow: {0} names prune.ps1, the disk skill''s remover: it is asked at every run, never allowed' -f $r) }
 }
 
 # No wide door: an allow rule lets its program run with any arguments and the classifier never

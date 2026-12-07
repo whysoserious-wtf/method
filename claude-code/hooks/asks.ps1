@@ -35,6 +35,12 @@
     value absent from the lists, or the lists unreadable: no prompt is ever granted (every one
     logged `never`, the note `no METHOD_DATA_FOLDERS`), and one line on the error stream says so;
     the value empty: no data folder.
+    Asked every time, its yes covering that call only (C-5.13, logged `ask` with the kind followed by
+    `once`): a call that deletes, moves or renames a file (rm, del, erase, rd, rmdir, ri, Remove-Item, mv,
+    move, mi, Move-Item, ren, rename, rni, Rename-Item, unlink, robocopy moving or deleting, git rm, git mv,
+    git clean) and a run of the disk skill's prune.ps1, read by the shell hook's Get-OnceReason in any
+    segment and however written; no grant marker is honoured for it, no pending marker written, so no yes
+    is ever remembered; the reader failing on it counts as such a call.
     A builder never prompts (C-5.11): for a call whose JSON names its agent `builder` or its permission
     mode `dontAsk` (Test-BuilderCall, data_folders.ps1 beside this hook), a kind granted up front (or said
     yes to) and the two clauses above pass as for anyone; anything else, a never-kind included, is refused:
@@ -365,6 +371,11 @@ if ($noData) {
     $fixed = $true
 }
 elseif (Test-DataFolder $text $dataFolders) { $fixed = $true }
+# C-5.13: a call that deletes, moves or renames a file is asked every time; its yes covers that call only.
+$once = ''
+if (-not $fixed -and $tool -match '^(Bash|PowerShell)$') {
+    try { $once = [string](Get-OnceReason ([string]$in.command) $tool) } catch { $once = 'a call the hook could not read' }
+}
 
 function Log([string]$verdict, [string]$note = '') {
     $dir = Join-Path $repo 'me\logs'
@@ -378,7 +389,7 @@ function Log([string]$verdict, [string]$note = '') {
 }
 
 if ($Grant) {
-    if ($fixed) { exit 0 }
+    if ($fixed -or $once) { exit 0 }
     if (Test-Path -LiteralPath $pendingFile) {
         $asked = (Get-Content -LiteralPath $pendingFile -Raw -Encoding UTF8).Trim()
         if ($asked -eq $text) {
@@ -406,6 +417,11 @@ function Write-BuilderRefusal([string]$note) {
 if ($fixed) {
     if ($builder) { if ($noData) { Write-BuilderRefusal 'never no METHOD_DATA_FOLDERS' } else { Write-BuilderRefusal 'never' } }
     if ($noData) { Log 'never' 'no METHOD_DATA_FOLDERS' } else { Log 'never' }; exit 0
+}
+# C-5.13: asked every time, whatever was granted or said yes to: no marker read, none pending, none written.
+if ($once) {
+    if ($builder) { Write-BuilderRefusal 'once' }
+    Log 'ask' 'once'; exit 0
 }
 if (Test-Path -LiteralPath $grantFile) {
     # A marker grant.ps1 wrote up front starts with the word `granted`; a yes's holds only its time.

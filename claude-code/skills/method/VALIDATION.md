@@ -62,6 +62,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.6 | 2 cases · output (the size last, with and without a table) | H-1, H-2 |
 | C-4.7 | 17 cases · input and output (a skill finds its repository from each of the three ways it is installed, and from nowhere else; the open run from each prints its own repository's folder; no skill's page names a drive-letter folder) | — |
 | C-4.8 | 2 cases · input and output (which folders the open pulls) | — |
+| C-4.9 | 3 cases · input and output (a folder holding a review report, a feedback reader and a spend record of its own where a project, the method and a skill keep them, each leaving a file behind if run: none ran, no file left; the reviews block from the method's report and the feedback skill's reader; no spend block for a folder that is not the skill's repository) | — |
 
 ## Run log
 

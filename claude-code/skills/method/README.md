@@ -52,5 +52,6 @@ The choices of this build, for whoever works on the code. The contract does not 
 
 - the table's clauses: split on `; `, the first kept, cut at 200 characters
 - the other repositories to pull: `me/repositories.txt`, one folder a line, then ` | ` and its uses (`pull`)
-- the spend block: only when the repository holds `claude-code/tokens/spend_record.ps1`; yesterday's line already there, the log is not read again
+- the scripts run: the review report `method/checks/check_reviews.ps1` and the spend record `claude-code/tokens/spend_record.ps1` of the repository this skill belongs to, the reader `scripts/read_feedback.ps1` of the `/feedback` skill beside it; the report and the reader given `-Root <the folder>`; one missing, one line says so; nothing of the folder read is run
+- the spend block: only when the open is made for the skill's own repository; yesterday's line already there, the log is not read again
 - the output: UTF-8, no colour, printed at once at the end

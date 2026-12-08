@@ -62,7 +62,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/hooks/test_hooks
 
 The choices of this build, for whoever works on the code. The contract does not promise them: another choice can be made later without the contract changing.
 
-- the markers: `asks\<session>-<kind>` for a yes to a prompt, `edits-<repo>\<session>-<row>` for an ask row, `additions-<repo>\<session>-<row>` for the additions under a lock, `scripts\<session>` for the scripts the lists run, all under `%LOCALAPPDATA%\method-grants\`
+- the markers: `asks\<session>-<kind>` for a yes to a prompt, `edits-<repo>\<session>-<row>` for an ask row, `additions-<repo>\<session>-<row>` for the additions under a lock, `scripts\<session>` for the scripts the lists run, all under `%LOCALAPPDATA%\method-grants\`; the folder deleted by the owner, every kind asks again
 - the wiring: a timeout of 15 seconds for the shell hook and the edit guard, 10 for the asks hook; the two hooks before a call with `"onFailure": "block"`
 - a hook that cannot judge: one line on the error stream, then exit 2, which blocks the call
 - git's options: one list per verb in `one_command.ps1` (`$GitOptionSpecs`), each option written whole; an everyday option missing from it costs a prompt, and is added there

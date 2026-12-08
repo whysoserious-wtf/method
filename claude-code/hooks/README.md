@@ -1,19 +1,74 @@
-# claude-code/hooks
+# hooks — the guards Claude Code runs around every tool call
 
 > written by Lorisse 2026-11-10 · reviewed by the owner: not yet
 
-The three hooks Claude Code runs around a tool call: the shell hook (`one_command.ps1`), the edit guard (`guard_edits.ps1`), the asks log (`asks.ps1`); their cases are `test_hooks.ps1`, their promises `CONTRACT.md`, their walk `VALIDATION.md`.
+Three hooks Claude Code runs around a tool call: one before a shell command, one before a file edit, one on a permission prompt. Claude Code calls them, wired by the lists (`claude-code/lists/settings.user.json`) or by the plugin's `hooks.json`; the agent never calls them itself. Beside them sit the grant of a pass's asks up front and a script to ask the hooks by hand.
+What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 
-To ask the hooks by hand, `ask_hooks.ps1`: it makes a small sample under `target/ask-hooks/` (the repository `garden` with the rows `done`, `review` and `draft`, a second repository `orchard`, the data folder `diary`) and shows `hooks> `. Type a shell line, or `edit <path>`, `write <path>`, `log`, `wish`, `tick`, `yes`, `cd <folder>`, `bash` or `powershell`; `?` lists them. The real hooks answer in one line, `let through`, `asks` or `refused`, with their reason and the kind logged; nothing typed is run and no file changes. `-Line "<text>"` or `-Edit <path>` answers once, for a script or the gate. The trap: the hooks it asks are copies made at its start, judged by the sample's lists, not by yours.
+## The words
 
-The shell hook reads every Bash and PowerShell call before it runs, and answers in this order: a line holding a second command or running one inside it is refused (one command per call: a chain, a single `&`, `$( )`, a backtick in Bash, a script block in PowerShell), the line read as its own shell reads it, double quotes included where the shell still runs `$( )`; a line naming a key or token file is refused; a redirect into a file, and a writing command (`Set-Content`, `Copy-Item`, `cp`, `mv`, `tee`, `sed` …) naming a path under an `ask` or `locked` row of the table, under `~/.claude`, in the markers' folder, inside a `.git` folder, a script the lists let run without asking, or in an odd path form, are refused, so the hooks, the lists and `status.yaml` change only through Edit and Write, where the edit guard asks. For a copy the path judged is where it writes: a protected file it only reads passes. A reading program that writes when given an option or a second file is judged as a write when it carries it, in any segment of a pipe, whatever the lists allow for its reading form: `sort` with `-o` or `--output` (glued, apart, after `=`, a start of the name, grouped as `-uo`, anywhere before `--`), `uniq` with a second operand; refused toward a protected path, asked by the hook itself elsewhere, its reading forms left to the lists. In PowerShell a bare `sort` is `Sort-Object`, which writes nothing, and is left; `sort.exe` or a path is the native one, its `/o` read too. A write whose target is a variable the hook cannot resolve, a link or a junction made toward a protected path, and a wildcard or a whole folder that reaches a key file are refused. The dangerous commands are known however they are written: by an alias, with a backslash or quotes inside the name, their flags in any order; a recursive delete of a root is refused; then git is judged by its verb, wherever `-C` and the options sit, since no rule list can see past `git -C <path>`: the reads and the local changes are let through, a plain push of a repository named in `env.METHOD_PUSH_REPOS` of `claude-code/lists/settings.user.json` too, everything else prompts, and so does a let-through call holding an option the hook does not know whole: git accepts a shortened option (`--forc` for `--force`), the hook's list, one per verb in `one_command.ps1`, does not. The trap: an everyday option missing from that list costs a prompt; add it there. Anything else is left to the rule lists. Its `-Lib` entry loads the functions only: the lint and the cases call the same decision the hook gives.
+- **the shell hook**: `one_command.ps1`, which reads a Bash or PowerShell call before it runs: one command per call, git judged by its verb, the key files and the layer's own files out of the shell's reach.
+- **the edit guard**: `guard_edits.ps1`, which applies the `edits` column of `status.yaml` to every Edit and Write.
+- **the asks hook**: `asks.ps1`, which logs each permission prompt under its kind and lets a kind already said yes to pass for the session.
+- **a kind**: what a prompt is remembered by: the tool, the program and its first sub-command, then `@` and the repository (`PowerShell git push @ method`); for an edit, the tool and the repository or the part's row.
+- **a marker**: a small file under `%LOCALAPPDATA%\method-grants\` that holds a yes or a grant for one session.
+- **a builder**: a call Claude Code sends with `agent_type` set to `builder` or `permission_mode` set to `dontAsk`; where a hook would ask, it refuses instead.
 
-No hook names a folder of a machine: each finds its repository from its own folder with `repo_root.ps1` beside it (the skills' helper, the same file; any junction followed; above `claude-code/hooks`, the plugin's, else `METHOD_REPO`), and the install registers them with the folder it runs from, so a clone anywhere is guarded as it is. No repository found: the shell hook refuses every call, the asks hook lets nothing through, `grant.ps1` grants nothing. A machine still on the settings' old names keeps working: `LORISSE_REPO`, and in the lists `LORISSE_PUSH_REPOS`, `LORISSE_DATA_FOLDERS`, `LORISSE_DOC_HOSTS` and `<LORISSE>`, are read when the new name is absent.
+## The folder layout
 
-The edit guard applies the `edits` column of `status.yaml` to every Edit and Write. Every table above the file is read and the strictest answer wins, so a table planted deeper never loosens a row. A script the lists let run without asking (read from the lists by `data_folders.ps1`) is asked once a session whatever its row, and nothing is written inside `.git`. Under a `locked` row it computes the file as it would be after the call and lets through, as an `ask` edit, only new rows at the end of the run log in the part's `VALIDATION.md` and new lines under "Wanted, not promised yet" in its `CONTRACT.md`.
+```text
+hooks/
+├── repo_root.ps1      finds the repository from the hook's own folder; dot-sourced first by every hook
+├── data_folders.ps1   the data folders, the scripts the lists run, whether a call is a builder's; dot-sourced
+├── one_command.ps1    the shell hook, before a shell call; -Lib loads its functions only
+├── guard_edits.ps1    the edit guard, before an edit; with -Grant, after it, writes the row's marker
+├── asks.ps1           the asks hook, on a prompt; with -Grant, after the call, records the yes
+├── grant.ps1          writes a pass's grants up front
+├── hooks.json         the plugin's wiring of the hooks
+├── ask_hooks.ps1      asks the real hooks by hand, over a sample it makes under target/ask-hooks/
+└── test_hooks.ps1     the cases, over a made-up folder under %TEMP%
+```
 
-Both hooks that run before a call refuse when they cannot judge (input that is not JSON, an unreadable table, a failure): one line on the error stream and exit 2, which blocks the call whatever the lists say; the lists and the plugin's hook file wire them with `"onFailure": "block"` and the same timeouts, so a timeout or a crash blocks too.
+## The flow
 
-The asks hook names each prompt by its kind: for a shell call the tool, the program, its first sub-command and the repository it runs in (`PowerShell git push @ method`), for an edit the tool and the repository or the part's row; a yes covers that kind, and only that kind, for the session. A script is named in its kind by its path from the repository's root (`PowerShell powershell method/gate/verify.ps1 @ method`) and a read of the web by its host, so a yes never covers another script of the same name, nor another site. Two calls pass with no prompt, logged `auto` with a word after the kind. `worktree`: a script run from a pass's worktree (`<repository>/.claude/worktrees/<name>/…`) when the same call on the repository's own script is let run by an allow rule of the lists (the user-level ones and the repository's `.claude/settings*.json`), for that tool, in the rule's prefix form, slashes and capitals made one, no ask or deny rule hit, and the two files hold the same bytes; the trap: only the called file is compared, a helper it loads from the worktree is not. `docs`: a read of the web whose whole host is one of `env.METHOD_DOC_HOSTS` of the lists (`;` between them); absent or empty, no host. A program that runs its next words as a command (`cmd /c`, `bash -c`, `powershell -Command`, `env`, `xargs`) is never granted: asked every time, and judged on the command it hands over. A call that deletes, moves or renames a file is asked every time too, its yes covering that call only and no grant taking it (logged `ask`, the kind followed by `once`; `Get-OnceReason` in `one_command.ps1`, read by the asks hook and `grant.ps1`): `rm`, `del`, `erase`, `rd`, `rmdir`, `ri`, `Remove-Item`, `mv`, `move`, `mi`, `Move-Item`, `ren`, `rename`, `rni`, `Rename-Item`, `unlink`, `robocopy` with `/mov`, `/move`, `/purge` or `/mir`, `git rm`, `git mv`, `git clean`, and the disk skill's `prune.ps1`, by any of their names however written, in any segment of a pipe; the trap: a kind granted for the start of a line never covers a delete at its end. The kinds a pass announces can be granted before it starts with `grant.ps1 -Kinds "<kind>","<kind>"`, a call the shell hook itself asks for every time, however it is written, so the owner's yes at the launch is the grant; a kind in the old form, a bare file name, is refused with one line; the never-kinds, a fetch, and an edit kind of a `locked` row are refused there. An edit kind of an `ask` row is granted: the grant's own prompt is the owner's yes for that row, and the grant writes the edit guard's marker beside its own; the trap: it does not cover a script the lists let run that sits under that row, which keeps its own yes.
+```text
+a shell call ─▶ one_command.ps1 ─┐
+an edit ──────▶ guard_edits.ps1 ─┴─▶ refused · silent (the lists decide) · ask
+ask ─▶ asks.ps1 ─▶ one log line ─▶ a marker of that kind? let through : the prompt
+the call ran ─▶ asks.ps1 -Grant, guard_edits.ps1 -Grant ─▶ a marker for the session
+grant.ps1 -Kinds ─▶ the same markers, before a pass starts
+```
 
-A builder never prompts. A call is a builder's when Claude Code sends `agent_type` as `builder` or `permission_mode` as `dontAsk` with it (`Test-BuilderCall` in `data_folders.ps1`, one function for the three hooks). Wherever a hook would ask, a builder's call is refused instead, the reason ending with one sentence that tells it not to retry, not to reach the same end another way, and to give the call in its report under "left for the agent"; the asks hook logs it `refused`. What was granted up front, or said yes to earlier in the session, still passes. The subagent type itself is `.claude/agents/builder.md`. The data folders, a never-kind, are named once, in `env.METHOD_DATA_FOLDERS` of `claude-code/lists/settings.user.json`, and read there by `data_folders.ps1` for the asks hook and `grant.ps1`; without that value neither grants anything. The markers of a yes and of a grant sit under `%LOCALAPPDATA%\method-grants\`, a folder the shell hook and the edit guard refuse to write, so no agent forges one.
+1. **a shell call ─▶ one_command.ps1**: the line is read as its own shell reads it, then judged in order: a second command, a key file, a redirect or a shell write into a protected place, a reading program that writes, a recursive delete of a root, a run of `grant.ps1`, then git by its verb. Anything else is left to the lists.
+2. **an edit ─▶ guard_edits.ps1**: every `status.yaml` above the file is read and the strictest row wins. Under a `locked` row the file is computed as it would be after the call, and only a new run-log row or a new wish passes, as an ask.
+3. **ask ─▶ asks.ps1**: the kind is named and one line written to `me/logs/asks-<machine>.log`; a marker of that kind, a script from a pass's worktree (`worktree`) or a read of a documentation host (`docs`) passes as `auto`. A builder's call that would prompt is refused, logged `refused`.
+4. **the call ran ─▶ -Grant**: the call is the one that prompted, so the owner said yes; the marker is written for the rest of the session.
+5. **grant.ps1 ─▶ the markers**: the kinds a brief announced, written on the owner's yes at the launch; a never-kind, a fetch and a `locked` row are refused there.
+
+## The API
+
+- **Claude Code**: `one_command.ps1` and `guard_edits.ps1` on PreToolUse, `asks.ps1` on PermissionRequest, `asks.ps1 -Grant` and `guard_edits.ps1 -Grant` on PostToolUse.
+- **the agent, on the owner's yes at a pass's launch**: `grant.ps1 -Kinds`, `-Session`.
+- **the owner**: `ask_hooks.ps1`, `-Line "<text>"`, `-Edit <path>`.
+- **the settings lint and the cases**: `one_command.ps1 -Lib`, `Get-DataFolders`, `Get-ListedScripts`.
+- **the install and the skills**: `repo_root.ps1` (`Get-HookRepo`, `Get-SkillRepo`); `add-to-project.ps1` copies `guard_edits.ps1` into a project.
+
+```text
+powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/hooks/ask_hooks.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/hooks/test_hooks.ps1
+```
+
+## Chosen, not promised
+
+The choices of this build, for whoever works on the code. The contract does not promise them: another choice can be made later without the contract changing.
+
+- the markers: `asks\<session>-<kind>` for a yes to a prompt, `edits-<repo>\<session>-<row>` for an ask row, `additions-<repo>\<session>-<row>` for the additions under a lock, `scripts\<session>` for the scripts the lists run, all under `%LOCALAPPDATA%\method-grants\`
+- the wiring: a timeout of 15 seconds for the shell hook and the edit guard, 10 for the asks hook; the two hooks before a call with `"onFailure": "block"`
+- a hook that cannot judge: one line on the error stream, then exit 2, which blocks the call
+- git's options: one list per verb in `one_command.ps1` (`$GitOptionSpecs`), each option written whole; an everyday option missing from it costs a prompt, and is added there
+- the never-kinds: the pattern `$never` in `asks.ps1`, and `Get-NeverReason` of the shell hook; the calls asked every time: `Get-OnceReason` of the shell hook, read by the asks hook and `grant.ps1`
+- the `worktree` clause compares only the file called: a helper it loads from the worktree is not compared
+- the documentation hosts: `env.METHOD_DOC_HOSTS` of the lists, `;` between them
+- the old names, read when the new one is absent: `LORISSE_REPO`, `LORISSE_PUSH_REPOS`, `LORISSE_DATA_FOLDERS`, `LORISSE_DOC_HOSTS`, `<LORISSE>`
+- the builder's sentence: `$BuilderSentence` in `data_folders.ps1`; the builder's subagent type: `.claude/agents/builder.md`
+- `ask_hooks.ps1`'s sample: the repository `garden` (rows `done` locked, `review` ask, `draft` open), `orchard`, the data folder `diary`, the hooks copied to `hooks-home` with the sample's lists, the markers in the sample's `grants`; its forms `edit`, `write`, `log`, `wish`, `tick`, `yes`, `cd`, `bash`, `powershell`, `?`

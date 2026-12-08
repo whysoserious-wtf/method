@@ -1,42 +1,28 @@
-# The skills, a walkthrough
+# The skills — what the owner types as /<name>, a walkthrough
 
 > written by Lorisse 2026-11-05 · reviewed by the owner: not yet
 
-A skill is what you type as `/<name>` in Claude Code: a page the agent then follows. Nothing runs by itself: a skill runs when you type it, in the folder you are in. Two of them, `/feedback` and `/asks`, the agent also picks on your plain words.
+A skill is what the owner types as `/<name>` in Claude Code: a page the agent then follows, in the folder the owner is in. This folder holds the five, each in a folder of its own with its page and its three documents. Nothing here runs by itself; the install makes each skill user-level, so it works from any folder, and a clone in any folder works with no line edited.
 
-There are five. Each is a folder of `claude-code/skills/` with its `SKILL.md` (what the agent follows) and its three documents (README, CONTRACT, VALIDATION). `claude-code/install/sync-claude.ps1` installs them user-level as junctions to these folders, so they work from any folder. A skill's page calls only the scripts of its own `scripts/` folder, and they find the repository from where they are: a clone in any folder works with no line edited.
+## The words
 
-## The five skills
+- **a skill**: a folder with its `SKILL.md`, the page the agent follows, and its README, CONTRACT and VALIDATION.
+- **picked**: started by the agent itself on the owner's plain words: `/method` on a hello, `/feedback` on "check the feedbacks", `/asks` on "the asks"; `/notes` and `/disk` run only when typed.
+- **a pre-approved call**: the one script a skill's header lets run with no prompt, from its own `scripts/` folder.
+- **the junction**: the link the install makes from the user skills folder to a skill's folder here.
+- **/save**: a word, not a skill: the agent commits this repository and pushes it; another repository is committed too, and pushed only on the owner's word.
 
-| You type | When | What it does | What it writes | May ask you |
-|---|---|---|---|---|
-| `/method` | first word of every session | pulls your repositories, reads the table, the reviews and the gate, then says in five lines what came in, where things stand, what waits for you, the asks, the next move | a review date where you left `// read` | nothing; one question if a file is missing |
-| `/method tour` | when you come back after a while, or on a new machine | walks you through the repository, one line per file: what it is for, when you read it | nothing | nothing |
-| `/feedback` (or "check the feedbacks") | after an app of yours left feedback notes in its `feedback/` folder | reads each unread note, answers it in two lines in the folder's log, books it as a decision or a pass item when it is one, marks it read | the answers; the decisions and pass items; the date on each note | nothing, unless a note is a question only you can answer |
-| `/notes` | after you annotated pages (`// ` lines, `// ok`, `// read`) | answers each note right under it, makes the edit a note asks for, closes a thread you okayed, dates the page you read | the pages you annotated | nothing |
-| `/asks` (or "the asks") | when the permission prompts annoy you | reads the asks log, groups the prompts by kind, says why each prompted, proposes one rule per kind, in the shape that fires, with one line naming another call it would let through | nothing until you say apply; then the lists and the install | your word on each rule |
-| `/disk` | when the disk fills | shows what the builds weigh, one row per folder | nothing | `/disk prune` removes the safe folders, `/disk hard` every build folder: the remover is a script of its own, asked at every run |
+## What is in it
 
-Each skill's own README says the rest: what it never does, and how to check it.
+- `method/`: `/method`, the start of a session: the pulls, the table, the reviews and the gate, then five lines; `/method tour` walks the repository one line a file.
+- `feedback/`: `/feedback`: each unread feedback note answered in the folder's log and marked read.
+- `notes/`: `/notes`: the owner's notes in the pages answered under them, an okayed thread carried out, a page marked read by hand dated.
+- `asks/`: `/asks`: the permission prompts read by kind, one rule proposed a kind, applied only on the owner's word.
+- `disk/`: `/disk`: what the builds weigh and the leftover branches and worktrees; "prune" removes the safe ones, "hard" every build folder, each run asked.
 
-## Words, not skills
+## Where to start
 
-- **"save"**: the agent commits this repository and pushes it. Another repository is committed too, and pushed only on your word.
-- **"push"**: a separate word, always yours.
-
-## What is never a skill
-
-A download, a push of another repository, a force push, a delete of a folder, a send of a mail: each is your word, said in plain text, never a slash.
-
-A skill never calls a model by itself: it is read by the agent you are already talking to.
-
-`/asks` never proposes to allow a download, an interpreter, a force push, a delete or a key. `/feedback` never deletes a note, never edits your words, never sends.
-
-## Your own commands
-
-A file you put in `commands/` is yours: a prompt you type as `/<its name>`, in the folder that holds it. This repository ships none.
-
-## Where the rules are
-
-- Who runs and what each may write: `claude-code/agents.md`.
-- What stops a prompt and what forces one: `claude-code/agents.md`, then `claude-code/lists/README.md` and `claude-code/hooks/CONTRACT.md`.
+1. Install them once a machine: `claude-code/install/sync-claude.ps1` makes one junction a skill.
+2. In a project of the method, type `/method`.
+3. Read a skill's own `README.md` for its map, then its `CONTRACT.md` for what it never does.
+4. Who runs and what each may write: `claude-code/agents.md`. What stops a prompt and what forces one: `claude-code/lists/README.md`, then `claude-code/hooks/CONTRACT.md`.

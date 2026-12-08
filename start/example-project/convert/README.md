@@ -1,6 +1,6 @@
 # convert
 
-> written by the agent 2026-11-12 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-12 · reviewed by the owner: not yet
 
 The conversion of a value from one unit to another: one function over one table.
 

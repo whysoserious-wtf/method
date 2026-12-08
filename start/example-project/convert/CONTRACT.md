@@ -1,6 +1,6 @@
 # convert — contract
 
-> written by the agent 2026-11-12 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-12 · reviewed by the owner: not yet
 
 ## 1. Role
 The conversion of a value between two units of the same kind (length, mass, time, temperature), for the command line and any script of the project.

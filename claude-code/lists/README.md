@@ -1,64 +1,70 @@
-# lists — permissions: how a call is judged, in order
+# lists — the rules every session runs under, and their lint
 
 > written by Lorisse 2026-10-23 · reviewed by the owner: not yet
 
-Every tool call an agent makes (a shell command, a file edit, a read, a fetch) goes through the same gate, on every machine. The layers are read top to bottom, the shell hook first; the first that speaks decides. These lists are your own rules, a file you edit; the way of working that applies them, the same for everyone, is `method/`.
+The user-level lists of what runs, what asks and what is refused, kept as one file the install writes into the user's Claude Code settings on every machine, and the lint that reads that file before any install. The owner edits the lists; the install and the gate run the lint; Claude Code applies the lists to every tool call, the hooks beside them.
+What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 
-| # | Layer | Where it lives | What it says | You see |
-|---|---|---|---|---|
-| 1 | **deny** | `claude-code/lists/settings.user.json` → `permissions.deny`, plus each repo's `.claude/settings.json` | wipes of the disk, the key files (`anthropic_key`, any `*_token` file), `~/.ssh`, `.pem`; a data repository's force push | nothing: refused, the agent is told why |
-| 2 | **ask** | same file, `permissions.ask` | downloads and installs (`cargo add/install/update/fetch/publish`, `npm install`, `npm ci`, `cmake --build`, `code --install-extension`, `curl`, `winget`, `rustup`…), interpreters and shells (`node`, `python`, `perl`, `powershell -Command`, `bash -c`, `for`, `while`), `cargo run`, the writing commands (`cp`, `mv`, `tee`, `sed`, `awk`, `xargs`, `mkdir`, `Set-Content`, `Copy-Item`, `New-Item` …), the settings install (`claude-code/install/sync-claude.ps1`), a grant ahead of a pass (`claude-code/hooks/grant.ps1`), force push, `reset --hard`, `git clean`, `rebase`, `filter-*`, `Remove-Item`, `WebFetch` | a prompt, every time (a yes holds for the kind, layer 6) |
-| 3 | **allow** | same file, `permissions.allow`, plus each repo's `.claude/settings.json` | what only reads (list, read, search, compare, count, format), `cargo build/test/clippy/fmt/doc/check`, `npm run build`, `code --add`, `sort` and `uniq` reading (the shell hook asks for the forms that write a file, `sort -o`, `uniq <in> <out>`), the method's scripts and a project's `scripts/`, one rule per script by its forward-slash path, edits in your agent's repository and the ones you name; no `git` rule at all (the shell hook judges it) | nothing: it runs |
-| 4 | **auto mode** | same file, `autoMode.allow` / `soft_deny` / `hard_deny`, in words | a call matched by no rule is read by a classifier against those sentences: "reading anything under C:/software", "npm run build inside a project of C:/software", "never a data folder from an agent", "never anything that keeps running after the session"… | `allow`: it runs · `soft_deny`: a prompt · `hard_deny`: refused |
-| 5 | **the edit hook** | `claude-code/hooks/guard_edits.ps1`, installed by `claude-code/lists/settings.user.json` and copied in the code repo's `scripts/hooks/`; reads the `status.yaml` of the nearest folder above the edited file, column `edits` | `open`: silent · `auto`: silent, buildable at night · `ask`: one prompt per session per row · `locked`: refused | a prompt the first time a row is touched, then nothing |
-| 6 | **the asks hook** | `claude-code/hooks/asks.ps1`, installed by `claude-code/lists/settings.user.json` → `hooks` | when a prompt is about to happen: one line in `me/logs/asks-<machine>.log`; a kind you said yes to earlier in the session goes through on its own (`auto` in the log); the fixed list (a download, an interpreter, a force push, a git call given a configuration, a history rewrite, a recursive delete, a data folder of `env.METHOD_DATA_FOLDERS`, a key file) is never granted; a call that deletes, moves or renames a file, and the disk skill's remover, are asked every time, the yes covering that call only | the first prompt of a kind; the rest of the session nothing |
-| 0 | **the shell hook** (before every other layer) | `claude-code/hooks/one_command.ps1`, PreToolUse on Bash and PowerShell | refused: a chained line (`;`, `&&`, `||`, a pipe into a script block or an interpreter, a loop, a heredoc, a second line; quoted text never counts), a key or token file named, a redirect into a file, a shell write into an `ask` or `locked` row, `~/.claude` or the markers, a recursive delete of a root. git judged by its verb wherever `-C` sits: the reads and the local changes and a plain push of your own repositories (`env.METHOD_PUSH_REPOS`) run, every other git call prompts. It refuses whatever it cannot judge | a refusal goes to the agent, never a prompt; git outside the let-through prompts |
+## The words
 
+- **a rule**: one line of the `allow`, `ask` or `deny` list: a tool and the start of a call, `Tool(prefix *)` with a space then one star last, or exact with no star.
+- **a twin**: the same rule for the other shell; the Bash tool and the PowerShell tool are two tools, and a rule covers one.
+- **the auto mode**: the `autoMode` lists, sentences in words a classifier reads a call against when no rule matched.
+- **the placeholders**: `<METHOD>` and `<USER_SKILLS>`, the clone's folder and the user skills folder, written by the install.
+- **the everyday calls**: the calls of a normal session, each with the verdict it must get: `allow`, `ask` or `refuse`.
+- **the lint**: `check-settings.ps1`, which reads the lists as the install writes them and prints one line a finding.
 
-The same layers as a path, the first that speaks decides:
+## The folder layout
 
-```
-a tool call (a shell command, an edit, a read)
-   │
-0  the shell hook: a chain, a key file, a shell write into the layer, a root deleted? ── yes ──▶ refused, the agent rewrites
-   │  git? its verb decides: a read or a local change ──▶ it runs · anything else ──▶ a prompt
-   │ no
-1  the deny list ─────────── hit ──▶ refused
-2  the ask list ──────────── hit ──▶ a prompt (the asks hook logs it, a yes holds for the session)
-3  the allow list ────────── hit ──▶ it runs
-4  no rule: the classifier reads the call against the sentences ──▶ runs · a prompt · refused
-   │
-5  an edit? the edit hook reads the row of the table: open · ask (once a session) · locked
+```text
+lists/
+├── settings.user.json          the lists: env, autoMode, hooks, then permissions allow, ask, deny
+├── settings.example-rows.json  the rows a user adapts to their own projects, each with what to adapt
+├── placeholder.ps1             writes the placeholders as the install does; dot-sourced
+├── everyday_calls.txt          the calls of a normal session, one a line with its verdict
+├── check-settings.ps1          the lint
+├── walk_sample.ps1             makes target/lists-walk/, the copies the by-hand walk lints
+└── test_settings.ps1           the cases of the walk's copies
 ```
 
-Claude Code evaluates the rule lists as deny, then ask, then allow, and the first that matches decides, whatever its specificity; the classifier only speaks when no rule matched (an allow rule skips it); a hook's decision never loosens a deny or an ask rule. The shell hook runs first of all, before the lists: a chained line never reaches them, and a refusal from it (or its exit 2 when it cannot judge) blocks whatever the lists allow. That is why no allow rule names `git`: a rule sees the first words of a call only, and `git -C <path> push --force` starts like `git -C <path> status`; the hook reads the verb wherever it sits, lets the safe ones through itself and makes the rest prompt. The contracts: `claude-code/hooks/CONTRACT.md` (the three hooks), `claude-code/install/CONTRACT.md` (the install), `claude-code/lists/CONTRACT.md` (the lint).
+## The flow
 
-## What matches, what does not (for the day you change a rule)
+```text
+settings.user.json ─▶ placeholder.ps1 ─▶ check-settings.ps1 ─▶ green ─▶ the install ─▶ the user's settings
+a tool call ─▶ the shell hook ─▶ deny ─▶ ask ─▶ allow ─▶ no rule: the classifier
+                    refused       refused  a prompt  runs     runs · a prompt · refused
+```
 
-- No folder of a machine is written in the lists: the repository is `<METHOD>`, the user-level skills folder `<USER_SKILLS>`, and the install writes them with the folder it runs from and the skills folder it makes its junctions in (`placeholder.ps1`; the slash style around each is kept: `<METHOD>\\` gives backslashes, `/<METHOD>` the Git Bash form `/c/...`, else forward slashes; a word of a shell rule goes in double quotes when the folder holds a space). A clone in any folder installs with no line edited, and the lint checks the file as written (`CONTRACT.md` C-4.12).
-- A rule is a prefix: `Bash(cargo test *)` covers every `cargo test` call, bare or with arguments; `Edit(<METHOD>\\**)` covers the repo. An allow rule lets its program run with any arguments, so the allow list keeps to commands that only read, the builds and tests, and named scripts; a rule naming an interpreter, a shell, `git`, `cargo` or `npm` whole, or a writing command is refused by the lint (`CONTRACT.md` C-4.9). An install is no build: `npm ci` runs the packages' own scripts, a `cmake --build` target can install outside the project, `code --install-extension` installs; the three are ask rules on both shells, and an allow rule that would let one run, its own prefix or a wider one such as `cmake *`, is refused by the lint (C-4.13).
-- A shell rule matches as a prefix only in one form: the command, a space, then one `*` as its last character (`PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/method/gate/verify.ps1 *)`). A star glued to the word (`verify.ps1*`) or in the middle of a path (`-File C:/software/*/scripts/*`) never fires, so a script gets one rule of its own on each shell, and the lint refuses any other form and any rule naming a script that is not on disk (`CONTRACT.md` C-4.7, C-4.8). The deny list is held to the same form (C-4.15): a deny rule with a glued star refused nothing, so the recursive deletes of a root are the shell hook's (`claude-code/hooks/CONTRACT.md` C-6.13, whatever the spelling), and the deny list keeps the exact ones (`rm -rf /`, `rm -rf ~`, `rm -rf /c`) and those ending on a space and a star.
-- A chained line (`a; b`, `a && b`, `a | ForEach-Object`, a `for`, a heredoc, `$x = …; …`) matches no rule and lands on the classifier, which doubts it and prompts. Hence the rule in `/method`: one command per shell call, filters as a second call, files through Write and Edit.
-- A script is called as `powershell -NoProfile -ExecutionPolicy Bypass -File C:/software/<repo>/scripts/<name>.ps1`, forward slashes: a backslash path reads as escapes and prompts; so does `/c/...`. A skill's script is called by its skill as `"${CLAUDE_SKILL_DIR}/scripts/<name>.ps1"`, a text that may carry the junction's folder or the repository's: its allow rules name it in both folders, plain and in double quotes, and the lint checks each has its twin.
-- The PowerShell tool and the Bash tool are two tools: a rule `Bash(npm run *)` does not cover `PowerShell(npm run *)`. The `npm` allow lines, the script lines (one per script, forward-slash path) and the whole ask list (interpreters, downloads, hard reset, history rewrites, plus `foreach`, `Invoke-Expression`, `iex`) have their PowerShell twins; a new one is added as it shows in the log (`/asks`).
+1. **settings.user.json ─▶ check-settings.ps1**: the placeholders written for the folders given, then every check on the file as it would land: the JSON, the twins, the hooks wired, the never-kinds and the data folders, the install and the grant asked, the prefix form, the scripts on disk, no wide door, no install allowed, the layer's rows, the everyday calls.
+2. **green ─▶ the install**: a finding installs nothing (`claude-code/install`).
+3. **a tool call ─▶ the shell hook**: it runs before the lists; its refusal blocks whatever they allow, and git is its to judge, never a rule's.
+4. **deny ─▶ ask ─▶ allow**: Claude Code reads the lists in that order and the first that matches decides, whatever its specificity; a hook never loosens a deny or an ask.
+5. **no rule ─▶ the classifier**: the call is read against the `autoMode` sentences: `allow` runs, `soft_deny` prompts, `hard_deny` refuses.
 
-- Two scripts of this repository always prompt: `claude-code/install/sync-claude.ps1` and `claude-code/hooks/grant.ps1`, in the ask list on both shells and in three spellings (forward slashes, backslashes, relative). The first rewrites `~/.claude/settings.json`, the agent's own permissions; the second writes a yes ahead of a pass. No allow rule names them, and no script of a skill runs them: the owner says yes to every change of what an agent may do. The lint checks the lines are there and the skills' scripts free of them (`claude-code/lists/CONTRACT.md` C-4.6, C-4.12). A yes still grants the kind for the rest of the session (layer 6); the next session asks again. A third script asks at every run, its yes never remembered: the disk skill's remover, `claude-code/skills/disk/scripts/prune.ps1`, in the ask list on both shells in each spelling of a skill's script (the repository's folder and the user-level skills folder, plain and in double quotes, backslashes, relative) and in no allow rule; the lint checks both, and `/disk` pre-approves its report, `disk.ps1`, which removes nothing.
-- The layer protects itself: the table's rows `hooks` (`claude-code/hooks`), `lists` (`claude-code/lists`) and `table` (`status.yaml`) are `edits: ask`, so an edit there prompts once a session per row, and the shell hook refuses a shell write into them; a pass that changes them announces the rows in its brief (the lint checks the rows, C-4.10).
-- Whether the lists still let the agent work is a list of its own: `claude-code/lists/everyday_calls.txt`, the calls of a normal session with the verdict each must get (`allow`, `ask`, `refuse`); the lint runs every one through the rules and the shell hook and fails on a difference (C-4.11). A rule change that makes an everyday call prompt shows there first.
+## The API
 
-## Who is under it
+- **the owner**: edits `settings.user.json`, never the installed copy, then runs the install; a repository's own rules go in its own `.claude/settings.json`.
+- **the install**: `check-settings.ps1 -Folder <the clone> -Skills <the user skills folder>`, `placeholder.ps1` (`Expand-ListsJson`).
+- **the gate**: `check-settings.ps1`, `test_settings.ps1`.
+- **the hooks**: the `env` values and the allow rules, read by `data_folders.ps1`.
+- **the skill /asks**: proposes the rules, applied on the owner's word.
 
-Every thread and every subagent the agent launches: the same user-level lists, the same hooks, plus the repository's own file. A builder in a worktree of a project is under that project's `.claude/settings.json` too. A session in a data folder is under that folder's own file (pull allowed, force push denied, say). Nothing runs after the session ends: no task, no service, no watcher (hard_deny).
+```text
+powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/lists/check-settings.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/lists/test_settings.ps1
+```
 
-## What you do
+## Chosen, not promised
 
-- **At a prompt**: yes or no. A yes grants the kind for the session (layer 6); the same kind is not asked again before the window reloads.
-- **To change a rule**: 1. Edit `claude-code/lists/settings.user.json` in this repository, never `~/.claude/settings.json` (a copy the install overwrites). A repository's own rules go in `<repo>/.claude/settings.json`, committed with it. 2. Run `claude-code/install/sync-claude.ps1`: the lint runs first (`claude-code/lists/check-settings.ps1`: valid JSON, every Bash ask and deny line with its PowerShell twin, the three hooks wired, present and blocking on failure, the never-granted kinds named on both sides, the data folders named once, the install and the grant in the ask list, the disk skill's remover asked and never allowed, every shell rule in the prefix form, the deny list's too, every allowed script on disk, no wide allow rule, no allow rule that installs, the layer's rows under `ask`, the everyday calls), and a finding installs nothing. A new script gets its two rules (Bash and PowerShell) in the same step. 3. Say yes to the prompt: the install is in the ask list on purpose, every change of what an agent may do is your yes. 4. Reload the window once: the lists and the hooks are read at the start of a session.
-- **To walk the lists without touching them**: `claude-code/lists/walk_sample.ps1` makes `target/lists-walk/` under the repository it sits in, four copies of what the lint reads (`claude-code/` with the skills, the hooks, the install and the lists; `start/`, `method/`, `page/`, the table, an empty `me/` and an empty git folder): `green` as the lists are, `not-json` with a comma right after the first `{`, `one-shell` with the ask rule `PowerShell(node *)` taken out, `wide-rule` with `Bash(npm run *)` at the start of the allow list. The same at each run; it removes only that folder, a junction inside it as a link, and refuses a folder that leads elsewhere; its last line is the folder. A step of the walk runs one copy's own lint from the repository's root, `powershell -NoProfile -ExecutionPolicy Bypass -File target/lists-walk/not-json/claude-code/lists/check-settings.ps1`, so a walk never changes the real lists. `claude-code/lists/test_settings.ps1` makes the sample twice, runs the lint on each copy and checks the lines it prints against the copy's own lists, and the refusals: the gate runs it (C-4.14).
-- **Your own rows**: this file keeps the generic rows only, none that names one person's projects; the rows a user adapts to their own are in `claude-code/lists/settings.example-rows.json`, each with a line saying what to adapt.
-- **To see what prompted and why**: `/asks` reads the log, groups by kind, says the cause, proposes a line or nothing; applied on your word.
-- **To see what a built part allows**: the project's `status.yaml`, column `edits`; `/method` says who is running.
+The choices of this build, for whoever works on the code. The contract does not promise them: another choice can be made later without the contract changing.
 
-## What never changes
-
-A download, an install, an interpreter, a force push in any spelling, a git call given a configuration, a history rewrite, a recursive delete, a data folder, a key file read: a prompt every time or a refusal, whatever the log says, whatever a session granted. The list is `claude-code/hooks/CONTRACT.md` C-5.4; `asks.ps1` holds it as `$never`, but the data folders, which this file names once, in `env.METHOD_DATA_FOLDERS` (`;` between them; an empty value names none; the value absent, the hook grants nothing), each named in the deny or hard-deny lists too.
+- no `git` rule in any list: git is judged by what it does, by the shell hook, since a rule sees only the first words of `git -C <path> ...`
+- a script's rule: its call with `-File` and its full forward-slash path, then ` *`, one rule on each shell; a skill's script named both in the repository's skill folder and in the user skills folder, plain and in double quotes
+- asked on both shells and allowed nowhere: `sync-claude.ps1` and `grant.ps1` in three spellings (forward slashes, backslashes, relative), the disk skill's remover `prune.ps1` in each spelling of a skill's script, and the installs `npm ci`, `cmake --build`, `code --install-extension`
+- the deny list's root deletes: the exact ones (`rm -rf /`, `rm -rf ~`, `rm -rf /c`) and those ending on a space and a star; any other spelling is the shell hook's
+- the `env` values: `METHOD_PUSH_REPOS` set to the clone, `METHOD_DATA_FOLDERS` empty, no `METHOD_DOC_HOSTS`
+- the placeholders' style: backslashes after a backslash, the Git Bash form `/c/...` after a slash, forward slashes else; a word whose folder holds a space put in double quotes
+- an everyday call's line: `verdict | tool | folder | the call`
+- the walk's copies: `green` as it is, `not-json` with a comma right after the first `{`, `one-shell` with `PowerShell(node *)` taken out, `wide-rule` with `Bash(npm run *)` first in the allow list
+- the layer's own rows of this repository's table: `hooks`, `lists` and `table`, each `edits: ask`
+- this file keeps the generic rows only; the rows naming one person's projects, data folders and key files are in `settings.example-rows.json`

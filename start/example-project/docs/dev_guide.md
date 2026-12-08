@@ -1,6 +1,6 @@
 # unitconv — development guide
 
-> written by the agent 2026-11-12 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-12 · reviewed by the owner: not yet
 
 The rules of the road for unitconv, a command-line unit converter in PowerShell.
 

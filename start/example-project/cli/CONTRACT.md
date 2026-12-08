@@ -1,6 +1,6 @@
 # cli — contract
 
-> written by the agent 2026-11-12 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-12 · reviewed by the owner: not yet
 
 ## 1. Role
 The command line a person types to convert a value, on Windows PowerShell 5.1.

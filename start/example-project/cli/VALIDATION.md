@@ -1,6 +1,6 @@
 # cli — validation
 
-> written by the agent 2026-11-12 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-12 · reviewed by the owner: not yet
 
 | Last run | Where it stands | Waiting on |
 |---|---|---|

@@ -15,7 +15,7 @@ How a screen or a page is designed with the owner before it is built. It is a st
 
 ## The colours
 
-Synced with the roles of the project page's stylesheet (`page/lorisse.css`), one added for the canvas.
+Synced with the roles of the project page's stylesheet (`page/style.css`), one added for the canvas.
 
 | Colour | On a sticky | The stylesheet's role |
 |---|---|---|

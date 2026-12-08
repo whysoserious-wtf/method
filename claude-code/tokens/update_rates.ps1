@@ -218,5 +218,4 @@ try {
     Refuse ("the file could not be replaced ({0})" -f $_.Exception.Message)
 }
 Write-Host ("{0} written: {1} changed, {2} new, {3} kept though gone from the page, read {4}" -f $ratesName, $changed, $new, $gone.Count, $today)
-Write-Host "the extension's copy (media/page/rates.ps1 in lorisse-vscode) must be made again"
 exit 0

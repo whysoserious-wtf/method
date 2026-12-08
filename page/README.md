@@ -21,7 +21,7 @@ page/
 ├── project_view.ps1    the generator: reads the repository, writes the data and the page
 ├── areas.ps1           the kinds and the files that count no line; dot-sourced by the generator
 ├── project_page.html   the template: the style, and the script that draws each block from the data
-├── lorisse.css         the shared stylesheet; every colour of the page is one of its tokens
+├── style.css           the shared stylesheet; every colour of the page is one of its tokens
 ├── walk_sample.ps1     makes target/walk-sample/, the walk's own made-up repository, and its page
 └── test_page.ps1       the cases, over fixtures under target/
 ```

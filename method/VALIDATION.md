@@ -19,7 +19,7 @@ This part is validated two ways:
 - [ ] **H-1** The gate keeps the record of its run, step by step, the method's checks first.
   It proves C-5.1, C-5.2 and C-5.5: one command says the repository is green, the project page shows that run as it was, not as remembered, and a tool's checks come after the method's.
   1. In the terminal, run `Get-Content target/gate.json`.
-     - See: `"state": "green"`, the day and hour of the run you just made, each step with its state and its seconds, the method's first, `history` and `halves` among them, then Claude Code's, `hooks` the first of them, and a last line `tests` with the count of each.
+     - See: `"state": "green"`, the day and hour of the run you just made, each step with its state and its seconds, the method's first, `history` and `halves` among them, then the tool's half's, `hooks` the first of them, and a last line `tests` with the count of each.
 
 ## The review report
 
@@ -69,6 +69,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-5.4 | the gate's step 11: 7 cases · input (an operator 5.1 lacks, an accent in UTF-8 without its mark, a script opening on code, one opening on # lines) and left alone (a clean script, the accent with its mark, `&&` inside a string); then the check over every script of the repository | — |
 | C-5.5 | — | H-1 |
 | C-5.6 | the gate's step 10: 10 cases · input (a script of the method's half that loads, runs or copies a file of a tool's half, a page that runs one, one of the two places allowed copied into another file) and left alone (a page pointing at the tool's half in words, a comment, a made-up file written there, the tool's half loading the method's, the gate's list of a tool's checks, the page's token counter); then the check over the method's half | — |
+| C-5.7 | the gate's step 10: 15 cases · input (a page, a script's comment, a row of the table, a name inside a longer word, every word in capitals and in small letters, the root README's two sentences in another page, the check's list or the read page's line in another file) and left alone (a file's extension, a review line, a line pointing at the tool's half by its path or at a tool's dot folder, the root README's two sentences, the check's own list, the LICENSE, the read page's line, a file outside the method's half), a finding naming its file, line and word; then the check over the method's half | — |
 | C-6.1 | the gate's step 7: 5 cases · input (a count of cases in a quoted line, of steps in words) and left alone (a coverage kind's count, a count named right after it, a run log row and a code block); then the check over every tracked page | — |
 | C-6.2 | the gate's step 8: 4 cases · input (a path there, a path missing, one read from the page's folder) and left alone (a placeholder, a pattern, `target/`, a machine's folder, a `kit: use` line); then the check over every tracked page | — |
 | C-6.3 | the gate's step 9: 4 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows); then the check over every tracked pair | — |

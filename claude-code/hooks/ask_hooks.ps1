@@ -181,7 +181,7 @@ function Get-AhCall([string]$hookEvent, [string]$tool, [string]$inJson) {
     return $j + '}'
 }
 # One hook run as Claude Code starts it: a process, the JSON as UTF-8 bytes on stdin, no byte-order mark;
-# its markers in the sample's grants folder, no METHOD_REPO (nor its old name).
+# its markers in the sample's grants folder, no METHOD_REPO.
 function Invoke-AhHook([string]$name, [string]$json, [switch]$Grant) {
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = 'powershell.exe'
@@ -190,7 +190,7 @@ function Invoke-AhHook([string]$name, [string]$json, [switch]$Grant) {
     $psi.CreateNoWindow = $true
     $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
     $psi.EnvironmentVariables['LOCALAPPDATA'] = $AhGrants
-    foreach ($v in 'METHOD_REPO', 'LORISSE_REPO') { if ($psi.EnvironmentVariables.ContainsKey($v)) { $psi.EnvironmentVariables.Remove($v) } }
+    foreach ($v in @('METHOD_REPO')) { if ($psi.EnvironmentVariables.ContainsKey($v)) { $psi.EnvironmentVariables.Remove($v) } }
     $inWas = [Console]::InputEncoding
     try { [Console]::InputEncoding = $utf8 } catch { }
     try { $proc = [System.Diagnostics.Process]::Start($psi) } finally { try { [Console]::InputEncoding = $inWas } catch { } }

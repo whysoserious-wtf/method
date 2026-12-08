@@ -53,8 +53,7 @@
     The hook names no folder of a machine: its repository is found from its own folder by
     repo_root.ps1 beside it (Get-HookRepo: above claude-code/hooks, the plugin's, through
     any junction, else METHOD_REPO), and `<METHOD>` in the lists' METHOD_PUSH_REPOS is that
-    folder (the old names LORISSE_REPO, LORISSE_PUSH_REPOS and `<LORISSE>` read when the new ones are
-    absent). No repository found, or no repo_root.ps1: every shell call refused, exit 2.
+    folder. No repository found, or no repo_root.ps1: every shell call refused, exit 2.
 
 .EXAMPLE
     one_command.ps1 -Command 'git status; git log'                  # the test entry: the decision, or nothing
@@ -959,7 +958,7 @@ function Get-DeleteRefusal($seg, [string]$base, $before = @()) {
 
 # -- 6. Git -----------------------------------------------------------------------------------
 # The repositories a plain push of the agent's own may go to: `env.METHOD_PUSH_REPOS` of the
-# lists file of this hook's repository (its old name LORISSE_PUSH_REPOS when it is absent),
+# lists file of this hook's repository,
 # `;`-separated, `<METHOD>` in it that repository's folder; each resolved through its junctions.
 # Missing or unreadable: none, every push asks.
 function Get-OwnRepos {
@@ -968,8 +967,8 @@ function Get-OwnRepos {
         $f = Join-Path $HookRepo 'claude-code\lists\settings.user.json'
         if (-not (Test-Path -LiteralPath $f)) { return @() }
         $s = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json
-        $raw = if ($s.env -and (@($s.env.PSObject.Properties.Name) -contains 'METHOD_PUSH_REPOS')) { [string]$s.env.METHOD_PUSH_REPOS } else { [string]$s.env.LORISSE_PUSH_REPOS }
-        $v = $raw.Replace('<METHOD>', $HookRepo.Replace('\', '/')).Replace('<LORISSE>', $HookRepo.Replace('\', '/'))
+        $raw = if ($s.env -and (@($s.env.PSObject.Properties.Name) -contains 'METHOD_PUSH_REPOS')) { [string]$s.env.METHOD_PUSH_REPOS } else { '' }
+        $v = $raw.Replace('<METHOD>', $HookRepo.Replace('\', '/'))
         return @($v -split ';' | Where-Object { $_.Trim() } | ForEach-Object { Resolve-RealPath (ConvertTo-WinPath $_.Trim()) })
     } catch { return @() }
 }

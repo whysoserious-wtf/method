@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     A page of the repository carries no history: no pass number, no revision number, no date, no quotation
-    of the owner, over every tracked markdown file but those under me/, target/ and vscode/.
+    of the owner, over every tracked markdown file but those under me/ and target/.
 
 .DESCRIPTION
     Reads each tracked .md file and looks, line by line, for:
@@ -88,7 +88,7 @@ foreach ($rel in $files) {
             if ($rest -match $review) { $hits += ('  {0}:{1}: review: {2}' -f ($rel -replace '\\', '/'), ($i + 1), $l.Trim()) }
             continue
         }
-        # The method's `revision:` line is read by scripts (check_method.ps1, the extension's timeline), like the review line.
+        # The method's `revision:` line is read by scripts (check_method.ps1, a reader's timeline), like the review line.
         if ($l -match '^revision:\s*r\d') { continue }
         if ($l -match '^\|\s*20') { continue }
         foreach ($k in $kinds.Keys) {

@@ -6,7 +6,7 @@
 
 .DESCRIPTION
     Get-PageFiles <root>: every file git tracks in the repository (`git ls-files`, the index included), forward
-    slashes turned to the system's, those still on disk, but me/, target/ and vscode/; outside a git checkout, every
+    slashes turned to the system's, those still on disk, but me/ and target/; outside a git checkout, every
     text file under the folder but those and .git/.
     Get-PageLines <file>: one object per line, `n` its number, `text`, and `kind`: `fence` (a fenced code block
     and its fences), `review` (the review line), `thread` (a `// ` note or its answer), `runlog` (a table row
@@ -26,7 +26,7 @@
 
 function Get-PageFiles([string] $Root) {
     $top = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
-    $skip = '^(me|target|\.git|vscode)(\\|$)'
+    $skip = '^(me|target|\.git)(\\|$)'
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $listed = @(& git -C $top -c core.quotepath=off ls-files 2>$null)

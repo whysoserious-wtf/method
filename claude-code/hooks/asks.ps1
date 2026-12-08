@@ -16,8 +16,7 @@
     `worktree` (C-5.9), a script run from <repository>/.claude/worktrees/<name>/ whose same script of the
     repository an allow rule of the lists lets run for that tool (the rule's text read in the prefix
     form, `<METHOD>` expanded, slashes and capitals made one; no ask or deny rule hit), the two files
-    the same bytes; `docs` (C-5.10), a WebFetch whose whole host is one of `env.METHOD_DOC_HOSTS`
-    (`env.LORISSE_DOC_HOSTS`, its old name, read when it is absent).
+    the same bytes; `docs` (C-5.10), a WebFetch whose whole host is one of `env.METHOD_DOC_HOSTS`.
     PostToolUse (-Grant): the call ran; if its text is the pending one, the owner said yes: the grant
     is written for the kind (logged `yes`).
     A script is named in its kind by its path from the repository's root (`PowerShell powershell
@@ -30,8 +29,7 @@
     shell hook's reader Get-NeverReason, one_command.ps1 -Lib beside this hook, which knows each
     however it is written; that reader missing, every prompt is a never), and anything naming a data folder: the
     folders `env.METHOD_DATA_FOLDERS` of the repository's lists names (`;` between them, `<METHOD>`
-    the repository's folder; the old name `env.LORISSE_DATA_FOLDERS` read when it is absent), by their
-    name or their path (data_folders.ps1 beside this hook). The
+    the repository's folder), by their name or their path (data_folders.ps1 beside this hook). The
     value absent from the lists, or the lists unreadable: no prompt is ever granted (every one
     logged `never`, the note `no METHOD_DATA_FOLDERS`), and one line on the error stream says so;
     the value empty: no data folder.
@@ -258,7 +256,7 @@ function ConvertTo-RuleText([string]$s) { return (($s -replace '\s+', ' ').Trim(
 function Test-RuleHit([string]$rule, [string]$tool, [string]$line, [string]$repoFwd, [string]$skillsFwd) {
     if ($rule -notmatch '^(Bash|PowerShell)\((.*)\)$') { return $false }
     if ($Matches[1] -ne $tool) { return $false }
-    $body = $Matches[2].Replace('<METHOD>', $repoFwd).Replace('<LORISSE>', $repoFwd).Replace('<USER_SKILLS>', $skillsFwd)
+    $body = $Matches[2].Replace('<METHOD>', $repoFwd).Replace('<USER_SKILLS>', $skillsFwd)
     $cmp = [StringComparison]::OrdinalIgnoreCase
     if ($body.EndsWith(' *')) {
         $prefix = ConvertTo-RuleText $body.Substring(0, $body.Length - 2)
@@ -318,7 +316,7 @@ function Test-WorktreeCopy([string]$tool, [string]$cmd, [string]$cwd) {
 }
 
 # -- C-5.10: the documentation hosts ----------------------------------------------------------
-# env.METHOD_DOC_HOSTS of the repository's lists (its old name LORISSE_DOC_HOSTS read when it is absent),
+# env.METHOD_DOC_HOSTS of the repository's lists,
 # `;` between them, lower case; read as the data folders' value is read. Absent, empty or unreadable: no host.
 function Get-DocHosts([string]$r) {
     try {
@@ -328,7 +326,6 @@ function Get-DocHosts([string]$r) {
         if (-not $s.env) { return @() }
         $names = @($s.env.PSObject.Properties.Name)
         if ($names -contains 'METHOD_DOC_HOSTS') { $v = [string]$s.env.METHOD_DOC_HOSTS }
-        elseif ($names -contains 'LORISSE_DOC_HOSTS') { $v = [string]$s.env.LORISSE_DOC_HOSTS }
         else { return @() }
         return @(($v -split ';') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
     } catch { return @() }

@@ -3,7 +3,7 @@
     Are this project's copies of the method the canonical ones? One row per file; a report.
 .DESCRIPTION
     The canonical copies live in the method repository's method/ folder ($env:METHOD_REPO; else
-    $env:LORISSE_REPO, the setting's old name, read with one line saying so; else C:\software\method).
+    C:\software\method).
     Each is compared with the project's copy, line endings
     normalised: same, differs (+N -M lines: N only here, M only in the method), missing here,
     missing in the method. For status.yaml only the comment lines before `parts:` count. The edit guard
@@ -21,10 +21,6 @@ $top = & git -C $PSScriptRoot rev-parse --show-toplevel
 if ($LASTEXITCODE -eq 0 -and $top) { $root = ([string] $top).Replace('/', '\') }
 $source = 'C:\software\method'
 if ($env:METHOD_REPO) { $source = $env:METHOD_REPO }
-elseif ($env:LORISSE_REPO) {
-    $source = $env:LORISSE_REPO
-    Write-Host 'method: METHOD_REPO is not set; LORISSE_REPO, its old name, is read in its place (rename the setting)'
-}
 $method = Join-Path $source 'method'
 if (-not (Test-Path -LiteralPath $method -PathType Container)) {
     Write-Host ("method: no canonical folder at {0}, nothing compared" -f $method)

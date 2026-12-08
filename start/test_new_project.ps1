@@ -109,7 +109,7 @@ Case 'C-4.1' 'no file of one agent''s tool: no CLAUDE.md, no .claude/ folder, no
 $ignore = @((Read-Text (Join-Path $a '.gitignore')) -split "`n" | Where-Object { $_ })
 $attrs = Read-Text (Join-Path $a '.gitattributes')
 $paths = @((Read-Text (Join-Path $a 'scripts\comment_paths.txt')) -split "`n" | ForEach-Object { ($_ -replace '#.*$', '').Trim() } | Where-Object { $_ })
-Case 'C-4.1' '.gitignore holds target/ and no folder of a tool, .gitattributes text=auto, comment_paths.txt no path' ($ignore -contains 'target/' -and -not ($ignore -match 'claude') -and $attrs -match '(?m)^\* text=auto$' -and $paths.Count -eq 0)
+Case 'C-4.1' '.gitignore holds target/ and no folder of a tool, .gitattributes text=auto, comment_paths.txt no path' ($ignore -contains 'target/' -and -not ($ignore -match '\.claude') -and $attrs -match '(?m)^\* text=auto$' -and $paths.Count -eq 0)
 $guide = Read-Text (Join-Path $a 'AGENTS.md')
 $said = @('status.yaml', ('revision ' + $revision), 'docs/contract_spec.md', 'reviewed by the owner:', '// agent: ', 'scripts/verify.ps1', 'agent/<name>', 'pushed')
 $notSaid = @($said | Where-Object { $guide.IndexOf($_) -lt 0 })

@@ -404,7 +404,7 @@ Case 'the preview: the yes still needed said, the last line nothing changed (pre
 # before the folders' cut): no question.
 $homeJ = Join-Path $base 'home j'
 New-Item -ItemType Directory -Force -Path $homeJ | Out-Null
-$oldOurs = "{`r`n  `"env`": { `"LORISSE_PUSH_REPOS`": `"C:/old/place`", `"LORISSE_DATA_FOLDERS`": `"C:/old/data`" },`r`n  `"hooks`": { `"PreToolUse`": [ { `"matcher`": `"Bash|PowerShell`", `"hooks`": [ { `"type`": `"command`", `"command`": `"powershell -NoProfile -ExecutionPolicy Bypass -File C:/software/method/method/hooks/one_command.ps1`", `"timeout`": 10 } ] } ] },`r`n  `"permissions`": { `"allow`": [ `"Bash(ls *)`" ] }`r`n}`r`n"
+$oldOurs = "{`r`n  `"env`": { `"METHOD_PUSH_REPOS`": `"C:/old/place`", `"METHOD_DATA_FOLDERS`": `"C:/old/data`" },`r`n  `"hooks`": { `"PreToolUse`": [ { `"matcher`": `"Bash|PowerShell`", `"hooks`": [ { `"type`": `"command`", `"command`": `"powershell -NoProfile -ExecutionPolicy Bypass -File C:/software/method/method/hooks/one_command.ps1`", `"timeout`": 10 } ] } ] },`r`n  `"permissions`": { `"allow`": [ `"Bash(ls *)`" ] }`r`n}`r`n"
 [IO.File]::WriteAllText((Join-Path $homeJ 'settings.json'), $oldOurs, $enc)
 $oldHash = Hash (Join-Path $homeJ 'settings.json')
 $r = Install $repo $homeJ
@@ -412,7 +412,7 @@ $sJ = $null
 try { $sJ = [IO.File]::ReadAllText((Join-Path $homeJ 'settings.json')) | ConvertFrom-Json } catch { }
 Case 'a file of ours: installed with no question' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and -not (Has $r 'the settings file is someone'))
 Case 'a file of ours: no first copy, the old one in .bak' (-not (Test-Path -LiteralPath (Join-Path $homeJ 'settings.json.before-method')) -and (Hash (Join-Path $homeJ 'settings.json.bak')) -eq $oldHash)
-Case 'a file of ours: the lists'' values in place, the old names of those values not carried' ($sJ -and ([string] $sJ.env.METHOD_PUSH_REPOS).StartsWith($fwdRepo) -and ([string] $sJ.env.METHOD_DATA_FOLDERS) -ceq $listsData -and -not (@($sJ.env.PSObject.Properties.Name) -contains 'LORISSE_PUSH_REPOS'))
+Case 'a file of ours: the lists'' values in place of the old values' ($sJ -and ([string] $sJ.env.METHOD_PUSH_REPOS).StartsWith($fwdRepo) -and ([string] $sJ.env.METHOD_DATA_FOLDERS) -ceq $listsData)
 
 # Claude Code added to a project of the method (add-to-project.ps1): a project made by start/new-project.ps1 in a
 # folder whose name holds a space, then the step run on it, again, on a project holding a CLAUDE.md of its own, as a

@@ -1128,10 +1128,6 @@ $out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://sub.listed.invalid/a'; p
 Check 'C-5.10 a host under a listed one, not the whole host: prompts' (-not $out -and (Last-Line) -match '\| ask \|') ('wanted a prompt: ' + (Last-Line))
 $out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://listed.invalid.example.org/a'; prompt = 'x' }
 Check 'C-5.10 a host that starts like a listed one: prompts' (-not $out -and (Last-Line) -match '\| ask \|') ('wanted a prompt: ' + (Last-Line))
-# The lists of a machine still on the old names: LORISSE_DOC_HOSTS read when METHOD_DOC_HOSTS is absent.
-Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $docLists.Replace('"METHOD_', '"LORISSE_') -Encoding UTF8
-$out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://manual.listed.invalid/hooks'; prompt = 'x' }
-Check 'C-5.10 the old name of the value: a listed host passes' ($out -match '"behavior":"allow"' -and (Last-Line) -match ' docs \|') ('wanted allow: ' + (Last-Line))
 Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $homeLists -Encoding UTF8
 $out = Send-AskTool $alpha 'WebFetch' @{ url = 'https://manual.listed.invalid/hooks'; prompt = 'x' }
 Check 'C-5.10 the value absent: a listed host prompts' (-not $out -and (Last-Line) -match '\| ask \|') ('wanted a prompt: ' + (Last-Line))
@@ -1245,8 +1241,8 @@ Want-As 'C-6.19 anyone else: the grant asks as before' 'ask' 'PowerShell' $grant
 # -- No fixed folder, C-6.14: a copy of the repository in a folder with a space -----
 # Under this repository's target/hooks-copy/: `another folder/method` (claude-code/hooks with the hooks,
 # claude-code/lists naming `<METHOD>` as the agent's own, method/, a table with the layer's rows under ask, me/,
-# .git), a junction to it, and a folder holding the hooks with no repository above them. METHOD_REPO and its old
-# name LORISSE_REPO are emptied for these calls.
+# .git), a junction to it, and a folder holding the hooks with no repository above them. METHOD_REPO is emptied
+# for these calls.
 $repoHere = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $copyBox = Join-Path $repoHere 'target\hooks-copy'
 $copyLink = Join-Path $copyBox 'link'
@@ -1267,9 +1263,7 @@ Set-Content -LiteralPath (Join-Path $copy 'status.yaml') -Value $copyRows -Encod
 New-Item -ItemType Junction -Path $copyLink -Target $copy | Out-Null
 $c = $copy.Replace('\', '/')
 $savedRepo = $env:METHOD_REPO
-$savedOld = $env:LORISSE_REPO
 $env:METHOD_REPO = ''
-$env:LORISSE_REPO = ''
 function Send-Shell([string]$script, [string]$cmd, [string]$cwd = $copy) {
     $json = @{ session_id = $sid; cwd = $cwd; tool_name = 'PowerShell'; tool_input = @{ command = $cmd } } | ConvertTo-Json -Compress
     return Send $json $script
@@ -1289,14 +1283,6 @@ $env:METHOD_REPO = $copy
 $r = Send-Shell (Join-Path $loose 'one_command.ps1') ('git -C "' + $c + '" push') $loose
 Check 'C-6.14 no repository above the hook: METHOD_REPO names it' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
 $env:METHOD_REPO = ''
-$env:LORISSE_REPO = $copy
-$r = Send-Shell (Join-Path $loose 'one_command.ps1') ('git -C "' + $c + '" push') $loose
-Check 'C-6.14 no repository above the hook: the old name LORISSE_REPO still names it' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
-$env:LORISSE_REPO = ''
-Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value '{ "env": { "LORISSE_PUSH_REPOS": "<LORISSE>", "LORISSE_DATA_FOLDERS": "" } }' -Encoding UTF8
-$r = Send-Shell $copyHook ('git -C "' + $c + '" push')
-Check 'C-6.14 the copy''s lists on the old names: a push of itself still allowed' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
-Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value $copyLists -Encoding UTF8
 Remove-Item -LiteralPath (Join-Path $loose 'repo_root.ps1') -Force
 $r = Send-Shell (Join-Path $loose 'one_command.ps1') 'git status' $loose
 Check 'C-6.14 no repo_root.ps1 beside the hook: refused, exit 2' ($r.code -eq 2) 'wanted exit 2'
@@ -1330,7 +1316,6 @@ $r = Send-Shell $copyHook ('Set-Content -LiteralPath "' + $c + '/free/x.md" -Val
 Check 'C-6.12 the lists unreadable: a shell write of another file not refused' ($r.code -eq 0 -and $r.text -notmatch '"permissionDecision":"deny"') ('wanted no deny: ' + $r.text)
 Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value $copyLists -Encoding UTF8
 $env:METHOD_REPO = $savedRepo
-$env:LORISSE_REPO = $savedOld
 [IO.Directory]::Delete($copyLink, $false)
 Remove-Item -LiteralPath $copyBox -Recurse -Force
 

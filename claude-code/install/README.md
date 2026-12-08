@@ -54,8 +54,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/install/test_ins
 The choices of this build, for whoever works on the code. The contract does not promise them: another choice can be made later without the contract changing.
 
 - the install's own settings: a file one of whose hooks runs `one_command.ps1` under the `hooks` folder of `claude-code` or of `method`, where an older install found it
-- the copies: every run's previous file as `settings.json.bak`; the first copy as `settings.json.before-method`; an older first copy, `settings.json.before-lorisse`, still read for the user's keys
-- never carried: the keys `permissions`, `autoMode` and `hooks`; in `env` the lists' names and their old names (`LORISSE_PUSH_REPOS`, `LORISSE_DATA_FOLDERS`, `LORISSE_DOC_HOSTS`), which take the lists' values; `disableAllHooks` set to `true`, named and dropped (set to `false`, carried)
+- the copies: every run's previous file as `settings.json.bak`; the first copy as `settings.json.before-method`
+- never carried: the keys `permissions`, `autoMode` and `hooks`; in `env` the lists' names, which take the lists' values; `disableAllHooks` set to `true`, named and dropped (set to `false`, carried)
 - a permissions entry not carried: named with its value cut at eighty characters
 - the skills installed: each folder of `claude-code/skills/` holding a `SKILL.md` and a `CONTRACT.md`
 - a junction of ours: a link to a `claude-code/skills/<name>` folder, or to an older install's `.claude/skills/<name>`, of any clone

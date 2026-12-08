@@ -176,17 +176,15 @@ foreach ($helper in (Join-Path $PSScriptRoot 'repo_root.ps1'), (Join-Path $repo 
     Case ('no fixed folder, ' + $who + '''s helper: a folder in neither layout finds none') ($null -eq (Get-SkillRepo (Join-Path $lay 'loose\scripts')))
 }
 
-# The open itself, METHOD_REPO and its old name LORISSE_REPO unset: it finds the repository its folder belongs to.
+# The open itself, METHOD_REPO unset: it finds the repository its folder belongs to.
 function RunAt([string] $script) {
     $prev = [Console]::OutputEncoding
     $saved = $env:METHOD_REPO
-    $savedOld = $env:LORISSE_REPO
     try {
         [Console]::OutputEncoding = $utf8
         Remove-Item Env:\METHOD_REPO -ErrorAction SilentlyContinue
-        Remove-Item Env:\LORISSE_REPO -ErrorAction SilentlyContinue
         $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -Root $bare -NoPull 2>&1
-    } finally { [Console]::OutputEncoding = $prev; if ($saved) { $env:METHOD_REPO = $saved }; if ($savedOld) { $env:LORISSE_REPO = $savedOld } }
+    } finally { [Console]::OutputEncoding = $prev; if ($saved) { $env:METHOD_REPO = $saved } }
     return [pscustomobject] @{ code = $LASTEXITCODE; lines = @($out | ForEach-Object { "$_" }) }
 }
 function Says($o, [string] $folder) { return [bool] (@($o.lines | Where-Object { $_ -eq ('the repository: ' + $folder.Replace('\', '/')) }).Count) }

@@ -8,9 +8,8 @@
     (hooks CONTRACT C-5.11), read by the three hooks.
 
 .DESCRIPTION
-    The data folders are `env.METHOD_DATA_FOLDERS` of the repository's claude-code/lists/settings.user.json (its old
-    name, `env.LORISSE_DATA_FOLDERS`, read when the new one is absent): folders separated by `;`, `<METHOD>` (or
-    the old `<LORISSE>`) read as the repository's folder. A data folder holds the owner's own data,
+    The data folders are `env.METHOD_DATA_FOLDERS` of the repository's claude-code/lists/settings.user.json:
+    folders separated by `;`, `<METHOD>` read as the repository's folder. A data folder holds the owner's own data,
     not code: a call naming one is never granted and prompts every time.
     Get-DataFolders <repo>: the folders, full paths with backslashes, an empty list when the value is empty;
     $null when the lists are missing or unreadable or the value is absent, so a caller takes the safe side.
@@ -36,9 +35,8 @@ function Get-DataFolders([string] $Repo) {
         if (-not $s.env) { return $null }
         $names = @($s.env.PSObject.Properties.Name)
         if ($names -contains 'METHOD_DATA_FOLDERS') { $raw = [string] $s.env.METHOD_DATA_FOLDERS }
-        elseif ($names -contains 'LORISSE_DATA_FOLDERS') { $raw = [string] $s.env.LORISSE_DATA_FOLDERS }
         else { return $null }
-        $v = $raw.Replace('<METHOD>', $Repo.Replace('\', '/')).Replace('<LORISSE>', $Repo.Replace('\', '/'))
+        $v = $raw.Replace('<METHOD>', $Repo.Replace('\', '/'))
         $out = @()
         foreach ($one in ($v -split ';')) {
             $one = $one.Trim()
@@ -91,7 +89,7 @@ function Split-RuleWords([string] $Body) {
 }
 function ConvertTo-ListedPath([string] $Word, [string] $Repo) {
     $w = $Word
-    if ($Repo) { $w = $w.Replace('<METHOD>', $Repo.Replace('\', '/')).Replace('<LORISSE>', $Repo.Replace('\', '/')) }
+    if ($Repo) { $w = $w.Replace('<METHOD>', $Repo.Replace('\', '/')) }
     $homeDir = if ($env:USERPROFILE) { $env:USERPROFILE.TrimEnd('\') } else { [Environment]::GetFolderPath('UserProfile') }
     $w = $w.Replace('<USER_SKILLS>', (Join-Path $homeDir '.claude\skills').Replace('\', '/'))
     if ($w -match '^/([A-Za-z])(/.*)?$') { $w = $Matches[1] + ':' + $(if ($Matches[2]) { $Matches[2] } else { '/' }) }

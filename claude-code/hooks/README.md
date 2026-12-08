@@ -69,6 +69,5 @@ The choices of this build, for whoever works on the code. The contract does not 
 - the never-kinds: the pattern `$never` in `asks.ps1`, and `Get-NeverReason` of the shell hook; the calls asked every time: `Get-OnceReason` of the shell hook, read by the asks hook and `grant.ps1`
 - the `worktree` clause compares only the file called: a helper it loads from the worktree is not compared
 - the documentation hosts: `env.METHOD_DOC_HOSTS` of the lists, `;` between them
-- the old names, read when the new one is absent: `LORISSE_REPO`, `LORISSE_PUSH_REPOS`, `LORISSE_DATA_FOLDERS`, `LORISSE_DOC_HOSTS`, `<LORISSE>`
 - the builder's sentence: `$BuilderSentence` in `data_folders.ps1`; the builder's subagent type: `.claude/agents/builder.md`
 - `ask_hooks.ps1`'s sample: the repository `garden` (rows `done` locked, `review` ask, `draft` open), `orchard`, the data folder `diary`, the hooks copied to `hooks-home` with the sample's lists, the markers in the sample's `grants`; its forms `edit`, `write`, `log`, `wish`, `tick`, `yes`, `cd`, `bash`, `powershell`, `?`

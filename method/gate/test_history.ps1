@@ -58,7 +58,7 @@ $r = Run 'words.md' ($head + "We want the side bar plain, in his words, `"useles
 Case 'a quotation is found' ($r.code -eq 1 -and $r.text -match 'words\.md:5: words: ')
 $r = Run 'review.md' ("# a page`n`n> written by the agent 2026-11-04 for another user - reviewed by the owner: 2026-11-09, ok`n`nThe page as it stands.`n")
 Case 'the review line keeps its two dates and the mark' ($r.code -eq 0 -and $r.text -match 'history: 1 files read, no history word; 0 owner thread')
-$r = Run 'reviewhist.md' ("# a page`n`n> written by the agent 2026-11-04 - updated by Claude 2026-11-06 for the agent, pass 3 - reviewed by the owner: not yet`n`nThe page as it stands.`n")
+$r = Run 'reviewhist.md' ("# a page`n`n> written by the agent 2026-11-04 - updated by a builder 2026-11-06 for the agent, pass 3 - reviewed by the owner: not yet`n`nThe page as it stands.`n")
 Case 'the review line holding an update, a pass, a third date is found' ($r.code -eq 1 -and $r.text -match 'reviewhist\.md:3: review: ')
 $r = Run 'thread.md' ($head + "The page as it stands.`n// why this word?`n// agent: because it names the thing.`n`nMore text.`n// and this one?`n")
 Case 'two owner threads are counted, never red' ($r.code -eq 0 -and $r.text -match '2 owner thread\(s\) open' -and $r.text -match 'thread: thread\.md:6: ')

@@ -117,7 +117,7 @@ $bm = [array]::IndexOf($oldL, ($oldL | Where-Object { $_ -match '^# -- the rates
 $bn = [array]::IndexOf($newL, $oldL[$bm]); $en = [array]::IndexOf($newL, '# -- the rates: end --')
 $outside = ($bm -gt 0) -and ($bn -eq $bm) -and ((($oldL[0..($bm - 1)]) -join "`n") -eq (($newL[0..($bn - 1)]) -join "`n")) -and ((($oldL[($em + 1)..($oldL.Count - 1)]) -join "`n") -eq (($newL[($en + 1)..($newL.Count - 1)]) -join "`n"))
 $wb = [IO.File]::ReadAllBytes($rc)
-Check 'the rates: -Write changes only the block and the date, in the file''s own line endings, no BOM, no temporary file left' (($code -eq 0) -and $outside -and ($newT -match "`r`n\`$ratesRead = '$((Get-Date).ToString('yyyy-MM-dd'))'`r`n") -and -not ($newT -match "[^`r]`n") -and ($wb[0] -ne 0xEF) -and (@(Get-ChildItem -LiteralPath $fu -Filter '.tmp-rates-*' -Force).Count -eq 0) -and (@($wl | Where-Object { $_ -match "^the extension's copy" }).Count -eq 1)) ("exit $code; " + ($wl -join ' | '))
+Check 'the rates: -Write changes only the block and the date, in the file''s own line endings, no BOM, no temporary file left, no other repository''s copy asked for' (($code -eq 0) -and $outside -and ($newT -match "`r`n\`$ratesRead = '$((Get-Date).ToString('yyyy-MM-dd'))'`r`n") -and -not ($newT -match "[^`r]`n") -and ($wb[0] -ne 0xEF) -and (@(Get-ChildItem -LiteralPath $fu -Filter '.tmp-rates-*' -Force).Count -eq 0) -and ($wl[-1] -match '^rates\.ps1 written: ') -and (@($wl | Where-Object { $_ -match '(?i)\bcopy\b|repositor' }).Count -eq 0)) ("exit $code; " + ($wl -join ' | '))
 $priced = & {
     . $rc
     $r = [pscustomobject]@{ Model = 'opus-4-8'; Input = 1000000; CacheWrite = 1000000; CacheRead = 1000000; Output = 1000000 }

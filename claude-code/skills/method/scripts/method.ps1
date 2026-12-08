@@ -25,8 +25,7 @@
     The folder the open is made in. Default: the current folder.
 .PARAMETER AgentRepo
     The repository this skill runs from (its me/repositories.txt; the spend block only when it is this skill's
-    own repository). Default: METHOD_REPO (else
-    LORISSE_REPO, its old name, with one line saying so), else the repository this skill belongs to, found
+    own repository). Default: METHOD_REPO, else the repository this skill belongs to, found
     from the script's own folder by repo_root.ps1 (through the install's junction, or the plugin's skills/).
 .PARAMETER NoPull
     No pull and no came-in block (the tests).
@@ -79,9 +78,7 @@ function Read-Repositories([string] $file) {
 }
 
 try { if ($Root) { $Root = (Resolve-Path -LiteralPath $Root).Path } else { $Root = (Get-Location).Path } } catch { $Root = (Get-Location).Path }
-$oldName = $false
 if (-not $AgentRepo -and $env:METHOD_REPO) { $AgentRepo = $env:METHOD_REPO }
-elseif (-not $AgentRepo -and $env:LORISSE_REPO) { $AgentRepo = $env:LORISSE_REPO; $oldName = $true }
 . (Join-Path $PSScriptRoot 'repo_root.ps1')
 # The skills beside this one (the feedback reader's among them), at their real place.
 $skillsDir = Split-Path -Parent (Split-Path -Parent (Resolve-RealPath $PSScriptRoot))
@@ -97,7 +94,6 @@ $me = $AgentRepo + '/me'
 $others = @(Read-Repositories ($me + '/repositories.txt'))
 Say ('# The method, the open of ' + $Root + ', ' + (Get-Date).ToString('yyyy-MM-dd HH:mm'))
 if ($skillRepo) { Say ('the repository: ' + (Fwd $skillRepo)) }
-if ($oldName) { Say 'METHOD_REPO is not set: LORISSE_REPO, its old name, is read in its place (rename the setting)' }
 if (-not $found) { Say 'the skill''s repository not found from the skill''s folder: METHOD_REPO names it; the open pulls this folder alone' }
 
 # -- the pulls, then what came in --------------------------------------------------------------------------------

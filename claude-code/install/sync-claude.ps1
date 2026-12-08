@@ -148,10 +148,8 @@ $keepFirst = $theirs -and -not (Test-Path -LiteralPath $first)
 # The user's keys: those of the file found when it is theirs, else those of the first copy kept earlier.
 $userNames = @()
 if ($theirs -and $foundMembers) { $userNames = @($foundMembers | ForEach-Object { $_.name }) }
-elseif ((Test-Path -LiteralPath $first -PathType Leaf) -or (Test-Path -LiteralPath ($settings + '.before-lorisse') -PathType Leaf)) {
-    # The first copy, else the one an install of the old name kept (settings.json.before-lorisse).
-    $firstFile = if (Test-Path -LiteralPath $first -PathType Leaf) { $first } else { $settings + '.before-lorisse' }
-    $firstText = [IO.File]::ReadAllText($firstFile)
+elseif (Test-Path -LiteralPath $first -PathType Leaf) {
+    $firstText = [IO.File]::ReadAllText($first)
     if (Read-Object $firstText) { try { $userNames = @(Get-JsonMembers $firstText | ForEach-Object { $_.name }) } catch { } }
 }
 
@@ -176,8 +174,7 @@ if ($foundMembers) {
             $listsEnvText = Get-Raw $text $ours
             $listsEnv = Get-JsonMembers $listsEnvText
             $foundEnv = Get-JsonMembers $raw
-            # The install's own values under their old names (LORISSE_*) are the install's too: replaced, never carried.
-            $theirsOnly = @($foundEnv | Where-Object { -not (Find-Member $listsEnv $_.name) -and $_.name -cnotmatch '^LORISSE_(PUSH_REPOS|DATA_FOLDERS|DOC_HOSTS)$' })
+            $theirsOnly = @($foundEnv | Where-Object { -not (Find-Member $listsEnv $_.name) })
             if (-not $theirsOnly.Count) { continue }
             $parts = @($listsEnv | ForEach-Object { $listsEnvText.Substring($_.start, $_.end - $_.start) })
             $parts += @($theirsOnly | ForEach-Object { $raw.Substring($_.start, $_.end - $_.start) })

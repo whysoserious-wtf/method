@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-    A page stays true: over every tracked markdown file of the repository but those under me/, target/ and
-    vscode/, one of three checks, -Kind counts, paths or coverage.
+    A page stays true: over every tracked markdown file of the repository but those under me/ and target/, one of
+    three checks, -Kind counts, paths or coverage.
 
 .DESCRIPTION
     counts    no literal count of what a script prints or a page lists: a number in digits before `cases`,

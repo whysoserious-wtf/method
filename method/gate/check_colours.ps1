@@ -5,12 +5,11 @@
 
 .DESCRIPTION
     So the page keeps the design's colours. Reads every .css, .html, .js and .svg under page/. The tokens block of a file is the stylesheet's head as
-    page/lorisse.css writes it: from its first `:root {` line to the closing `}` of its `:root[data-theme="light"] {`
+    page/style.css writes it: from its first `:root {` line to the closing `}` of its `:root[data-theme="light"] {`
     rule; inside it a literal is allowed on a custom property's line (`--cb-...: #...;`) only. Anywhere else a literal is
     a finding, each printed with its file, line and text.
 
-    The extension's copies of the page (its media/) live in the extension's own repository, whose check holds them
-    to the same rule.
+    A host's copies of the page live in the host's own repository, whose check holds them to the same rule.
 
 .PARAMETER Root
     The repository to read. Default: the one this script sits in (two levels up).

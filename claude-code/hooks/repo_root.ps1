@@ -13,8 +13,7 @@
     A hook's folder is resolved the same way; its repository is the folder above `claude-code/hooks`
     (the plugin's root is `claude-code/`), or, with `hooks/` at a folder's root, the folder above
     `hooks/`, and must hold `method/` and `me/`; else the folder METHOD_REPO names, holding both
-    (LORISSE_REPO, the setting's old name, read when METHOD_REPO is absent: Get-MethodRepoSetting);
-    else none.
+    (Get-MethodRepoSetting); else none.
 
 .EXAMPLE
     . (Join-Path $PSScriptRoot 'repo_root.ps1')
@@ -66,10 +65,9 @@ function Get-SkillRepo([string] $ScriptsDir) {
     return $up
 }
 
-# The folder the machine's setting names: METHOD_REPO, else LORISSE_REPO (its old name), else ''.
+# The folder the machine's setting names: METHOD_REPO, else ''.
 function Get-MethodRepoSetting {
     if ($env:METHOD_REPO) { return $env:METHOD_REPO }
-    if ($env:LORISSE_REPO) { return $env:LORISSE_REPO }
     return ''
 }
 

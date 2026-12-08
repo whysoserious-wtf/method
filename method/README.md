@@ -30,7 +30,7 @@ method/
 │   └── test_reviews.ps1       its cases, run by the gate
 ├── gate/                this repository's own gate; a project gets its own from start/new-project.ps1
 │   ├── check_colours.ps1  no colour outside the stylesheet's tokens
-│   ├── check_halves.ps1   nothing of the method's half needs a file of a tool's half, and its cases
+│   ├── check_halves.ps1   nothing of the method's half needs a file of a tool's half, no file there names a tool, and its cases
 │   ├── check_history.ps1 · test_history.ps1   a page carries no history, and its cases
 │   ├── check_pages.ps1 · test_pages.ps1       a page stays true: no literal count, every path there, every clause covered
 │   ├── check_scripts.ps1 · test_scripts.ps1   every script read as Windows PowerShell 5.1 reads it, on its help block, and its cases

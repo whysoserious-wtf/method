@@ -76,8 +76,8 @@
                                     the review check (this script's own: check_reviews.ps1 beside it, else
                                     method/checks/ of the repository it lives in; never one of the repository read),
                                     the locked rows; the agent's own folder left out (me/); `check.state` ok, missing
-                                    or failed, the pages' looks "unknown" when not ok; the extension's status bar
-                                    reads `items`
+                                    or failed, the pages' looks "unknown" when not ok; a host's status bar reads
+                                    `items`
       areas, areas_from, areas_note the areas' names in their order, `other` last; the file they were read from
                                     (`road.yaml`, `docs/road.yaml`) or "the default"; the lines of the key not read
       tree {<area>..., total, other_top[[folder, lines]]}, growth[{week, <area>..., total, delta, commits}]
@@ -133,7 +133,7 @@
     Open the page once written.
 .PARAMETER Root
     The repository to read and to write target/ in. Empty (the default): the folder above this script's. Given
-    when a copy of this script runs from elsewhere (the VS Code extension's media/page/): the
+    when a copy of this script runs from elsewhere (a host's own copy of page/): the
     template, the stylesheet, the areas and the review check are still found beside the script (the check, else
     method/checks/ of the repository the script lives in), the token counter from the folder above the script's.
     Nothing of the repository read is run. Read from the caller's folder.
@@ -566,7 +566,7 @@ foreach ($rel in @('road.yaml', 'docs/road.yaml')) {
 # The method's review report is the one judge of what waits for his read (the method's contract, the review report):
 # the page runs it, asked for its data (-Json, one entry a file), and shows its verdicts; it judges no page itself.
 # The generator never runs a script of the repository it reads: the review check is its own, `check_reviews.ps1`
-# beside this script (the extension's media/page/ carries a copy), else method/checks/check_reviews.ps1 of the
+# beside this script (a host's copy of page/ carries one), else method/checks/check_reviews.ps1 of the
 # repository this script lives in; a check found under the repository read when that repository is not this script's
 # own is never taken. The check is pointed at the repository read with -Root.
 # Without a check, or when it fails, the page says so and the pages' states are unknown: never "nothing to read".
@@ -686,7 +686,7 @@ foreach ($d in $docItems) {
     if (-not $docsOfRow.ContainsKey($r.name)) { $docsOfRow[$r.name] = @() }
     $docsOfRow[$r.name] += $d
 }
-# A page's look in the side bar's words (the extension's LOOKS): ok, read, changed, never, rework, reworked, none.
+# A page's look in the side bar's words (a reader's LOOKS): ok, read, changed, never, rework, reworked, none.
 # Without the review check a page's state is not known: "unknown", never "never read".
 function LookOf([string] $f) {
     if ($f -and $review.state -ne 'ok') { return 'unknown' }
@@ -874,7 +874,7 @@ function ReadValidation([string] $file) {
     $v['look'] = RunLook $v
     return $v
 }
-# The run in the side bar's words (the extension's LOOKS): run-failed, run-rerun (a step changed since its good run),
+# The run in the side bar's words (a reader's LOOKS): run-failed, run-rerun (a step changed since its good run),
 # run-none, run-green, run-some; '' for a page with no step or no run log, which keeps its review dot.
 function RunLook($v) {
     if ($v.state -ne 'ok') { return '' }
@@ -888,7 +888,7 @@ function RunLook($v) {
     return 'run-some'
 }
 # A page's steps as blocks, by id: the step's line (its checkbox read as empty) and the indented lines under it, the
-# spaces at line ends left out; a line inside a code fence is none (as the extension prints a step).
+# spaces at line ends left out; a line inside a code fence is none (as a reader prints a step).
 function StepBlocks([string[]] $lines) {
     $out = @{}; $fence = $false; $cur = $null; $id = ''
     foreach ($l in (@($lines) + '')) {
@@ -1013,7 +1013,7 @@ foreach ($r in $rows) {
     # A parked part, and a row not the project's own, stay quiet (a parked part is just parked, unless there is a real issue): nothing of theirs waits for him, counts in a figure or sits in a list.
     $quiet = QuietOf $r
     if ($quiet) { $waits = @() }
-    # each page's look in the side bar's words (the extension's LOOKS): ok, read, changed, never, rework, reworked, none
+    # each page's look in the side bar's words (a reader's LOOKS): ok, read, changed, never, rework, reworked, none
     $looks = [ordered]@{}
     foreach ($k in @('contract', 'readme', 'validation')) {
         if (-not $files.Contains($k)) { continue }

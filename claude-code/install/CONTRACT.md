@@ -50,7 +50,6 @@ We want one command that puts the repository's settings in place, and nothing in
 | a folder of the user's own under a skill's name | refused before anything is written, the folder named |
 | a failure half-way | every file and junction back as it was, the last line `nothing changed` |
 | run from a second clone | the settings and the junctions follow that clone; run from the first again, they come back |
-| a machine installed when the install's own environment values had their old names | those old values replaced by the lists' own, never carried |
 
 ## 6. Wanted, not promised yet
 

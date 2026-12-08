@@ -57,4 +57,3 @@ The choices of this build, for whoever works on the code. The contract does not 
 - a tier "for prompts over ..." skipped, the tier "up to" kept
 - the days `usage.ps1` prints by default: 10
 - a file replaced whole: written to a `.tmp-` file beside it, then moved in its place
-- after a write of the prices, the extension's copy of `rates.ps1` is made again in its own repository

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     The gate of this repository: the method's own checks, then the checks a tool's half lists for itself (today
-    Claude Code's, claude-code/gate/steps.ps1), one exit code.
+    the list in claude-code/gate/steps.ps1), one exit code.
 
 .DESCRIPTION
     The shape of the code repository's gate (one step at a time, the first red stops, the run's record in
@@ -17,7 +17,7 @@
                                              target/history-test/, then check_history.ps1 over every tracked
                                              markdown file: no pass number, revision, date or quotation; red on one)
       5. method/gate/check_colours.ps1       (no colour literal in page/ outside the stylesheet's tokens; red on
-                                             one; the extension's copies are held by its own repository's check)
+                                             one; a host's copies are held by its own repository's check)
       6. start/test_new_project.ps1          (the new project's command on made-up folders under
                                              target/new-project-test/, the project's own gate run there; red on a
                                              non-zero exit)
@@ -27,13 +27,14 @@
       9. method/gate/test_pages.ps1 -Kind coverage  (each CONTRACT's clauses have their rows in its VALIDATION,
                                              every step cited is there, none ticked)
      10. method/gate/check_halves.ps1        (its cases under target/halves-test/, then the method's half read:
-                                             nothing there loads, runs or needs a file of a tool's half; red on one)
+                                             nothing there loads, runs or needs a file of a tool's half, and no file
+                                             there names a tool; red on one)
      11. method/gate/test_scripts.ps1        (every script read as Windows PowerShell 5.1 reads it and opening on
                                              its help block: its cases under target/scripts-test/, then
                                              check_scripts.ps1 over the repository's scripts; red on one finding)
      then the steps claude-code/gate/steps.ps1 lists, when the file is there (its own help says which); without
      it, the method's steps alone.
-    Steps 4, 7 to 9 and 10 read every file git tracks in the repository but me/, target/ and vscode/
+    Steps 4, 7 to 9 and 10 read every file git tracks in the repository but me/ and target/
     (method/gate/pages_lib.ps1).
 
     The record carries `tests`, one line built from what the counting steps print, in the shape
@@ -165,7 +166,7 @@ $methodSteps = @(
     (New-Step 'pages: counts (test_pages.ps1, check_pages.ps1)' 'method\gate\test_pages.ps1' @('-Kind', 'counts', '-Root', '<root>') 'pages counts' '^pages counts: ALL GREEN \((\d+) cases\)' 'cases')
     (New-Step 'pages: paths (test_pages.ps1, check_pages.ps1)' 'method\gate\test_pages.ps1' @('-Kind', 'paths', '-Root', '<root>') 'pages paths' '^pages paths: ALL GREEN \((\d+) cases\)' 'cases')
     (New-Step 'pages: coverage (test_pages.ps1, check_pages.ps1)' 'method\gate\test_pages.ps1' @('-Kind', 'coverage', '-Root', '<root>') 'pages coverage' '^pages coverage: ALL GREEN \((\d+) cases\)' 'cases')
-    # The two halves apart (method/CONTRACT.md C-5.6): nothing of the method's half needs a file of a tool's half.
+    # The two halves apart (method/CONTRACT.md C-5.6, C-5.7): nothing of the method's half needs a file of a tool's half, nor names a tool.
     (New-Step 'halves (check_halves.ps1)' 'method\gate\check_halves.ps1' @('-Root', '<root>') 'halves' '^halves: ALL GREEN \((\d+) cases\)' 'cases')
     # Every script read as Windows PowerShell 5.1 reads it, on its help block (method/CONTRACT.md C-5.4): the cases, then the check.
     (New-Step 'scripts (test_scripts.ps1, check_scripts.ps1)' 'method\gate\test_scripts.ps1' @('-Root', '<root>') 'scripts' '^scripts cases: ALL GREEN \((\d+) cases\)' 'cases')

@@ -1,6 +1,6 @@
 # Where to start
 
-> written by Lorisse 2026-12-05 · reviewed by the owner: not yet
+> written by Lorisse 2026-12-05 · reviewed by the owner: 2026-12-07, ok
 
 The method is a way to build software with an AI: the owner leads, the agent builds. The owner says what a part must do and reads three pages of it; the agent writes the code, the tests and those pages. This page is the first to read: what you are holding, and the first steps.
 

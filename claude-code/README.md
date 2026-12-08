@@ -1,6 +1,6 @@
 # claude-code — the method under Claude Code
 
-> written by Lorisse 2026-10-25 · reviewed by the owner: not yet
+> written by Lorisse 2026-10-25 · reviewed by the owner: 2026-12-07, ok
 
 The method asks an agent to work under rules it cannot bend; this folder is those rules made real for one tool, Claude Code. It holds the lists of what runs, asks or is refused, the hooks the tool runs around every call, the skills the owner types, the token counter, and the install that puts them on a machine. It is for the person who installs it and wants fewer prompts with no fewer guards: what is safe runs, what is risky is refused before anyone sees it, and the few things that must be asked are asked once a session. What the method itself is: `start/entry_point.md`.
 

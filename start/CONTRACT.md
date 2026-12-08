@@ -1,6 +1,6 @@
 # start — contract
 
-> written by Lorisse 2026-12-05 · reviewed by the owner: not yet
+> written by Lorisse 2026-12-05 · reviewed by the owner: 2026-12-08, ok
 
 ## 1. Role
 

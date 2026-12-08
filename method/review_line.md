@@ -1,6 +1,6 @@
 # The review line
 
-> written by Lorisse 2026-10-22 · reviewed by the owner: 2026-11-28, ok
+> written by Lorisse 2026-10-22 · reviewed by the owner: 2026-12-05, ok
 
 The line under a document's title that says who wrote it and whether the owner has read it.
 

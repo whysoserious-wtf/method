@@ -125,7 +125,7 @@ none
 
 ## For the gate: one row a promise
 
-For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow the screens; this table follows the contract, promise by promise. What needs the extension (the refresh icon, the page under its policy) is walked in the extension's validation. One line a promise: what is checked, then how many checks and of which kind. The kinds: **input**, what it reads; **output**, what it shows or writes in its data; **writes**, what it changes in a file; **fixtures**, a made-up repository or file under `target/`; **template**, the text of the page's template. A few more checks hold no promise: what left the page stays out of it.
+For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow the screens; this table follows the contract, promise by promise. What needs a host (the refresh icon, the page under a host's content policy) is walked in that host's own validation. One line a promise: what is checked, then how many checks and of which kind. The kinds: **input**, what it reads; **output**, what it shows or writes in its data; **writes**, what it changes in a file; **fixtures**, a made-up repository or file under `target/`; **template**, the text of the page's template. A few more checks hold no promise: what left the page stays out of it.
 
 | Clause | What is checked | Automated | By hand |
 |---|---|---|---|
@@ -135,7 +135,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.4 | a token counter that fails, no review check of its own: each said in words; a transcript the counter cannot open is counted by the counter's own cases (`claude-code/tokens`) | 2 checks · output | — |
 | C-4.5 | a row it cannot read, or one leading outside the repository, named by its line | 1 check · input | — |
 | C-4.6 | a review check planted in the repository read never run | 2 checks · input | — |
-| C-4.7 | the data block whole; the colour check; the real page under the extension's policy | 4 checks · output and fixtures, the gate's colour step, the extension's own check | the extension's walk |
+| C-4.7 | the data block whole; the colour check; the real page under a host's content policy | 4 checks · output and fixtures, the gate's colour step, a host's own check | a host's walk |
 | C-4.8 | the walk's sample: made under `target/` and nowhere else, the same data at each run, every state a step shows | 16 checks · fixtures | every step |
 | C-5.1 | each page shown as the report judges it, the pages that wait exactly the ones it lists; unchanged, changed, never read | 9 checks · output | H-8 |
 | C-5.2 | the pick's order, cut at ten, done pages, an answer on top, entries left out | 6 checks · output | H-2 |

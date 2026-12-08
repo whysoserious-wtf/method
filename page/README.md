@@ -2,7 +2,7 @@
 
 > written by Lorisse 2026-11-04 · reviewed by the owner: not yet
 
-This part makes the project page: one file under `target/` that shows where a repository stands, opened in a browser or in the extension's tab. One script reads the repository and writes the page and its data; the page counts nothing, it draws what the script wrote. The owner runs it after the gate; the VS Code extension runs its own copy for its tab.
+This part makes the project page: one file under `target/` that shows where a repository stands, opened in a browser or inside a host's frame. One script reads the repository and writes the page and its data; the page counts nothing, it draws what the script wrote. The owner runs it after the gate; a host, any tool that shows the page in a frame of its own, runs it too.
 What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 
 ## The words
@@ -41,7 +41,7 @@ the repository ─▶ project_view.ps1 ─▶ the counter, when there is one ─
 ## The API
 
 - **the owner**: `project_view.ps1 -Json -Html -Open`, after the gate.
-- **the VS Code extension**: its own copy of these files, run with `-Root <repository>`.
+- **a host**: these files, or its own copy of them, run with `-Root <repository>`.
 - **another repository's page**: `-Root <repository> -Out <folder>`, nothing written into that repository.
 - **the site's public copy**: `-Public -NamesFile <file>`.
 - **the walk**: `walk_sample.ps1`, `-Open`.
@@ -71,6 +71,6 @@ The choices of this build, for whoever works on the code. The contract does not 
 - the project's line: the first sentence of `start/README.md`'s first paragraph, when there is one
 - the tab and the part in the address after `#` (`#parts/<part>`); an old tab's address (`#road`, `#next`, `#now`) opens the Dashboard
 - what the owner switches (a kind, a range, a family unfolded) kept in the browser's local storage, keyed by the project's name; the theme under `pv-theme`
-- the refresh icon in the head shown only when the host gives the page a refresh, that is inside the extension
-- the extension carries its own copy of these files and of the review check, under its `media/page/`; a change shows there once copied again and repackaged
+- the refresh icon in the head shown only when the host gives the page a refresh
+- a host that carries its own copy of these files and of the review check shows a change once it copies them again
 - the time to make the page on the owner's machine: about 8 s for the generator alone, 22 s with the token counter

@@ -83,7 +83,7 @@ We want to see at a glance which pages the owner has read since they last change
 - **C-9.4** A page is `changed` only when its text differs from what it was at the hour of the owner's mark. The review line, the owner's notes, blank lines and trailing spaces do not count, so a mark committed later changes nothing. The hour comes from the record a reader keeps of the owner's marks (`target/reading.json`); without one, it is the end of that day.
 - **C-9.5** A page is `answered` when the agent answered a note of the owner's in it and the owner has not written `// ok` under the answer; it is said so whatever else its state.
 - **C-9.6** For a contract that changed, the report says which: a clause (a numbered promise) added, removed or reworded, or only the wording around the clauses.
-- **C-9.7** This report is the one judge of what waits for the owner's read. Asked for it as data, it writes one entry a file: its state, the owner's mark, the hour compared with, what changed. The project page, the extension and any other reader show that, and judge no page themselves; the readers that cannot run the check follow the same cases, kept beside it.
+- **C-9.7** This report is the one judge of what waits for the owner's read. Asked for it as data, it writes one entry a file: its state, the owner's mark, the hour compared with, what changed. The project page and any reader show that, and judge no page themselves; the readers that cannot run the check follow the same cases, kept beside it.
 
 ## 10. Behaviour
 

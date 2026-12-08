@@ -6,7 +6,7 @@ An optional standard, for someone who wants the same feedback key in every app t
 
 ## What it is
 
-- One button and one key on every screen: a Feedback button in the header or the bar, and F8 anywhere (Ctrl+Shift+S is swallowed by the web view; in the extension, F8 inside a text editor stays VS Code's own).
+- One button and one key on every screen: a Feedback button in the header or the bar, and F8 anywhere (Ctrl+Shift+S is swallowed by a web view; an app that lives inside an editor leaves F8 to the editor where the editor uses it).
 - A screenshot of the app's own window, the panel out of it, and the operator's remark beside it.
 - The app's internal state at that second, and its last ten events, so the reader knows where the operator stood without asking.
 - App feedback for the developers, said on the file itself; never a note for a technician.
@@ -18,8 +18,8 @@ An optional standard, for someone who wants the same feedback key in every app t
 | `feedback/<YYYYMMDD-HHMMSS>.png` | the app's own window printed with Windows' own tools, the panel hidden for the frame; a black print falls back to a copy of the screen |
 | `feedback/<YYYYMMDD-HHMMSS>.md` | the remark, the state, the last events; written even when the picture fails, with the reason |
 | `.2`, `.3` … after the stem | a second capture in the same second; past `.99` refused |
-| where | under the app's data folder (app: the data folder's root; the extension: the repository root) |
-| in git | a data repository ignores `feedback/` on the owner's word; the extension asks once a session "ignore feedback/ in git?" and writes the line on his yes only |
+| where | under the app's data folder (an app with a data folder: that folder's root; an app that works in a repository: the repository's root) |
+| in git | a data repository ignores `feedback/` on the owner's word; an app that works in a repository asks once a session "ignore feedback/ in git?" and writes the line on his yes only |
 
 ## The `.md` shape
 
@@ -49,17 +49,17 @@ One `- key: value` line per fact. These five are every app's; each app adds its 
 | screenshot | the PNG's name, or `none: <reason>` |
 | sent | `- sent: <date> <time>`, the last line, written by Send |
 
-`## Last events` is the last ten of the app's own activity, newest first (app: its Activity; the extension: its actions since it started); `- none` without.
+`## Last events` is the last ten of the app's own activity, newest first (its activity log when it keeps one, else its actions since it started); `- none` without.
 
 ## The panel
 
 | Behaviour | Rule |
 |---|---|
 | not a modal | no overlay; the screen behind stays usable: read, scroll, click |
-| at a corner | anchored (bottom right in the app, bottom left in the extension, where the toasts are right), dragged by its head, kept inside the window, its place remembered on this machine |
+| at a corner | anchored (bottom right, or bottom left in an app whose toasts are on the right), dragged by its head, kept inside the window, its place remembered on this machine |
 | a pill | − or Esc folds it to a pill "Feedback · n" (n the notes not sent yet); the pill opens it; × hides it; F8 opens or folds it |
 | follows the operator | mounted once at the app's root: it stays across screens or tabs, with its notes and the draft |
-| Snapshot (Capture in the extension) | the panel hides for a frame, the window is captured, the two files written, the panel comes back with the new note on top and the cursor in it |
+| Snapshot | the panel hides for a frame, the window is captured, the two files written, the panel comes back with the new note on top and the cursor in it |
 | the session's notes | newest first, each with its thumbnail (kept in memory, never written), its time and its screen |
 | editable until Send | an edit rewrites the remark, the State and the events kept (Enter saves, Shift+Enter breaks the line); Send writes the `sent` line and the note is read-only; a save after it is refused |
 | Delete | removes both files after one confirmation, on its own button |
@@ -86,5 +86,4 @@ One `- key: value` line per fact. These five are every app's; each app adds its 
 
 | App | Where it is promised |
 |---|---|
-| the VS Code extension | its own repository's `CONTRACT.md` § 25, C-25.1 to C-25.9 |
-| a new app of his | its contract, one section, the clauses above, from its first screen |
+| an app of his | its contract, one section, the clauses above, from its first screen |

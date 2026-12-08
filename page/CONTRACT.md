@@ -14,8 +14,8 @@ Does:
 
 Does not:
 - run the gate → `method/gate`
-- show a document's text → the extension's reader
-- list every page to read → the extension's side bar; the page lists only the agent's pick
+- show a document's text → a reader, whichever the owner uses
+- list every page to read → a reader; the page lists only the agent's pick
 - count the tokens, price them or keep the spend record → the counter beside the page, for Claude Code `claude-code/tokens`
 - reach the network → nobody, by decision: the page is one file that needs no network
 - run a server, or a script after the page is written → nobody, by decision: the page is made once and read
@@ -34,7 +34,7 @@ The owner trusts the page only if it is made from the repository as it is and le
 - **C-4.4** A check or a token log that fails is said on the page in words, with the date of the figures still shown. A failure is never drawn as a number. A transcript that cannot be opened is skipped and counted in one line.
 - **C-4.5** A row of `status.yaml` the page cannot read is named on the page by its line. No row is dropped in silence.
 - **C-4.6** The generation runs no script of the repository it reads. The review check it runs is its own.
-- **C-4.7** The page is one file with no network. It draws inside the extension's tab as it does in a browser, and every colour is a token of the shared stylesheet.
+- **C-4.7** The page is one file with no network. It draws inside a host's frame as it does in a browser, and every colour is a token of the shared stylesheet.
 - **C-4.8** The walk has a repository of its own. One script of this folder, named in the README, makes, under `target/`, a small made-up repository that holds every state a step of the validation shows (a part in test, one whose pages changed since their mark, one never read, a family, a parked part, a row not ours, a step run, one to run again and one never run, a road with its moves, its pick and its target, some weeks of code in several kinds with a hidden folder and a path not ours, a few days of tokens), and makes its page. It is the same at each run, whatever the day and whatever the real repository holds, so a step reads the same any day; the walk reads and changes that sample only, never the real repository.
 
 ## 5. What waits for the owner's read
@@ -50,7 +50,7 @@ The owner reads what the method's review report says waits, and the page adds no
 The table is the list of the parts, and the page shows each as its pages and its run log say. The clauses: a row is a part (C-6.1), a part's pages in the side bar's states (C-6.2), its stages reached or not (C-6.3), the steps owed from the run log (C-6.4, C-6.5), a parked part and a row not ours kept quiet (C-6.6), a family of parts folded into one row (C-6.7).
 
 - **C-6.1** Every row of `status.yaml` is one part on the page, and only the rows: a folder without a row is not shown. A row is read whatever its quotes, its comment or its indent. The parts are listed by stage, in the order a part lives through them (design, test, validated, released, parked), a part with a contract before one without, then in the table's own order. A row dated before the last commit under its path is said "older than the code", both dates given: the agent's to refresh, never a page for the owner to read.
-- **C-6.2** A part's three pages show the states of the extension's side bar, in its colours and signs: ok, read, changed since the owner's mark, never read, to rework, reworked. Its validation page shows its run instead when it has steps and a run log: nothing run, some steps run, every step run, a step to run again, a step failed.
+- **C-6.2** A part's three pages show the review states, each in its colour and with its sign: ok, read, changed since the owner's mark, never read, to rework, reworked. Its validation page shows its run instead when it has steps and a run log: nothing run, some steps run, every step run, a step to run again, a step failed.
 - **C-6.3** Desk, bench and locked are shown reached or not. Desk is reached when the three pages are ok and the run log holds a dated row; bench and locked come from the row's stage and its `edits`.
 - **C-6.4** The steps a part "owes" are the steps by hand of its validation page with no good run in its run log. A row of the log names its steps as all, a range or a list; its verdict judges them by the method's words for a good run and for a failure. A word the method does not give is "unknown" and shown as such, never guessed. A step's latest judged row counts.
 - **C-6.5** A step is "to run again" when it was run good and its own words changed after the day of that run. A step that failed says so with its date. An owed step that waits on something says on what.
@@ -80,7 +80,7 @@ The owner sees what the project costs, as the counter's files say it, and never 
 
 Each screen has one job, and the page remembers where the owner was; how a screen is drawn is decided on the canvas and described in the README, not promised here. The clauses: the head (C-9.1), the Dashboard (C-9.2), Parts (C-9.3), Growth and tokens (C-9.4), the road (C-9.5), the tabs and the address (C-9.6).
 
-- **C-9.1** The head, above every tab, opens with the agent's eye, the mark the extension wears, drawn in the page itself, then says the project's name, the gate's last run as it was recorded (green and when; red and the check that failed; or that it never ran), the branch and whether it is pushed, and when the page was made. The project's name and the agent's are the road file's when it gives them; else the folder's name, and the agent. Inside a host that can refresh the page there is a refresh control, and on Parts, under a page that changed, a link to what changed, which the host opens; in a browser there is neither, and no error.
+- **C-9.1** The head, above every tab, opens with the agent's eye, drawn in the page itself, then says the project's name, the gate's last run as it was recorded (green and when; red and the check that failed; or that it never ran), the branch and whether it is pushed, and when the page was made. The project's name and the agent's are the road file's when it gives them; else the folder's name, and the agent. Inside a host that can refresh the page there is a refresh control, and on Parts, under a page that changed, a link to what changed, which the host opens; in a browser there is neither, and no error.
 - **C-9.2** The Dashboard is what opens. From the top: the parts' table; then the agent's pick, one list of what is the owner's to do, the owner's moves first (decide, walk, merge, as the agent wrote them in the road file, never computed), then the pages to read; beside it, the road.
 - **C-9.3** Parts shows one part at a time, and opens with the one next thing for the owner there: a picked page not done, else an "answered" page, else a step to walk again (one that failed, then one to run again), else its first step never run, else nothing. A part's next is read there and nowhere else.
 - **C-9.4** Growth and tokens shows the code over time and the tokens over time, each in ranges the owner chooses.
@@ -104,11 +104,11 @@ none
 | a part with no validation page, no step or no run log | it owes no step and says which is missing |
 | a part in the page's address that the table has no row for | Parts opens on the first part that owes something |
 | a kind's line in the road file that cannot be read | that kind left out, named in the note under the tree's bar |
-| no record of the hour of the owner's mark (another machine, no extension) | the end of that day is taken: a change the same afternoon is not seen |
+| no record of the hour of the owner's mark (another machine, no reader that records it) | the end of that day is taken: a change the same afternoon is not seen |
 
 ## 12. Wanted, not promised yet
 
 - decided on the canvas, to build next: the Dashboard as the parts, then the pick and the road side by side; the agent's target on the code chart; the sessions by subject; the tokens by model; a family guessed from the parts' names and corrected by one word in the table
 - the code over time by part (a crate, a library), beside the view by kind
 - the tokens spent on each part: a pass's tokens to the parts its commit touched; the thread's only roughly, by the subject of its session
-- "See what changed" opening the extension's view of the changes (today it opens the page): the extension's side
+- "See what changed" opening the host's own view of the changes (today it opens the page): the host's side

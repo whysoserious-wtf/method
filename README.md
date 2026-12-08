@@ -59,8 +59,8 @@ Every part is a row of `status.yaml` and a folder with its three pages on top: `
 
 ## Where to start
 
-1. `method/contract_spec.md`: the shape of the three pages. It is the method on one page.
-2. `start/entry_point.md`: what the method is, its words, and the first steps.
+1. `start/entry_point.md`: what the method is, its words, and the first steps. Read it first.
+2. `method/contract_spec.md`: the shape of the three pages. It is the method on one page.
 3. `start/example-project/`: a small project written this way, to read and to copy.
 4. Run the gate: `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`. It ends on green.
 5. Start a project of your own: `powershell -NoProfile -ExecutionPolicy Bypass -File start/new-project.ps1 -Path <folder> -Name <name>` (`start/README.md`).

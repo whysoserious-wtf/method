@@ -22,7 +22,7 @@ This part is validated two ways:
 
 - [ ] **H-2** A note you leave is answered in the log, marked read, and ends in the table.
   It proves C-4.1, C-4.2, C-4.3 and C-4.6: a note you leave reaches an answer you can find, in the log you already read. It is one of the two steps that need a session of Claude Code: it writes your note and its answer in this repository, as the skill is used.
-  1. In the extension, press the feedback key on any page, write one sentence, save.
+  1. In an app that carries the feedback key, press it on any page, write one sentence, save.
      - See: the note's `.md` and its picture under `feedback/`.
   2. In a Claude Code session in the same repository, type `/feedback`.
      - See: one row for your note: its stamp, unsent, its picture there, the screen, your first words.

@@ -24,7 +24,7 @@
 
     Run: powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/tokens/passes.ps1 [-Last 20] [-Quiet] [-Root <repository>]
     -Root: the repository whose target/ is written; empty, the repository this script sits in, two folders up (a copy
-    run from elsewhere, the VS Code extension's media/page/, passes it).
+    run from elsewhere, a host's own copy, passes it).
     -Out: the folder written in place of <Root>/target (project_view.ps1 passes its own); both read from the caller's
     folder. A row is `here` when the thread that launched the pass was opened in this repository, its worktrees
     included: the same names as usage.ps1 (its head says how a transcript folder is matched).

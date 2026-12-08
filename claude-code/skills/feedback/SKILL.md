@@ -11,7 +11,7 @@ allowed-tools:
 Typed as `/feedback`, or picked by the agent when the owner says "check the feedbacks": the same run.
 
 The owner's apps carry one feedback key (the stack's feedback standard): a picture of the window
-and his remark, `feedback/<stamp>.png` and `.md` under a repository's root (the VS Code extension)
+and his remark, `feedback/<stamp>.png` and `.md` under a repository's root (an app that works in a repository)
 or a data folder (the app). Run it in the folder he is in, in order, one shell command per call:
 1. `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/read_feedback.ps1" -Root <this folder> -Unread`
    (a project with its copy: `scripts/read_feedback.ps1`). One row per unread note: the stamp,

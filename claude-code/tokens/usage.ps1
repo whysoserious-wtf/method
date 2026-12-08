@@ -27,7 +27,7 @@
 
     Run: powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/tokens/usage.ps1 [-Days 10] [-Quiet] [-Root <repository>]
     -Root: the repository whose target/ is written; empty, the repository this script sits in, two folders up (a copy
-    run from elsewhere, the VS Code extension's media/page/, passes it).
+    run from elsewhere, a host's own copy, passes it).
     -Out: the folder written in place of <Root>/target (project_view.ps1 passes its own). Both read from the caller's
     folder.
 

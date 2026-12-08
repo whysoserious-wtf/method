@@ -1,6 +1,6 @@
 # hooks — the guards Claude Code runs around every tool call
 
-> written by Lorisse 2026-11-10 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-10 · reviewed by the owner: 2026-12-08, to rework
 
 Three hooks Claude Code runs around a tool call: one before a shell command, one before a file edit, one on a permission prompt. Claude Code calls them, wired by the lists (`claude-code/lists/settings.user.json`) or by the plugin's `hooks.json`; the agent never calls them itself. Beside them sit the grant of a pass's asks up front and a script to ask the hooks by hand.
 What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.

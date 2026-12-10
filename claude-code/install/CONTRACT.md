@@ -26,7 +26,7 @@ Windows PowerShell 5.1; `lists` (the settings and their lint). Nothing else.
 
 ## 4. The install
 
-We want one command that puts the repository's settings in place, and nothing in place when they are wrong. The clauses: a lint finding (C-4.1), the files kept (C-4.2), the skills made user-level (C-4.3), a clone in any folder (C-4.5), someone's own settings (C-4.6), what is carried (C-4.7), all or nothing (C-4.8), the preview (C-4.9), the walk's own user folder (C-4.10), Claude Code added to a project (C-4.11), a file of the project kept (C-4.12), the owner's own rules merged (C-4.13), his rules held to the lint (C-4.14), adopting what a machine has (C-4.15).
+We want one command that puts the repository's settings in place, and nothing in place when they are wrong. The clauses: a lint finding (C-4.1), the files kept (C-4.2), the skills made user-level (C-4.3), a clone in any folder (C-4.5), someone's own settings (C-4.6), what is carried (C-4.7), all or nothing (C-4.8), the preview (C-4.9), the walk's own user folder (C-4.10), Claude Code added to a project (C-4.11), a file of the project kept (C-4.12), the owner's own rules merged (C-4.13), his rules held to the lint (C-4.14), adopting what a machine has (C-4.15), his sentences for the auto mode (C-4.16).
 
 - **C-4.1** When the settings fail the lint, nothing is installed and the message says so.
 - **C-4.2** The settings file a run replaces is kept beside the new one with the suffix `.bak`. The file found at the first install, the one this install did not write, is kept too under a name of its own, and no later run overwrites or removes it.
@@ -42,6 +42,7 @@ We want one command that puts the repository's settings in place, and nothing in
 - **C-4.13** The owner's own rules live in one file of the clone that git never tracks, `local/settings.own.json`. The install merges them into the lists before the lint and writes the whole; the preview names each entry it carries.
 - **C-4.14** A rule of the owner's own is held to the lint as a rule of the lists is: a finding names the rule, and nothing is installed.
 - **C-4.15** Asked to adopt, the install writes into that file every rule of the settings found that the lists do not hold, and his data folders, push repositories and documentation hosts, each named; it changes no settings.
+- **C-4.16** The owner's own sentences for the auto mode are carried as his rules are: added after the lists', named in the preview, adopted on the same word.
 
 ## 5. Behaviour
 

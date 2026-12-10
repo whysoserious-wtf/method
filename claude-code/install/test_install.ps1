@@ -20,7 +20,9 @@
          home h2); the preview (home i); a file an earlier install wrote (home j); each compared to the byte
       5b. the owner's own rules, local/settings.own.json of the second copy (home-o, home-p): none, one line and the
          lists alone to the byte; an own file previewed, installed, refused by the lint as his, not parsing;
-         -Adopt from someone's settings, previewed, run, run again, then installed once mended; the walk's sample
+         -Adopt from someone's settings, previewed, run, run again, then installed once mended; a skill of his own
+         under the user skills folder, its script there, then not (home-q); a data folder of his named nowhere,
+         then in a sentence of his auto mode; his sentences adopted, again, then installed (home-r); the walk's sample
          adopted into the file -Own names and installed with it. Run from this repository, every install is given
          an own file that is never there (-Own), so a clone's own rules never change a case
       6. add-to-project.ps1 on projects start/new-project.ps1 makes (project k, l, m): the files written and
@@ -436,6 +438,9 @@ Case 'own, none: installed, the settings the lists alone to the byte' ($r.code -
 # An own file: rules carried after the lists' own, one never twice, a placeholder written, his values of the
 # three names in place of the lists', every key it does not read named and left out.
 $walkRule = 'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/install/walk_sample.ps1 *)'
+# His sentences for the auto mode: one the lists hold, one twice, one longer than eighty characters, a key the own file
+# does not hold under autoMode.
+$longSentence = 'Writing, moving or deleting anything under C:/x/own-data from an agent, whatever the tool or the path it is called by'
 $ownJson = @"
 {
   "permissions": {
@@ -446,7 +451,7 @@ $ownJson = @"
   },
   "env": { "OWN_TOOL": "on", "METHOD_PUSH_REPOS": "<METHOD>;C:/x/other-repo", "METHOD_DATA_FOLDERS": "C:/x/own-data" },
   "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command", "command": "echo his" } ] } ] },
-  "autoMode": { "allow": [ "anything at all" ] },
+  "autoMode": { "allow": [ "anything at all", "`$defaults" ], "soft_deny": [ "Running make clean in a project of his", "Running make clean in a project of his" ], "hard_deny": [ "$longSentence" ], "environment": [ "his machine" ] },
   "model": "opus"
 }
 "@
@@ -459,7 +464,11 @@ Case 'own, the preview: nothing written' ($r.code -eq 0 -and (Snapshot $homeO) -
 Case 'own, the preview: each entry carried named' ((Has $r 'own -> allow: Bash(make *)') -and (Has $r 'own -> ask: Bash(terraform *)') -and (Has $r 'own -> ask: PowerShell(terraform *)') -and (Has $r 'own -> deny: Read(C:/x/own-data/**)') -and (Has $r 'own -> env: OWN_TOOL = on') -and (Has $r 'own -> env: METHOD_PUSH_REPOS = ') -and (Has $r 'own -> env: METHOD_DATA_FOLDERS = C:/x/own-data'))
 $longLine = @($r.lines | Where-Object { $_.StartsWith('own -> allow: PowerShell(') })
 Case 'own, the preview: a long entry cut at eighty characters' ($longLine.Count -eq 1 -and $longLine[0].Length -eq ('own -> '.Length + 80) -and $longLine[0].EndsWith('...'))
-Case 'own, the preview: what is left out named with why' ((Has $r 'own, left out -> allow: Glob: the lists hold it already') -and (Has $r 'own, left out -> allow: Bash(make *): twice in the own file, carried once') -and (Has $r 'own, left out -> hooks: ') -and (Has $r 'own, left out -> autoMode: ') -and (Has $r 'own, left out -> model: ') -and (Has $r 'own, left out -> permissions.defaultMode: '))
+Case 'own, the preview: what is left out named with why' ((Has $r 'own, left out -> allow: Glob: the lists hold it already') -and (Has $r 'own, left out -> allow: Bash(make *): twice in the own file, carried once') -and (Has $r 'own, left out -> hooks: ') -and (Has $r 'own, left out -> model: ') -and (Has $r 'own, left out -> permissions.defaultMode: '))
+Case 'own, the preview: each sentence of his named with its list' ((Has $r 'own -> autoMode.allow: anything at all') -and (Has $r 'own -> autoMode.soft_deny: Running make clean in a project of his') -and (Has $r 'own -> autoMode.hard_deny: Writing, moving or deleting anything under C:/x/own-data'))
+$longSentenceLine = @($r.lines | Where-Object { $_.StartsWith('own -> autoMode.hard_deny: ') })
+Case 'own, the preview: a long sentence cut at eighty characters' ($longSentenceLine.Count -eq 1 -and $longSentenceLine[0].Length -eq ('own -> autoMode.hard_deny: '.Length + 80) -and $longSentenceLine[0].EndsWith('...'))
+Case 'own, the preview: a sentence the lists hold, one twice, another key of the auto mode named with why' ((Has $r 'own, left out -> autoMode.allow: $defaults: the lists hold it already') -and (Has $r 'own, left out -> autoMode.soft_deny: Running make clean in a project of his: twice in the own file, carried once') -and (Has $r 'own, left out -> autoMode.environment: ') -and -not (Has $r 'own, left out -> autoMode: '))
 $r = Install $twins $homeO
 $sO = $null
 try { $sO = [IO.File]::ReadAllText((Join-Path $homeO 'settings.json')) | ConvertFrom-Json } catch { }
@@ -470,7 +479,8 @@ Case 'own, installed: the lint green on the whole, the last line installed' ($r.
 Case 'own, installed: his rules after the lists'' own, in his order, one never twice, the placeholder written' ($sO -and $allowO.Count -eq $nAllow + 2 -and $allowO[$nAllow] -ceq 'Bash(make *)' -and $allowO[$nAllow + 1] -ceq $walkWritten -and @($allowO | Where-Object { $_ -ceq 'Glob' }).Count -eq 1)
 Case 'own, installed: his ask and deny rules last in their lists' ($sO -and @($sO.permissions.ask)[-2] -ceq 'Bash(terraform *)' -and @($sO.permissions.ask)[-1] -ceq 'PowerShell(terraform *)' -and @($sO.permissions.deny)[-1] -ceq 'Read(C:/x/own-data/**)')
 Case 'own, installed: his env values, the three names his in place of the lists''' ($sO -and $sO.env.OWN_TOOL -ceq 'on' -and $sO.env.METHOD_PUSH_REPOS -ceq ($tRepo.Replace('\', '/') + ';C:/x/other-repo') -and $sO.env.METHOD_DATA_FOLDERS -ceq 'C:/x/own-data')
-Case 'own, installed: no hook, no auto mode sentence, no other key of his' ($sO -and -not (@($sO.hooks.PreToolUse | ForEach-Object { $_.hooks } | ForEach-Object { $_.command }) -contains 'echo his') -and -not (@($sO.autoMode.allow) -contains 'anything at all') -and -not ($sO.PSObject.Properties.Name -contains 'model') -and $sO.permissions.defaultMode -ceq $lO.permissions.defaultMode)
+Case 'own, installed: no hook, no other key of his' ($sO -and -not (@($sO.hooks.PreToolUse | ForEach-Object { $_.hooks } | ForEach-Object { $_.command }) -contains 'echo his') -and -not ($sO.PSObject.Properties.Name -contains 'model') -and $sO.permissions.defaultMode -ceq $lO.permissions.defaultMode)
+Case 'own, installed: his sentences after the lists'' own in their lists, one never twice, no other key of the auto mode' ($sO -and @($sO.autoMode.allow).Count -eq @($lO.autoMode.allow).Count + 1 -and @($sO.autoMode.allow)[-1] -ceq 'anything at all' -and @($sO.autoMode.soft_deny).Count -eq @($lO.autoMode.soft_deny).Count + 1 -and @($sO.autoMode.soft_deny)[-1] -ceq 'Running make clean in a project of his' -and @($sO.autoMode.hard_deny).Count -eq @($lO.autoMode.hard_deny).Count + 1 -and @($sO.autoMode.hard_deny)[-1] -ceq $longSentence -and -not ($sO.autoMode.PSObject.Properties.Name -contains 'environment'))
 # A rule of his the lint refuses: named as his, nothing installed.
 $beforeO = Snapshot $homeO
 [IO.File]::WriteAllText($ownFile, '{ "permissions": { "allow": [ "Bash(python *)" ] } }', $enc)
@@ -529,6 +539,74 @@ $sP = $null
 try { $sP = [IO.File]::ReadAllText((Join-Path $homeP 'settings.json')) | ConvertFrom-Json } catch { }
 Case 'adopt, mended, then the install: his rules in the settings written, none named as not carried' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and $sP -and @($sP.permissions.allow)[-1] -ceq 'Bash(make *)' -and @($sP.permissions.deny)[-1] -ceq 'Read(C:/x/secret/**)' -and -not (Has $r '  not carried, a rule of its own -> allow: Bash(make *)') -and -not (Has $r '  not carried, a rule of its own -> deny: Read(C:/x/secret/**)'))
 if (Test-Path -LiteralPath $ownFile) { Remove-Item -LiteralPath $ownFile -Force }
+
+# A skill of the owner's own under the user-level skills folder: its script looked for where it stands, a skill of
+# the repository's still in the repository. A data folder of his: named nowhere, red; named in a sentence of his
+# auto mode, green. Each own file under target/ (-Own), the clone's local/ never read.
+$homeQ = Join-Path $base 'home-q'
+$qOwn = Join-Path $homeQ 'settings.own.json'
+$qSkills = Join-Path $homeQ 'skills'
+New-Item -ItemType Directory -Force -Path (Join-Path $qSkills 'mine\scripts') | Out-Null
+[IO.File]::WriteAllText((Join-Path $qSkills 'mine\scripts\run.ps1'), "<#`r`n.SYNOPSIS`r`n    A script of a skill of his own.`r`n#>`r`n", $enc)
+$mineRule = 'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File <USER_SKILLS>/mine/scripts/run.ps1 *)'
+$goneRule = 'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File <USER_SKILLS>/mine/scripts/gone.ps1 *)'
+$diskRule = 'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File <USER_SKILLS>/disk/scripts/nothere.ps1 *)'
+$mineWritten = Expand-ListsLine $mineRule $tRepo $qSkills -Shell
+$goneWritten = Expand-ListsLine $goneRule $tRepo $qSkills -Shell
+$diskWritten = Expand-ListsLine $diskRule $tRepo $qSkills -Shell
+$hisSentence = 'Writing, moving or deleting anything under C:/x/his-data from an agent'
+$qEnv = '"env": { "METHOD_DATA_FOLDERS": "C:/x/his-data" }'
+[IO.File]::WriteAllText($qOwn, ('{ "permissions": { "allow": [ "' + $mineRule + '" ] }, ' + $qEnv + ' }'), $enc)
+$r = Install $twins $homeQ @('-Own', $qOwn)
+Show 'his skill, his data folder named nowhere' $r 'never: the data folder'
+Case 'a data folder of his named in no deny rule and no sentence: the lint red, nothing installed' ($r.code -ne 0 -and (Has $r 'never: the data folder C:/x/his-data is not named in deny or hard_deny') -and (Last $r).StartsWith('nothing changed: ') -and -not (Test-Path -LiteralPath (Join-Path $homeQ 'settings.json')))
+Case 'a skill of his own, its script where the rule says: no finding on it' (-not (Has $r ('allow: ' + $mineWritten)))
+[IO.File]::WriteAllText($qOwn, ('{ "permissions": { "allow": [ "' + $mineRule + '", "' + $goneRule + '", "' + $diskRule + '" ] }, ' + $qEnv + ', "autoMode": { "hard_deny": [ "' + $hisSentence + '" ] } }'), $enc)
+$r = Install $twins $homeQ @('-Own', $qOwn)
+Show 'his skill, a script not there' $r 'allow: '
+Case 'a skill of his own, its script not there: red, named with the path as written, as his' ($r.code -ne 0 -and @($r.lines | Where-Object { $_.StartsWith('allow: ' + $goneWritten + ' names ' + $qSkills.Replace('\', '/') + '/mine/scripts/gone.ps1, which does not exist') -and $_.EndsWith('(a rule of the owner''s own, local/settings.own.json)') }).Count -eq 1 -and -not (Has $r ('allow: ' + $mineWritten)) -and -not (Test-Path -LiteralPath (Join-Path $homeQ 'settings.json')))
+Case 'a skill of the repository under the user skills folder: looked for in the repository, as before' (Has $r ('allow: ' + $diskWritten + ' names ' + $tFwd + '/claude-code/skills/disk/scripts/nothere.ps1, which does not exist'))
+Case 'a data folder of his named in a sentence of his: no finding on it' (-not (Has $r 'never: the data folder'))
+[IO.File]::WriteAllText($qOwn, ('{ "permissions": { "allow": [ "' + $mineRule + '" ] }, ' + $qEnv + ', "autoMode": { "hard_deny": [ "' + $hisSentence + '" ] } }'), $enc)
+$r = Install $twins $homeQ @('-Own', $qOwn)
+$sQ = $null
+try { $sQ = [IO.File]::ReadAllText((Join-Path $homeQ 'settings.json')) | ConvertFrom-Json } catch { }
+Case 'his skill''s script there, his data folder in his sentence: the lint green, both in the settings written' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and $sQ -and @($sQ.permissions.allow)[-1] -ceq $mineWritten -and @($sQ.autoMode.hard_deny)[-1] -ceq $hisSentence -and $sQ.env.METHOD_DATA_FOLDERS -ceq 'C:/x/his-data')
+
+# His sentences adopted from someone's settings: the preview names each with its list and writes nothing; the run
+# writes them into the own file in their lists and changes no settings; a second run adopts nothing twice; then installed.
+$homeR = Join-Path $base 'home-r'
+$rOwn = Join-Path $homeR 'settings.own.json'
+New-Item -ItemType Directory -Force -Path $homeR | Out-Null
+$foundR = @'
+{
+  "autoMode": {
+    "allow": [ "$defaults", "Running his own tool in a project of his" ],
+    "soft_deny": [ 5 ],
+    "hard_deny": [ "Writing, moving or deleting anything under C:/x/secret from an agent" ],
+    "environment": [ "his machine" ]
+  },
+  "permissions": { "allow": [ "Glob" ] }
+}
+'@
+[IO.File]::WriteAllText((Join-Path $homeR 'settings.json'), $foundR, $enc)
+$hashR = Hash (Join-Path $homeR 'settings.json')
+$beforeR = Snapshot $homeR
+$r = Install $twins $homeR @('-Own', $rOwn, '-Adopt', '-Preview')
+Show 'adopt sentences, the preview' $r 'would adopt'
+Case 'adopt his sentences, the preview: each named with its list, what it does not take named, nothing written' ((Has $r 'would adopt -> autoMode.allow: Running his own tool in a project of his') -and (Has $r 'would adopt -> autoMode.hard_deny: Writing, moving or deleting anything under C:/x/secret from an agent') -and -not (Has $r 'would adopt -> autoMode.allow: $defaults') -and (Has $r '  not adopted, not a text -> autoMode.soft_deny: 5') -and (Has $r '  not adopted, an auto mode entry the own file does not hold -> environment: ') -and $r.code -eq 0 -and (Snapshot $homeR) -eq $beforeR -and (Last $r).StartsWith('nothing changed (preview)'))
+$r = Install $twins $homeR @('-Own', $rOwn, '-Adopt')
+Show 'adopt sentences' $r 'adopted'
+$oR = $null
+try { $oR = [IO.File]::ReadAllText($rOwn) | ConvertFrom-Json } catch { }
+Case 'adopt his sentences: written into the own file in their lists, the settings unchanged' ($r.code -eq 0 -and $oR -and (@($oR.autoMode.allow) -join '|') -ceq 'Running his own tool in a project of his' -and (@($oR.autoMode.hard_deny) -join '|') -ceq 'Writing, moving or deleting anything under C:/x/secret from an agent' -and -not ($oR.autoMode.PSObject.Properties.Name -contains 'soft_deny') -and -not ($oR.autoMode.PSObject.Properties.Name -contains 'environment') -and (Hash (Join-Path $homeR 'settings.json')) -eq $hashR -and (Last $r).StartsWith(('adopted -> {0} (2 entries); no settings changed' -f $rOwn)))
+$rOwnBytes = Hash $rOwn
+$r = Install $twins $homeR @('-Own', $rOwn, '-Adopt')
+Case 'adopt his sentences, again: nothing twice, the own file the same bytes' ($r.code -eq 0 -and (Last $r).StartsWith('nothing adopted: ') -and (Last $r).Contains('(2 already in the own file)') -and (Hash $rOwn) -eq $rOwnBytes)
+$r = Install $twins $homeR @('-Own', $rOwn, '-Replace')
+$sR = $null
+try { $sR = [IO.File]::ReadAllText((Join-Path $homeR 'settings.json')) | ConvertFrom-Json } catch { }
+Case 'adopt his sentences, then the install: each named, last in its list in the settings written' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and (Has $r 'own -> autoMode.allow: Running his own tool in a project of his') -and $sR -and @($sR.autoMode.allow)[-1] -ceq 'Running his own tool in a project of his' -and @($sR.autoMode.hard_deny)[-1] -ceq 'Writing, moving or deleting anything under C:/x/secret from an agent')
 
 # The walk's step on rules of one's own: the sample's rules adopted into an own file inside the sample (-Own), then
 # installed with them; the clone's local/ never written.

@@ -13,7 +13,8 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 - **the placeholders**: `<METHOD>` and `<USER_SKILLS>`, the clone's folder and the user skills folder, written by the install.
 - **the everyday calls**: the calls of a normal session, each with the verdict it must get: `allow`, `ask` or `refuse`.
 - **the lint**: `check-settings.ps1`, which reads the lists as the install writes them and prints one line a finding.
-- **the own file**: `settings.own.json` in the clone's `local/`, the owner's own rules and values, which git never tracks; the install merges it into the lists before the lint (`own.ps1`).
+- **the own file**: `settings.own.json` in the clone's `local/`, the owner's own rules, sentences for the auto mode and values, which git never tracks; the install merges it into the lists before the lint (`own.ps1`).
+- **a skill of the owner's own**: a folder under the user skills folder that is no skill of this repository (none of `claude-code/skills/` holding a `SKILL.md` by its name); a rule may name its script where it stands.
 
 ## The folder layout
 
@@ -37,7 +38,7 @@ a tool call ─▶ the shell hook ─▶ deny ─▶ ask ─▶ allow ─▶ no 
                     refused       refused  a prompt  runs     runs · a prompt · refused
 ```
 
-1. **settings.user.json ─▶ check-settings.ps1**: the placeholders written for the folders given, the own file merged when the install gives it (`-OwnText`, or `-Own <file>` by hand), then every check on the file as it would land: the JSON, the twins, the hooks wired, the never-kinds and the data folders, the install and the grant asked, the prefix form, the scripts on disk, no wide door, no install allowed, the layer's rows, the everyday calls; last, nothing of `local/` tracked by git but its README and the logs' placeholder. A finding on a rule of the owner's own says it is his.
+1. **settings.user.json ─▶ check-settings.ps1**: the placeholders written for the folders given, the own file merged when the install gives it (`-OwnText`, or `-Own <file>` by hand), then every check on the file as it would land: the JSON, the twins, the hooks wired, the never-kinds and the data folders, the install and the grant asked, the prefix form, the scripts on disk (a skill of this repository's in its folder here, a skill of the owner's own where it stands), no wide door, no install allowed, the layer's rows, the everyday calls; last, nothing of `local/` tracked by git but its README and the logs' placeholder. A finding on a rule of the owner's own says it is his.
 2. **green ─▶ the install**: a finding installs nothing (`claude-code/install`).
 3. **a tool call ─▶ the shell hook**: it runs before the lists; its refusal blocks whatever they allow, and git is its to judge, never a rule's.
 4. **deny ─▶ ask ─▶ allow**: Claude Code reads the lists in that order and the first that matches decides, whatever its specificity; a hook never loosens a deny or an ask.
@@ -71,5 +72,8 @@ The choices of this build, for whoever works on the code. The contract does not 
 - the layer's own rows of this repository's table: `hooks`, `lists` and `table`, each `edits: ask`
 - this file keeps the generic rows only; the rows naming one person's projects, data folders and key files are in `settings.example-rows.json`, to adapt in the own file
 - the own file in the lint: given, the shell hook's push repositories, data folders and documentation hosts read from it as the hooks will; not given, from the lists alone, the machine's own file never read, so the gate's lint is the same on every machine
+- his sentences in the lint: merged into the lists' `autoMode` before any check, so a data folder named in a `hard_deny` sentence of his is named as in one of the lists'
+- a skill's script under the user skills folder: read in the repository's skill folder when its first folder is a skill of this repository (a `SKILL.md` there), with its twin asked for; any other looked for on disk as written, with no twin
+- a data folder's row in `settings.example-rows.json`: a `hard_deny` sentence, which leaves his reads alone; an `Edit` deny row beside it for one who wants a rule
 - a finding on the owner's rule: the line ends with `(a rule of the owner's own, local/settings.own.json)`; an everyday call his rule moved names the rule
 - nothing of `local/` tracked: `git ls-files -- local` in the lint's repository; git missing, or no repository: nothing to check

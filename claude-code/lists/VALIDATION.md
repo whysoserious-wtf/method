@@ -49,11 +49,11 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.1 | the gate's lists walk step: 2 cases · output (the `not-json` copy's own lint: exit 1, the one line `settings: not valid JSON: …`, nothing else red) | H-2 |
 | C-4.2 | the gate's lists walk step: 3 cases · output (the `one-shell` copy: both rules in the lists it was made from; its own lint exits 1; the one line `ask: Bash(node *) has no twin PowerShell(node *)`, nothing else red) | H-3 |
 | C-4.3 | the gate's settings lint step (the wired lines count among the checks) | H-1 |
-| C-4.4 | the gate's settings lint step; the gate's install step (the data folders' value cut, then a data folder named in no deny list, in a copy: the install fails, the lint names it) | H-1 |
+| C-4.4 | the gate's settings lint step; the gate's install step (the data folders' value cut, then a data folder named in no deny list, in a copy: the install fails, the lint names it; a data folder of the owner's own file named in no deny rule and no sentence, red; named in a hard-deny sentence of his own file, no finding) | H-1 |
 | C-4.5 | the gate's settings lint step | H-1, H-2 |
 | C-4.6 | the gate's settings lint step | H-1 |
 | C-4.7 | the gate's settings lint step (one check per shell rule of the allow and ask lists) | H-1, H-5 |
-| C-4.8 | the gate's settings lint step (one check per script an allow rule names) | H-1, H-5 |
+| C-4.8 | the gate's settings lint step (one check per script an allow rule names); the gate's install step (a rule of the owner's own file naming a script of a skill of his own under the user skills folder: there, no finding; not there, red, named with the path as written; a skill of this repository under the user skills folder looked for in the repository's skill folder, as before) | H-1, H-5 |
 | C-4.9 | the gate's settings lint step (one check per shell rule of the allow list) | H-1, H-4 |
 | C-4.10 | the gate's settings lint step (one check per row) | H-1 |
 | C-4.11 | the gate's settings lint step (one check per everyday call, its verdict let through, asked or refused) | H-1, H-4 |

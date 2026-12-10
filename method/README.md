@@ -2,7 +2,7 @@
 
 > written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-05, ok
 
-revision: r5 · 2026-11-23
+revision: r6 · 2026-12-10
 
 This folder holds the method itself: its rules, written as pages, and the checks that hold a project to them. What the method is, in four things, is on the repository's first page (`README.md`, at the root). This page says what is in the folder, and what a project takes from it.
 
@@ -81,3 +81,4 @@ The method is numbered. A revision is a stable state of these rules, named by it
 - **r3**: a word after the date, ok or to rework; every step done by hand says what to do, what to see and what it proves.
 - **r4**: the words on a part's three pages are its review state: the table carries no review column.
 - **r5**: a validation is a short walk on a sample made for it, the same any day; a contract's clause is one promise, in a sentence or two.
+- **r6**: the method stands alone and names no tool, what one tool needs kept apart; a part's stage is `design`, `test` or `validated`, and a lock is a right; a contract says who acts, and what nobody does and why.

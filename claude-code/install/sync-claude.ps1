@@ -16,15 +16,17 @@
       sync-claude.ps1 -Replace         -> yes to replacing a settings file that is someone's own
       sync-claude.ps1 -Preview         -> each write it would make, printed; nothing written
       sync-claude.ps1 -FailAfter <n>   -> the cases' switch: a failure forced after the n-th write
-      sync-claude.ps1 -Adopt           -> the rules of the settings found that the lists do not hold, and the
-                                          values of METHOD_DATA_FOLDERS, METHOD_PUSH_REPOS, METHOD_DOC_HOSTS that
-                                          differ from the lists', written into the owner's own file, each named;
-                                          no settings changed (with -Preview, nothing written)
+      sync-claude.ps1 -Adopt           -> the rules and the auto mode's sentences of the settings found that the
+                                          lists do not hold, and the values of METHOD_DATA_FOLDERS,
+                                          METHOD_PUSH_REPOS, METHOD_DOC_HOSTS that differ from the lists', written
+                                          into the owner's own file, each named; no settings changed (with
+                                          -Preview, nothing written)
       sync-claude.ps1 -Own <file>      -> that file read (and written by -Adopt) in place of the clone's
                                           local/settings.own.json: the cases' and the walk's, under target/
     The owner's own rules: local/settings.own.json of the clone (git never tracks it), merged into the lists
-    before the lint (claude-code/lists/own.ps1): his allow, ask and deny entries after the lists' own, one never
-    twice; his env values, the three names above his in place of the lists'. Each entry carried is named
+    before the lint (claude-code/lists/own.ps1): his allow, ask and deny entries, and his sentences of the auto
+    mode's allow, soft_deny and hard_deny, after the lists' own, one never twice; his env values, the three names
+    above his in place of the lists'. Each entry carried is named
     `own -> ...`, each left out `own, left out -> ...`; no own file, one line says so and the lists install alone.
     Everything is checked before the first write; a failure after it puts every file and junction back.
     The last line is `installed -> ...` or `nothing changed...`.
@@ -149,7 +151,7 @@ if ($Adopt) {
     $listsA = $null
     try { $listsA = (Expand-ListsJson ([IO.File]::ReadAllText($listsFile)) $repo $skills) | ConvertFrom-Json } catch { $listsA = $null }
     if (-not $listsA) { Write-Output 'nothing adopted: claude-code/lists/settings.user.json is not valid JSON'; exit 1 }
-    $ownEntriesA = if ($ownA.state -eq 'ok') { Get-OwnEntries $ownA.obj } else { @{ rules = @{ allow = @(); ask = @(); deny = @() }; env = @(); left = @() } }
+    $ownEntriesA = if ($ownA.state -eq 'ok') { Get-OwnEntries $ownA.obj } else { @{ rules = @{ allow = @(); ask = @(); deny = @() }; auto = @{ allow = @(); soft_deny = @(); hard_deny = @() }; env = @(); left = @() } }
     Write-Output ('adopt: from ' + $settings + ' into ' + $ownPath)
     $rulesA = @()
     $envA = @()
@@ -171,6 +173,28 @@ if ($Adopt) {
     if ($permsA) {
         foreach ($p in @($permsA.PSObject.Properties | Where-Object { @('allow', 'ask', 'deny') -cnotcontains $_.Name })) {
             Write-Output ('  not adopted, a permissions entry the own file does not hold -> {0}: {1}' -f $p.Name, (Get-OwnShort (ConvertTo-Json -InputObject $p.Value -Compress -Depth 10)))
+        }
+    }
+    # The sentences for the auto mode the lists do not hold, as the rules are; any other key of the auto mode named.
+    $autoA = if ($foundA.autoMode -is [System.Management.Automation.PSCustomObject]) { $foundA.autoMode } else { $null }
+    foreach ($list in $OwnAutoLists) {
+        if (-not $autoA -or -not $autoA.PSObject.Properties[$list]) { continue }
+        $name = 'autoMode.' + $list
+        $mine = @()
+        if ($listsA.autoMode -and $listsA.autoMode.PSObject.Properties[$list]) { $mine = @($listsA.autoMode.$list | Where-Object { $null -ne $_ } | ForEach-Object { [string] $_ }) }
+        $his = @(@($ownEntriesA.auto[$list]) | ForEach-Object { Expand-OwnText $_ $repo $skills })
+        $taken = @()
+        foreach ($e in @($autoA.PSObject.Properties[$list].Value)) {
+            if ($e -isnot [string]) { Write-Output ('  not adopted, not a text -> {0}: {1}' -f $name, (Get-OwnShort (ConvertTo-Json -InputObject $e -Compress -Depth 10))); continue }
+            if ($mine -ccontains $e -or $taken -ccontains $e) { continue }
+            if ($his -ccontains $e) { $already++; continue }
+            $taken += $e
+            $rulesA += @{ list = $name; text = $e }
+        }
+    }
+    if ($autoA) {
+        foreach ($p in @($autoA.PSObject.Properties | Where-Object { $OwnAutoLists -cnotcontains $_.Name })) {
+            Write-Output ('  not adopted, an auto mode entry the own file does not hold -> {0}: {1}' -f $p.Name, (Get-OwnShort (ConvertTo-Json -InputObject $p.Value -Compress -Depth 10)))
         }
     }
     foreach ($name in $OwnEnvNames) {
@@ -200,7 +224,9 @@ if ($Adopt) {
         $why = @($findingsA | Where-Object { [regex]::IsMatch($_, '(^|[\s,])' + [regex]::Escape($r.text) + '($|[\s,)])') })
         $named += $why
         $note = if ($why.Count) { ' (the lint would refuse it: ' + $why[0] + ')' } else { '' }
-        Write-Output ('{0} -> {1}: {2}{3}' -f $verb, $r.list, $r.text, $note)
+        # A sentence named cut at eighty characters, as the install names it.
+        $shown = if ($r.list.StartsWith('autoMode.')) { Get-OwnShort $r.text } else { $r.text }
+        Write-Output ('{0} -> {1}: {2}{3}' -f $verb, $r.list, $shown, $note)
     }
     foreach ($e in $envA) { Write-Output ('{0} -> env: {1} = {2}' -f $verb, $e.name, $e.value) }
     foreach ($l in @($findingsA | Where-Object { $named -notcontains $_ })) { Write-Output ('  the lint, on the own file as it would stand -> ' + $l) }
@@ -226,7 +252,8 @@ elseif ($ownRead.state -eq 'bad') {
 else {
     try { $ownMerged = Merge-OwnSettings (Expand-ListsJson ([IO.File]::ReadAllText($listsFile)) $repo $skills) (Get-OwnEntries $ownRead.obj) $repo $skills } catch { $ownMerged = $null }
     if ($ownMerged) {
-        foreach ($c in $ownMerged.carried) { Write-Output ('own -> ' + (Get-OwnShort $c)) }
+        # A rule's line cut at eighty characters; a sentence's line holds the sentence already cut at eighty.
+        foreach ($c in $ownMerged.carried) { if ($c.StartsWith('autoMode.')) { Write-Output ('own -> ' + $c) } else { Write-Output ('own -> ' + (Get-OwnShort $c)) } }
         if (-not @($ownMerged.carried).Count) { Write-Output ('own: ' + $ownPath + ', nothing of it carried') }
         foreach ($l in $ownMerged.left) { Write-Output ('own, left out -> ' + $l) }
     }

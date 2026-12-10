@@ -9,8 +9,8 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 
 - **the lists**: `claude-code/lists/settings.user.json`, the rules and the hooks the install writes as the user's settings.
 - **the placeholders**: `<METHOD>` and `<USER_SKILLS>` in the lists, written with the clone's folder and the user skills folder before anything is checked.
-- **the own file**: `settings.own.json` in the clone's `local/`, the owner's own rules (`permissions` allow, ask, deny, and `env`), which git never tracks; merged into the lists by `claude-code/lists/own.ps1`.
-- **adopting**: `-Adopt`, the rules of the settings found that the lists do not hold written into the own file; the install is another run.
+- **the own file**: `settings.own.json` in the clone's `local/`, the owner's own rules (`permissions` allow, ask, deny), his sentences for the auto mode (`autoMode` allow, soft_deny, hard_deny) and his `env`, which git never tracks; merged into the lists by `claude-code/lists/own.ps1`.
+- **adopting**: `-Adopt`, the rules and the auto mode's sentences of the settings found that the lists do not hold written into the own file; the install is another run.
 - **someone's own settings**: a settings file none of whose hooks runs the shell hook; it is replaced only with `-Replace`.
 - **the first copy**: the settings found the first time they were someone's own, kept beside them to the byte.
 - **a junction**: the link from the user skills folder's `<name>` to this repository's skill folder, one a skill.
@@ -40,7 +40,7 @@ a project ─▶ add-to-project.ps1 ─▶ CLAUDE.md, .claude/settings.json, the
 3. **the writes**: the file found backed up, and kept as the first copy the first time it is someone's; the lists written in its place with the user's other keys carried; one junction a skill; an old pointer of ours removed.
 4. **a failure ─▶ put back**: each write is noted with what was there before it; a failure after the first write puts each file and junction back, one `put back -> <path>` line each.
 5. **a project ─▶ add-to-project.ps1**: each piece taken from this repository as it stands at the run; a file already there is kept and named.
-6. **the settings found ─▶ -Adopt**: every rule the lists do not hold and the three values the hooks read, when they differ from the lists', added to the own file, each named; an entry the lint would refuse is adopted all the same and named so, to be mended before the install.
+6. **the settings found ─▶ -Adopt**: every rule and every sentence of the auto mode the lists do not hold, and the three values the hooks read, when they differ from the lists', added to the own file, each named; an entry the lint would refuse is adopted all the same and named so, to be mended before the install.
 
 ## The API
 
@@ -59,10 +59,11 @@ The choices of this build, for whoever works on the code. The contract does not 
 
 - the install's own settings: a file one of whose hooks runs `one_command.ps1` under the `hooks` folder of `claude-code` or of `method`, where an older install found it
 - the copies: every run's previous file as `settings.json.bak`; the first copy as `settings.json.before-method`
-- never carried from the settings found: the keys `permissions`, `autoMode` and `hooks`; in `env` the lists' names, which take the lists' values (the own file's, for the three it sets); `disableAllHooks` set to `true`, named and dropped (set to `false`, carried)
-- the own file: read from the clone's `local/`, or from the file `-Own` names (the cases' and the walk's, under `target/`, the hooks never reading it); its keys read: `permissions.allow`, `ask`, `deny` and `env`, any other named `own, left out ->`; a non-text entry left out, named; an `env` name the lists set other than the three keeps the lists' value, named; a file that does not parse stops the run before the lint
-- the merge: his entries added after the last of each list, one a line where the list is one a line; an entry equal to one of the lists', or twice in his file, named and added once at most; the lists' text kept as it reads
-- adopting: from the settings file found (`settings.json` of the user folder), its `allow`, `ask` and `deny` entries the lists' same list does not hold, compared after the placeholders are written; a value of the three only when it differs from the lists' and the own file names none; written as found, with no placeholder put back; an own file missing made with empty lists; the lint run on the lists with the own file as it would stand, each finding naming an adopted entry printed beside it
+- never carried from the settings found: the keys `permissions`, `autoMode` and `hooks` (his own rules and sentences come through the own file); in `env` the lists' names, which take the lists' values (the own file's, for the three it sets); `disableAllHooks` set to `true`, named and dropped (set to `false`, carried)
+- the own file: read from the clone's `local/`, or from the file `-Own` names (the cases' and the walk's, under `target/`, the hooks never reading it); its keys read: `permissions.allow`, `ask`, `deny`, `autoMode.allow`, `soft_deny`, `hard_deny` and `env`, any other named `own, left out ->` (another key under `autoMode` too); a non-text entry left out, named; an `env` name the lists set other than the three keeps the lists' value, named; a file that does not parse stops the run before the lint
+- the merge: his entries added after the last of each list, one a line where the list is one a line, his rules first, then his sentences, then his `env`; an entry equal to one of the lists', or twice in his file, named and added once at most; the lists' text kept as it reads
+- a sentence named: `own -> autoMode.<list>: <the sentence>`, the sentence cut at eighty characters (a rule's line is cut whole)
+- adopting: from the settings file found (`settings.json` of the user folder), its `allow`, `ask` and `deny` entries and its `autoMode` `allow`, `soft_deny` and `hard_deny` sentences the lists' same list does not hold, another key under its `autoMode` named as not adopted, compared after the placeholders are written; a value of the three only when it differs from the lists' and the own file names none; written as found, with no placeholder put back; an own file missing made with empty lists; the lint run on the lists with the own file as it would stand, each finding naming an adopted entry printed beside it
 - a permissions entry not carried: named with its value cut at eighty characters
 - the skills installed: each folder of `claude-code/skills/` holding a `SKILL.md` and a `CONTRACT.md`
 - a junction of ours: a link to a `claude-code/skills/<name>` folder, or to an older install's `.claude/skills/<name>`, of any clone

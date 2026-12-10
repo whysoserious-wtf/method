@@ -6,24 +6,29 @@
 
 .DESCRIPTION
     The own file has the shape of a settings file and holds only what is the owner's: permissions.allow,
-    permissions.ask, permissions.deny and env. Any other key (hooks and autoMode among them) is named and left
-    out. git never tracks it (.gitignore ignores local/ but its README and the logs' placeholder; the lint is red
-    on any other file of local/ git tracks).
+    permissions.ask, permissions.deny, his sentences for the auto mode (autoMode.allow, autoMode.soft_deny,
+    autoMode.hard_deny) and env. Any other key (hooks among them, and any other key under autoMode) is named and
+    left out. git never tracks it (.gitignore ignores local/ but its README and the logs' placeholder; the lint
+    is red on any other file of local/ git tracks).
       Read-OwnSettings <path>       { state: none | bad | ok; why; obj; text }: no file, a file that does not
                                     parse as a JSON object, or the file read
       Read-OwnText <text>           the same for a text
-      Get-OwnEntries <obj>          { rules: allow / ask / deny, each the strings in order; env: { name; value }
-                                    in order; left: one line for each key or entry it does not read }
+      Get-OwnEntries <obj>          { rules: allow / ask / deny, each the strings in order; auto: allow /
+                                    soft_deny / hard_deny, each the sentences in order; env: { name; value } in
+                                    order; left: one line for each key or entry it does not read }
       Merge-OwnSettings <text> <entries> <repo> <skills>
                                     the lists' text (its placeholders written) with the owner's entries merged:
-                                    each allow, ask and deny entry added after the lists' own, one never twice;
-                                    each env name added; METHOD_DATA_FOLDERS, METHOD_PUSH_REPOS and METHOD_DOC_HOSTS
-                                    his value in place of the lists'; another env name the lists hold keeps the
-                                    lists' value. His entries' placeholders written as the lists' are.
-                                    { text; added: { list; text } in order; carried: lines; left: lines }
+                                    each allow, ask and deny entry, then each sentence of the auto mode, added
+                                    after the lists' own, one never twice; each env name added;
+                                    METHOD_DATA_FOLDERS, METHOD_PUSH_REPOS and METHOD_DOC_HOSTS his value in place
+                                    of the lists'; another env name the lists hold keeps the lists' value. His
+                                    entries' placeholders written as the lists' are.
+                                    { text; added: { list; text } in order (a sentence's list `autoMode.<name>`);
+                                    carried: lines (a sentence cut at eighty characters); left: lines }
       Add-OwnEntries <text> <rules> <env>
-                                    an own file's text with rules ({ list; text }) and env values ({ name; value })
-                                    added after what it holds; '' for no file yet
+                                    an own file's text with rules ({ list; text }, a sentence's list
+                                    `autoMode.<name>`) and env values ({ name; value }) added after what it holds;
+                                    '' for no file yet
     The texts are edited in place, never re-serialised: the file written reads as its source, with one entry a
     line where the source has one a line.
 
@@ -34,6 +39,8 @@
 . (Join-Path $PSScriptRoot 'placeholder.ps1')
 
 $OwnLists = @('allow', 'ask', 'deny')
+# The auto mode's lists of sentences the own file may hold, added after the lists' own.
+$OwnAutoLists = @('allow', 'soft_deny', 'hard_deny')
 # The env names whose value the owner's own file sets in place of the lists' (the hooks read them there too).
 $OwnEnvNames = @('METHOD_DATA_FOLDERS', 'METHOD_PUSH_REPOS', 'METHOD_DOC_HOSTS')
 $OwnJsonString = New-Object regex '\G"(?:[^"\\]|\\.)*"'
@@ -66,6 +73,7 @@ function Get-OwnShort([string] $Text) {
 # What the own file holds that the install reads, and a line for everything else.
 function Get-OwnEntries($Obj) {
     $rules = @{ allow = @(); ask = @(); deny = @() }
+    $auto = @{ allow = @(); soft_deny = @(); hard_deny = @() }
     $values = @()
     $left = @()
     foreach ($p in @($Obj.PSObject.Properties)) {
@@ -93,10 +101,22 @@ function Get-OwnEntries($Obj) {
             }
         }
         elseif ($p.Name -ceq 'hooks') { $left += 'hooks: a hook is never read from the own file; the hooks are the lists'' own; left out' }
-        elseif ($p.Name -ceq 'autoMode') { $left += 'autoMode: the auto mode''s sentences are never read from the own file; they are the lists'' own; left out' }
-        else { $left += ('{0}: a key the own file does not hold (it holds permissions allow, ask, deny and env); left out' -f $p.Name) }
+        elseif ($p.Name -ceq 'autoMode') {
+            if ($p.Value -isnot [System.Management.Automation.PSCustomObject]) { $left += 'autoMode: not an object; none of it is read'; continue }
+            foreach ($q in @($p.Value.PSObject.Properties)) {
+                if ($OwnAutoLists -ccontains $q.Name) {
+                    if ($null -eq $q.Value -or $q.Value -is [string] -or $q.Value -isnot [System.Array]) { $left += ('autoMode.{0}: not a list; none of it is read' -f $q.Name); continue }
+                    foreach ($e in @($q.Value)) {
+                        if ($e -is [string]) { $auto[$q.Name] += $e }
+                        else { $left += ('autoMode.{0}: {1}: not a text; left out' -f $q.Name, (Get-OwnShort (ConvertTo-Json -InputObject $e -Compress -Depth 10))) }
+                    }
+                }
+                else { $left += ('autoMode.{0}: the own file holds only allow, soft_deny and hard_deny of the auto mode; left out' -f $q.Name) }
+            }
+        }
+        else { $left += ('{0}: a key the own file does not hold (it holds permissions allow, ask, deny, autoMode allow, soft_deny, hard_deny and env); left out' -f $p.Name) }
     }
-    return @{ rules = $rules; env = $values; left = $left }
+    return @{ rules = $rules; auto = $auto; env = $values; left = $left }
 }
 
 # A text of the owner's written as the lists' are: the placeholders, a shell text's word quoted when its folder holds a space.
@@ -241,6 +261,24 @@ function Merge-OwnSettings([string] $Text, $Entries, [string] $Repo, [string] $S
         $out = Add-OwnAfterLast $c.text $c.open @($add | ForEach-Object { Get-OwnLiteral $_ })
         foreach ($x in $add) { $added += @{ list = $list; text = $x }; $carried += ('{0}: {1}' -f $list, $x) }
     }
+    # His sentences for the auto mode, after the lists' own, one never twice; a carried line holds the sentence cut
+    # at eighty characters.
+    foreach ($list in $OwnAutoLists) {
+        $name = 'autoMode.' + $list
+        $have = @()
+        if ($obj.autoMode -and $obj.autoMode.PSObject.Properties[$list]) { $have = @($obj.autoMode.$list | Where-Object { $null -ne $_ } | ForEach-Object { [string] $_ }) }
+        $add = @()
+        foreach ($r in @($Entries.auto[$list])) {
+            $x = Expand-OwnText $r $Repo $Skills
+            if ($have -ccontains $x) { $left += ('{0}: {1}: the lists hold it already' -f $name, (Get-OwnShort $x)); continue }
+            if ($add -ccontains $x) { $left += ('{0}: {1}: twice in the own file, carried once' -f $name, (Get-OwnShort $x)); continue }
+            $add += $x
+        }
+        if (-not $add.Count) { continue }
+        $c = Get-OwnContainer $out @('autoMode', $list) '['
+        $out = Add-OwnAfterLast $c.text $c.open @($add | ForEach-Object { Get-OwnLiteral $_ })
+        foreach ($x in $add) { $added += @{ list = $name; text = $x }; $carried += ('{0}: {1}' -f $name, (Get-OwnShort $x)) }
+    }
     $envHave = @()
     if ($obj.env -is [System.Management.Automation.PSCustomObject]) { $envHave = @($obj.env.PSObject.Properties | ForEach-Object { $_.Name }) }
     $seen = @()
@@ -276,6 +314,12 @@ function Add-OwnEntries([string] $Text, $Rules, $Values) {
     foreach ($e in @(@($Values) | Where-Object { $_ })) {
         $c = Get-OwnContainer $out @('env') '{'
         $out = Add-OwnAfterLast $c.text $c.open @((Get-OwnLiteral $e.name) + ': ' + (Get-OwnLiteral $e.value))
+    }
+    foreach ($list in $OwnAutoLists) {
+        $items = @(@($Rules) | Where-Object { $_ -and $_.list -eq ('autoMode.' + $list) } | ForEach-Object { Get-OwnLiteral $_.text })
+        if (-not $items.Count) { continue }
+        $c = Get-OwnContainer $out @('autoMode', $list) '['
+        $out = Add-OwnAfterLast $c.text $c.open $items
     }
     return $out
 }

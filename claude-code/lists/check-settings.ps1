@@ -13,7 +13,8 @@
     prompt must keep (an interpreter, a shell, git, cargo or npm whole, a writing command, a
     powershell call other than one script by its path); no allow rule lets an install run (npm ci,
     cmake --build, code --install-extension: ask rules on both shells, the check tried first on
-    rules made for it); every .ps1 an allow rule names exists;
+    rules made for it); every .ps1 an allow rule names exists (under the user-level skills folder, in the
+    repository's skill folder when it is a skill of this repository, else where it stands);
     the three hooks are wired (the asks hook on PermissionRequest and with -Grant on PostToolUse,
     the shell hook and the edit guard on PreToolUse, each blocking on its own failure) and each
     hook file exists; the kinds the asks hook never grants are each in its list and named in the
@@ -31,8 +32,9 @@
     the user-level skills folder and back, and that no script under claude-code/skills/ calls the
     install or the grant (a script there is no prompt's business).
     Given the owner's own file (-Own, or its text by -OwnText: the install's), the lint reads the lists with
-    his entries merged as the install merges them (claude-code/lists/own.ps1): every check holds on the whole as
-    it will land, and a finding that names a rule of his says it is his; the shell hook's own values (the
+    his entries merged as the install merges them (claude-code/lists/own.ps1), his sentences for the auto mode
+    among them: every check holds on the whole as it will land (a data folder named in a hard_deny sentence of his
+    is named as in one of the lists'), and a finding that names a rule of his says it is his; the shell hook's own values (the
     repositories he may push, his data folders, his documentation hosts) are read from it too. Without it,
     the lists alone, and the hook's values from the lists. Last, no file under local/ is tracked by git but
     local/README.md and local/logs/.gitkeep (git not there, or the folder in no repository: nothing to check).
@@ -212,9 +214,11 @@ foreach ($r in $allow) {
 }
 
 # The scripts exist: every .ps1 an allow rule names is on disk, a path under the user-level skills
-# folder read as the repository's skill folder its junction will point to (the install makes the
-# junctions after the lint). A path under another repository that is not on this machine is passed
-# and counted in the green line.
+# folder whose first folder is a skill of this repository (a folder of claude-code/skills/ holding a
+# SKILL.md) read as the repository's skill folder its junction will point to (the install makes the
+# junctions after the lint); any other path under it, a skill of the owner's own, looked for where it
+# stands. A path under another repository that is not on this machine is passed and counted in the
+# green line.
 function Get-RuleScript([string]$r) {
     if ($r -match '^(Bash|PowerShell)\(.*-File\s+"([^"]+\.ps1)"') { return $Matches[2] }
     if ($r -match '^(Bash|PowerShell)\(.*-File\s+(\S+\.ps1)\b') { return $Matches[2] }
@@ -223,27 +227,36 @@ function Get-RuleScript([string]$r) {
 function Test-UnderFolder([string]$path, [string]$folder) {
     return $path.StartsWith($folder + '/', [StringComparison]::OrdinalIgnoreCase)
 }
+# A path under the user-level skills folder naming a skill of this repository: its first folder holds a SKILL.md
+# in claude-code/skills/.
+function Test-RepoSkillPath([string]$path) {
+    if (-not (Test-UnderFolder $path $fwdSkills)) { return $false }
+    $first = ($path.Substring($fwdSkills.Length + 1) -split '/')[0]
+    if (-not $first -or $first -eq '.' -or $first -eq '..') { return $false }
+    return (Test-Path -LiteralPath (Join-Path $Folder ('claude-code\skills\' + $first + '\SKILL.md')) -PathType Leaf)
+}
 $absent = 0
 foreach ($r in $allow) {
     $path = Get-RuleScript $r
     if (-not $path) { continue }
     $checks++
     $onDisk = $path
-    if (Test-UnderFolder $path $fwdSkills) { $onDisk = $fwdFolder + '/claude-code/skills/' + $path.Substring($fwdSkills.Length + 1) }
+    if (Test-RepoSkillPath $path) { $onDisk = $fwdFolder + '/claude-code/skills/' + $path.Substring($fwdSkills.Length + 1) }
     elseif (-not (Test-UnderFolder $path $fwdFolder) -and $path -match '^([A-Za-z]:/software/[^/]+)/' -and -not (Test-Path -LiteralPath $Matches[1])) { $absent++; continue }
     if (-not (Test-Path -LiteralPath $onDisk)) { $findings += ('allow: {0} names {1}, which does not exist' -f $r, $onDisk) }
 }
 
 # A skill's script in both folders: a rule naming <METHOD>/claude-code/skills/<name>/... has its twin
 # naming <USER_SKILLS>/<name>/... (the same tool, the same quoting), and back, since the text a skill's
-# call carries may be the junction's path or the repository's.
+# call carries may be the junction's path or the repository's. A skill of the owner's own under the user-level
+# skills folder has no folder in the repository, so no twin.
 $inRepo = $fwdFolder + '/claude-code/skills/'
 foreach ($r in $allow) {
     $path = Get-RuleScript $r
     if (-not $path) { continue }
     $other = $null
     if (Test-UnderFolder $path ($fwdFolder + '/claude-code/skills')) { $other =$fwdSkills + '/' + $path.Substring($inRepo.Length) }
-    elseif (Test-UnderFolder $path $fwdSkills) { $other = $inRepo + $path.Substring($fwdSkills.Length + 1) }
+    elseif (Test-RepoSkillPath $path) { $other = $inRepo + $path.Substring($fwdSkills.Length + 1) }
     if (-not $other) { continue }
     # The twin as the install writes it: a plain path whose folder holds a space is written in double quotes.
     if (-not $r.Contains('"' + $path + '"') -and $other.Contains(' ')) { $other = '"' + $other + '"' }

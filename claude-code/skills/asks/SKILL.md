@@ -8,7 +8,7 @@ disable-model-invocation: false
 Typed as `/asks`, or picked by the agent when the owner says "the asks": the same run.
 
 The asks keeper. The hook `claude-code/hooks/asks.ps1` writes one line per permission prompt to
-`me/logs/asks-<machine>.log` of the agent's repository: `time | verdict | folder | kind | the call`,
+`local/logs/asks-<machine>.log` of the agent's repository: `time | verdict | folder | kind | the call`,
 the verdict being `ask` (the prompt happened), `yes` (the owner said yes, the kind is granted
 for the session), `auto` (let through on that grant), `never` (prompted every time by design), `refused` (a builder's call that would have
 prompted: refused to it, the owner saw nothing; count those apart, each is a command a
@@ -16,7 +16,7 @@ brief did not foresee: propose its grant in the next brief, or say why it stays 
 A shell kind ends with `@ <repository>`; an `auto` whose kind ends with `granted`
 was let through on a pass's up-front grant (`grant.ps1`): count those apart.
 
-1. Read every `me/logs/asks-*.log` (both machines). Group by kind; count the verdicts; keep the
+1. Read every `local/logs/asks-*.log` (both machines). Group by kind; count the verdicts; keep the
    first and last time, and one example call per kind.
 2. For each kind asked more than once across sessions, say why it prompted: a rule missing in
    `claude-code/lists/settings.user.json`, a chain or a pipe (the agent's habit), an interpreter or a

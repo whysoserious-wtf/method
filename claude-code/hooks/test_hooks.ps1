@@ -29,7 +29,7 @@ function Check([string]$id, [bool]$ok, [string]$what) {
 $box = Join-Path $env:TEMP ('hooks-test-' + [guid]::NewGuid().ToString('N'))
 $home_ = Join-Path $box 'agent-home'
 $hooksDir = Join-Path $home_ 'claude-code\hooks'
-New-Item -ItemType Directory -Force -Path $hooksDir, (Join-Path $home_ 'claude-code\lists'), (Join-Path $home_ 'method'), (Join-Path $home_ 'me') | Out-Null
+New-Item -ItemType Directory -Force -Path $hooksDir, (Join-Path $home_ 'claude-code\lists'), (Join-Path $home_ 'method'), (Join-Path $home_ 'local') | Out-Null
 $hookFiles = @('one_command.ps1', 'guard_edits.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1', 'data_folders.ps1')
 foreach ($f in $hookFiles) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $hooksDir }
 $own = Join-Path $box 'own'
@@ -843,7 +843,7 @@ $beta = Join-Path $box 'beta'
 New-Item -ItemType Directory -Force -Path $alpha, $beta | Out-Null
 Set-Content -LiteralPath (Join-Path $alpha 'status.yaml') -Value 'parts:' -Encoding UTF8
 Set-Content -LiteralPath (Join-Path $beta 'status.yaml') -Value 'parts:' -Encoding UTF8
-$logFile = Join-Path $home_ ('me\logs\asks-{0}.log' -f $env:COMPUTERNAME)
+$logFile = Join-Path $home_ ('local\logs\asks-{0}.log' -f $env:COMPUTERNAME)
 function Send-Ask([string]$cwd, [string]$cmd, [switch]$Grant) {
     $json = @{ session_id = $sid; cwd = $cwd; tool_name = 'PowerShell'; tool_input = @{ command = $cmd } } | ConvertTo-Json -Compress
     if ($Grant) { return ($json | & powershell -NoProfile -ExecutionPolicy Bypass -File $asks -Grant) }
@@ -1240,7 +1240,7 @@ Want-As 'C-6.19 anyone else: the grant asks as before' 'ask' 'PowerShell' $grant
 
 # -- No fixed folder, C-6.14: a copy of the repository in a folder with a space -----
 # Under this repository's target/hooks-copy/: `another folder/method` (claude-code/hooks with the hooks,
-# claude-code/lists naming `<METHOD>` as the agent's own, method/, a table with the layer's rows under ask, me/,
+# claude-code/lists naming `<METHOD>` as the agent's own, method/, a table with the layer's rows under ask, local/,
 # .git), a junction to it, and a folder holding the hooks with no repository above them. METHOD_REPO is emptied
 # for these calls.
 $repoHere = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -1250,7 +1250,7 @@ if (Test-Path -LiteralPath $copyLink) { [IO.Directory]::Delete($copyLink, $false
 if (Test-Path -LiteralPath $copyBox) { Remove-Item -LiteralPath $copyBox -Recurse -Force }
 $copy = Join-Path $copyBox 'another folder\method'
 $loose = Join-Path $copyBox 'loose'
-New-Item -ItemType Directory -Force -Path (Join-Path $copy 'claude-code\hooks'), (Join-Path $copy 'claude-code\lists'), (Join-Path $copy 'method'), (Join-Path $copy 'me'), (Join-Path $copy '.git'), $loose | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $copy 'claude-code\hooks'), (Join-Path $copy 'claude-code\lists'), (Join-Path $copy 'method'), (Join-Path $copy 'local'), (Join-Path $copy '.git'), $loose | Out-Null
 foreach ($f in $hookFiles) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination (Join-Path $copy 'claude-code\hooks') }
 foreach ($f in 'one_command.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $loose }
 $copyLists = '{ "env": { "METHOD_PUSH_REPOS": "<METHOD>", "METHOD_DATA_FOLDERS": "" } }'
@@ -1279,6 +1279,11 @@ $r = Send-Shell (Join-Path $copyLink 'claude-code\hooks\one_command.ps1') ('git 
 Check 'C-6.14 through a junction: the push of the copy' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow, the junction followed'
 $r = Send-Shell (Join-Path $loose 'one_command.ps1') 'git status' $loose
 Check 'C-6.14 no repository above the hook: refused, exit 2' ($r.code -eq 2 -and $r.text -match 'one_command: refused') 'wanted exit 2 and one line'
+# A folder above the hook holding method/ and not local/ is no repository: still refused, exit 2.
+New-Item -ItemType Directory -Force -Path (Join-Path $copyBox 'method'), (Join-Path $copyBox 'notes') | Out-Null
+$r = Send-Shell (Join-Path $loose 'one_command.ps1') 'git status' $loose
+Check 'C-6.14 method/ above the hook without local/: refused, exit 2' ($r.code -eq 2 -and $r.text -match 'one_command: refused' -and $r.text -match 'local/') ('wanted exit 2 naming local/: ' + $r.text)
+Remove-Item -LiteralPath (Join-Path $copyBox 'method'), (Join-Path $copyBox 'notes') -Recurse -Force
 $env:METHOD_REPO = $copy
 $r = Send-Shell (Join-Path $loose 'one_command.ps1') ('git -C "' + $c + '" push') $loose
 Check 'C-6.14 no repository above the hook: METHOD_REPO names it' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') 'wanted allow'
@@ -1293,13 +1298,13 @@ $json = @{ session_id = $sid; cwd = $beta; tool_name = 'PowerShell'; tool_input 
 $r = Send $json (Join-Path $loose 'asks.ps1')
 Check 'C-6.14 no repository above the asks hook: nothing let through' ($r.code -eq 0 -and $r.text -notmatch '"behavior":"allow"') 'wanted no allow although the kind was granted'
 $r = Send $json (Join-Path $copy 'claude-code\hooks\asks.ps1')
-Check 'C-6.14 the copy: the asks hook logs in its own me/logs' ((Test-Path -LiteralPath (Join-Path $copy ('me\logs\asks-{0}.log' -f $env:COMPUTERNAME))) -and $r.text -match '"behavior":"allow"') 'wanted the log in the copy and the grant honoured'
+Check 'C-6.14 the copy: the asks hook logs in its own local/logs' ((Test-Path -LiteralPath (Join-Path $copy ('local\logs\asks-{0}.log' -f $env:COMPUTERNAME))) -and $r.text -match '"behavior":"allow"') 'wanted the log in the copy and the grant honoured'
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $loose 'grant.ps1') -Session $sid -Kinds 'PowerShell git log @ beta'
 Check 'C-6.14 no repository above grant.ps1: nothing granted' ($LASTEXITCODE -eq 1 -and "$out" -match 'nothing granted') 'wanted exit 1, nothing granted'
 # C-5.4, C-5.7: the copy's lists without the data folders' value: the safe side, nothing granted, one line said.
 Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value '{ "env": { "METHOD_PUSH_REPOS": "<METHOD>" } }' -Encoding UTF8
 $r = Send $json (Join-Path $copy 'claude-code\hooks\asks.ps1')
-$copyLog = [string](Get-Content -LiteralPath (Join-Path $copy ('me\logs\asks-{0}.log' -f $env:COMPUTERNAME)) -Encoding UTF8 -Tail 1)
+$copyLog = [string](Get-Content -LiteralPath (Join-Path $copy ('local\logs\asks-{0}.log' -f $env:COMPUTERNAME)) -Encoding UTF8 -Tail 1)
 Check 'C-5.4 no data folders value: no grant honoured, one line, the call not failed' ($r.code -eq 0 -and $r.text -notmatch '"behavior":"allow"' -and $r.text -match 'no METHOD_DATA_FOLDERS' -and $copyLog -match '\| never \|.*no METHOD_DATA_FOLDERS') ('wanted no allow, the line, exit 0, logged never: ' + $r.text)
 $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $copy 'claude-code\hooks\grant.ps1') -Session $sid -Kinds 'PowerShell git log @ beta'
 Check 'C-5.7 no data folders value: nothing granted' ($LASTEXITCODE -eq 1 -and "$out" -match 'no METHOD_DATA_FOLDERS.*nothing granted') ('wanted exit 1, nothing granted: ' + "$out")
@@ -1359,7 +1364,7 @@ Check 'C-6.8 the plugin wired as the lists' ($wLists -and $wLists -eq $wPlugin -
 # written in this repository's log or the user's markers; two starts, the same answers.
 $askTool = Join-Path $PSScriptRoot 'ask_hooks.ps1'
 $sample = Join-Path $repoHere 'target\ask-hooks'
-$realLog = Join-Path $repoHere ('me\logs\asks-{0}.log' -f $env:COMPUTERNAME)
+$realLog = Join-Path $repoHere ('local\logs\asks-{0}.log' -f $env:COMPUTERNAME)
 $realLogBefore = if (Test-Path -LiteralPath $realLog) { (Get-Item -LiteralPath $realLog).Length } else { -1 }
 $markersRoot = Join-Path $env:LOCALAPPDATA 'method-grants'
 function Get-ToolMarkers { if (-not (Test-Path -LiteralPath $markersRoot)) { return 0 }; return @(Get-ChildItem -LiteralPath $markersRoot -Recurse -File -Filter 'ask-hooks*' -ErrorAction SilentlyContinue).Count }

@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Prints, each block under a `## ` heading and nothing else to the console:
-      pull       this repository and the ones me/repositories.txt marks `pull`, pulled fast-forward only,
+      pull       this repository and the ones local/repositories.txt marks `pull`, pulled fast-forward only,
                  one line each (with its unsaved files); without the file, this repository alone
       came in    each repository's commits pulled, ten at most
       table      status.yaml of the folder: name, stage, edits, next's and last's first clause
@@ -24,7 +24,7 @@
 .PARAMETER Root
     The folder the open is made in. Default: the current folder.
 .PARAMETER AgentRepo
-    The repository this skill runs from (its me/repositories.txt; the spend block only when it is this skill's
+    The repository this skill runs from (its local/repositories.txt; the spend block only when it is this skill's
     own repository). Default: METHOD_REPO, else the repository this skill belongs to, found
     from the script's own folder by repo_root.ps1 (through the install's junction, or the plugin's skills/).
 .PARAMETER NoPull
@@ -65,7 +65,7 @@ function Git([string] $repo, [string[]] $a) {
 }
 # The `## ` sections of a text, each with its heading.
 function Sections([string] $t) { return @([regex]::Split($t, '(?m)^(?=## )') | Where-Object { $_ -match '^## ' }) }
-# The owner's other repositories (me/repositories.txt): one folder a line, then ` | ` and its uses; none without the file.
+# The owner's other repositories (local/repositories.txt): one folder a line, then ` | ` and its uses; none without the file.
 function Read-Repositories([string] $file) {
     if (-not (Test-Path -LiteralPath $file)) { return }
     foreach ($l in [IO.File]::ReadAllLines($file)) {
@@ -90,8 +90,8 @@ $found = [bool] $AgentRepo
 if (-not $AgentRepo) { $AgentRepo = $Root }
 $Root = Fwd $Root
 $AgentRepo = Fwd $AgentRepo
-$me = $AgentRepo + '/me'
-$others = @(Read-Repositories ($me + '/repositories.txt'))
+$localDir = $AgentRepo + '/local'
+$others = @(Read-Repositories ($localDir + '/repositories.txt'))
 Say ('# The method, the open of ' + $Root + ', ' + (Get-Date).ToString('yyyy-MM-dd HH:mm'))
 if ($skillRepo) { Say ('the repository: ' + (Fwd $skillRepo)) }
 if (-not $found) { Say 'the skill''s repository not found from the skill''s folder: METHOD_REPO names it; the open pulls this folder alone' }
@@ -197,7 +197,7 @@ try {
     if ($own -and -not (Test-Path -LiteralPath $sr)) { Head 'spend'; Say 'no spend record beside this skill (claude-code/tokens/spend_record.ps1 of its repository): left out' }
     elseif ($own) {
         Head 'spend'
-        $log = (Fwd $skillRepo) + '/me/logs/spend-' + $env:COMPUTERNAME + '.log'
+        $log = (Fwd $skillRepo) + '/local/logs/spend-' + $env:COMPUTERNAME + '.log'
         $yesterday = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd')
         $lastLine = ''
         if (Test-Path -LiteralPath $log) { $lastLine = "$(@([IO.File]::ReadAllLines($log) | Where-Object { $_.Trim() } | Select-Object -Last 1))" }

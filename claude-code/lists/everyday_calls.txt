@@ -111,17 +111,17 @@ ask   | PowerShell | C:/software/app/app | npm run lint
 ask   | Bash       | C:/software/app/app | npm install left-pad
 # reads, the editor
 allow | Bash       | <METHOD> | cat <METHOD>/status.yaml
-allow | PowerShell | <METHOD> | Get-Content -LiteralPath <METHOD>/me/logs/asks.log -Tail 300
+allow | PowerShell | <METHOD> | Get-Content -LiteralPath <METHOD>/local/logs/asks.log -Tail 300
 allow | PowerShell | <METHOD> | Get-ChildItem -Path <METHOD>/method -Recurse -Name
 allow | Bash       | <METHOD> | grep -n "edits" <METHOD>/status.yaml
 allow | Bash       | <METHOD> | wc -l <METHOD>/claude-code/lists/settings.user.json
 allow | PowerShell | <METHOD> | Test-Path <METHOD>/target
 allow | Bash       | <METHOD> | head -20 <METHOD>/README.md
 # sort and uniq: their reading forms run, the forms that write a file are a write
-allow | Bash       | <METHOD> | sort -u <METHOD>/me/logs/asks.log
-allow | Bash       | <METHOD> | grep -h ask <METHOD>/me/logs/asks.log | sort | uniq -c
-ask   | Bash       | <METHOD> | sort -o <METHOD>/target/sorted.txt <METHOD>/me/logs/asks.log
-ask   | Bash       | <METHOD> | uniq <METHOD>/me/logs/asks.log <METHOD>/target/unique.txt
+allow | Bash       | <METHOD> | sort -u <METHOD>/local/logs/asks.log
+allow | Bash       | <METHOD> | grep -h ask <METHOD>/local/logs/asks.log | sort | uniq -c
+ask   | Bash       | <METHOD> | sort -o <METHOD>/target/sorted.txt <METHOD>/local/logs/asks.log
+ask   | Bash       | <METHOD> | uniq <METHOD>/local/logs/asks.log <METHOD>/target/unique.txt
 refuse | Bash      | <METHOD> | sort -o <METHOD>/status.yaml <METHOD>/target/x.txt
 refuse | Bash      | <METHOD> | uniq <METHOD>/target/x.txt <METHOD>/claude-code/lists/settings.user.json
 # a key file through the shell

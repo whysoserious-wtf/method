@@ -44,7 +44,7 @@ method/
 │   ├── tokens/      the token counter: this project's tokens from the transcripts, priced, the spend record
 │   ├── agents.md    who runs here, and with what rights
 │   └── README.md    what runs, what is refused and why, the install
-├── me/              where the guards log (me/logs/); empty at first
+├── local/           what belongs to this copy and this machine: the guards' logs (local/logs/), the owner's list of repositories; empty at first
 ├── method/          the method: the shape of the three pages, the review line, the checks, the gate
 ├── page/            the project page, drawn from the table, the gate and git
 ├── practices/       ways of working that are not the method: a screen reviewed on a canvas, an app's feedback key

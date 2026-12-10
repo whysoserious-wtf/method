@@ -41,7 +41,7 @@ grant.ps1 -Kinds ─▶ the same markers, before a pass starts
 
 1. **a shell call ─▶ one_command.ps1**: the line is read as its own shell reads it, then judged in order: a second command, a key file, a redirect or a shell write into a protected place, a reading program that writes, a recursive delete of a root, a run of `grant.ps1`, then git by its verb. Anything else is left to the lists.
 2. **an edit ─▶ guard_edits.ps1**: every `status.yaml` above the file is read and the strictest row wins. Under a `locked` row the file is computed as it would be after the call, and only a new run-log row or a new wish passes, as an ask.
-3. **ask ─▶ asks.ps1**: the kind is named and one line written to `me/logs/asks-<machine>.log`; a marker of that kind, a script from a pass's worktree (`worktree`) or a read of a documentation host (`docs`) passes as `auto`. A builder's call that would prompt is refused, logged `refused`.
+3. **ask ─▶ asks.ps1**: the kind is named and one line written to `local/logs/asks-<machine>.log`; a marker of that kind, a script from a pass's worktree (`worktree`) or a read of a documentation host (`docs`) passes as `auto`. A builder's call that would prompt is refused, logged `refused`.
 4. **the call ran ─▶ -Grant**: the call is the one that prompted, so the owner said yes; the marker is written for the rest of the session.
 5. **grant.ps1 ─▶ the markers**: the kinds a brief announced, written on the owner's yes at the launch; a never-kind, a fetch and a `locked` row are refused there.
 

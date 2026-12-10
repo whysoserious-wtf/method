@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     test_spend_record.ps1 - the cases of spend_record.ps1, run by the gate, over made-up transcripts under
-    target/spend-test/: never the real transcripts, never the real me/logs/.
+    target/spend-test/: never the real transcripts, never the real local/logs/.
 
 .DESCRIPTION
     The transcripts' folder is named by CLAUDE_CONFIG_DIR for the cases' runs, then put back. Each run names its
@@ -97,13 +97,13 @@ try {
     $got = LinesOf $seeded
     Check 'a record holding a day keeps that line and adds only the days it lacks' (($r.Code -eq 0) -and ($got.Count -eq 3) -and $got[0].StartsWith('2026-01-11 | $1.00 |') -and $got[1].StartsWith('2026-01-10 |') -and $got[2].StartsWith('2026-01-12 |')) (($got + $r.Said) -join ' / ')
 
-    # without -Out, the record is me/logs/spend-<machine>.log of the repository the script sits in (a copy here)
+    # without -Out, the record is local/logs/spend-<machine>.log of the repository the script sits in (a copy here)
     $copy = Join-Path $base 'repo'
     New-Item -ItemType Directory -Path (Join-Path $copy 'claude-code\tokens') -Force | Out-Null
     foreach ($f in 'spend_record.ps1', 'usage.ps1', 'rates.ps1') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination (Join-Path $copy ('claude-code\tokens\' + $f)) }
     $r = RunOf (Join-Path $copy 'claude-code\tokens\spend_record.ps1') @('-Today', '2026-01-13')
-    $default = Join-Path $copy ('me\logs\spend-{0}.log' -f $env:COMPUTERNAME)
-    Check 'without -Out the record is me/logs/spend-<machine>.log of the repository the script sits in' (($r.Code -eq 0) -and ((LinesOf $default).Count -eq 3) -and (@($r.Said | Where-Object { $_ -ceq ('spend record: 3 days added -> ' + $default) }).Count -eq 1)) ($r.Said -join ' / ')
+    $default = Join-Path $copy ('local\logs\spend-{0}.log' -f $env:COMPUTERNAME)
+    Check 'without -Out the record is local/logs/spend-<machine>.log of the repository the script sits in' (($r.Code -eq 0) -and ((LinesOf $default).Count -eq 3) -and (@($r.Said | Where-Object { $_ -ceq ('spend record: 3 days added -> ' + $default) }).Count -eq 1)) ($r.Said -join ' / ')
 } finally {
     if ($null -ne $prevConfig) { $env:CLAUDE_CONFIG_DIR = $prevConfig } else { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
 }

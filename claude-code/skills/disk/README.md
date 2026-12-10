@@ -11,7 +11,7 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 - **the remover**: `prune.ps1`, which runs the report, then removes what it marks safe and prints each thing removed.
 - **a pass working**: a worktree the prune leaves (detached, not merged, no commit of its own yet, or unsaved files); while there is one, the cargo registry stays.
 - **a stale entry**: a worktree git still lists whose folder is gone.
-- **the repositories walked**: the one this skill belongs to, and those its `me/repositories.txt` marks `disk`, whose build folders are measured too.
+- **the repositories walked**: the one this skill belongs to, and those its `local/repositories.txt` marks `disk`, whose build folders are measured too.
 
 ## The folder layout
 
@@ -59,5 +59,5 @@ The choices of this build, for whoever works on the code. The contract does not 
 - a branch at the very tip of the default branch: listed, never pruned (a pass just launched)
 - the remover: in the lists' ask list on both shells and in no allow rule, and the asks hook remembers no yes to it, so each run prompts
 - the ways in for the tests take the default folders or one under `target\disk-test` only
-- `me/repositories.txt`: one folder a line, then ` | ` and its uses; without the file, this repository alone
+- `local/repositories.txt`: one folder a line, then ` | ` and its uses; without the file, this repository alone
 - `repo_root.ps1`: the same file sits in `/method`'s scripts folder and beside the hooks

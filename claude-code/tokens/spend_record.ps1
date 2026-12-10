@@ -20,7 +20,7 @@
     file is only appended to. Today is never written: it is not finished. A first run writes every day the
     transcripts still hold.
 
-    The record: me/logs/spend-<machine>.log of the repository this script sits in, the machine's name as
+    The record: local/logs/spend-<machine>.log of the repository this script sits in, the machine's name as
     the asks log of that folder takes it ($env:COMPUTERNAME); -Out <file> for another place.
     Writes that file, and usage.ps1's files under target/spend-record/; nothing else.
 
@@ -38,7 +38,7 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 
 if ($Out) { $record = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out) }
-else { $record = Join-Path $root ('me\logs\spend-{0}.log' -f $env:COMPUTERNAME) }
+else { $record = Join-Path $root ('local\logs\spend-{0}.log' -f $env:COMPUTERNAME) }
 if (-not $Today) { $Today = (Get-Date).ToString('yyyy-MM-dd', $inv) }
 if ($Today -notmatch '^\d{4}-\d{2}-\d{2}$') { Write-Host ('spend record: -Today must be a day, yyyy-MM-dd: {0}' -f $Today); exit 1 }
 

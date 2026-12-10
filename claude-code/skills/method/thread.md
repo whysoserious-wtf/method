@@ -59,7 +59,7 @@ rebuild from the files, not from the summary.
 
 ## The asks
 
-Every permission prompt is logged by `claude-code/hooks/asks.ps1` to `me/logs/asks-<machine>.log`,
+Every permission prompt is logged by `claude-code/hooks/asks.ps1` to `local/logs/asks-<machine>.log`,
 and one yes grants the kind for the session. Before a call I expect to prompt, one
 line in the reply, "I'll ask once for X, because Y", never twice for the same kind in a
 session; `/asks` reads the log and proposes the rules.

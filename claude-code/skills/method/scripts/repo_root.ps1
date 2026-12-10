@@ -12,7 +12,7 @@
     above `skills/`. A folder found must hold `method/`, else none is found.
     A hook's folder is resolved the same way; its repository is the folder above `claude-code/hooks`
     (the plugin's root is `claude-code/`), or, with `hooks/` at a folder's root, the folder above
-    `hooks/`, and must hold `method/` and `me/`; else the folder METHOD_REPO names, holding both
+    `hooks/`, and must hold `method/` and `local/`; else the folder METHOD_REPO names, holding both
     (Get-MethodRepoSetting); else none.
 
 .EXAMPLE
@@ -73,7 +73,7 @@ function Get-MethodRepoSetting {
 
 # The repository of a hook's folder (claude-code/hooks, the plugin's), else METHOD_REPO's, or $null.
 function Test-MethodRepo([string] $Dir) {
-    return [bool] ($Dir -and (Test-Path -LiteralPath (Join-Path $Dir 'method') -PathType Container) -and (Test-Path -LiteralPath (Join-Path $Dir 'me') -PathType Container))
+    return [bool] ($Dir -and (Test-Path -LiteralPath (Join-Path $Dir 'method') -PathType Container) -and (Test-Path -LiteralPath (Join-Path $Dir 'local') -PathType Container))
 }
 function Get-HookRepo([string] $HooksDir) {
     $real = Resolve-RealPath $HooksDir

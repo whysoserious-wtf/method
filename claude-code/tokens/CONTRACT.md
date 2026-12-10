@@ -10,7 +10,7 @@ The token counter of Claude Code, on a Windows machine with Windows PowerShell 5
 
 Does:
 - reads Claude Code's transcripts, and writes this project's tokens and passes, priced, under `target/`
-- keeps the spend record, one line a finished day, under `me/logs/`
+- keeps the spend record, one line a finished day, under `local/logs/`
 - brings the API's list prices in from the public pricing page, on the owner's word
 
 Does not:

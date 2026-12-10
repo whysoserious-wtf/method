@@ -6,7 +6,7 @@
 
 .DESCRIPTION
     Get-PageFiles <root>: every file git tracks in the repository (`git ls-files`, the index included), forward
-    slashes turned to the system's, those still on disk, but me/ and target/; outside a git checkout, every
+    slashes turned to the system's, those still on disk, but local/ and target/; outside a git checkout, every
     text file under the folder but those and .git/.
     Get-PageLines <file>: one object per line, `n` its number, `text`, and `kind`: `fence` (a fenced code block
     and its fences), `review` (the review line), `thread` (a `// ` note or its answer), `runlog` (a table row
@@ -18,7 +18,7 @@
     (a project's `scripts/` named from another project is not). Not read as a path: a placeholder, a pattern, a
     folder of a machine, a command without -File, a word; what is made at run time (`target/`); the settings and
     commands an agent's tool keeps in a project's own dot folder; the page a user writes himself
-    (`me/repositories.txt`).
+    (`local/repositories.txt`).
 
 .NOTES
     Windows PowerShell 5.1. Reads only. The source stays ASCII.
@@ -26,7 +26,7 @@
 
 function Get-PageFiles([string] $Root) {
     $top = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
-    $skip = '^(me|target|\.git)(\\|$)'
+    $skip = '^(local|target|\.git)(\\|$)'
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     $listed = @(& git -C $top -c core.quotepath=off ls-files 2>$null)
@@ -76,7 +76,7 @@ function Get-PathOf([string] $Span) {
     $c = ($c -replace '(:\d+)+$', '' -replace '#.*$', '').TrimEnd(',', ';', ')', ':')
     if ($c.StartsWith('./')) { $c = $c.Substring(2) }
     # an agent's tool's own settings and commands, in a project's dot folder: made by that tool's step, never tracked here
-    if ($c -match '(^|[\\/])target([\\/]|$)' -or $c -match '^\.[A-Za-z][\w-]*[\\/](settings(\.local)?\.json|commands[\\/]?)$' -or $c -in @('me/repositories.txt')) { return $null }
+    if ($c -match '(^|[\\/])target([\\/]|$)' -or $c -match '^\.[A-Za-z][\w-]*[\\/](settings(\.local)?\.json|commands[\\/]?)$' -or $c -in @('local/repositories.txt')) { return $null }
     return $c
 }
 

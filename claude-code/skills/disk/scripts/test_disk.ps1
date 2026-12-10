@@ -13,7 +13,7 @@
     prune.ps1, with -Hard, then on the bare repository alone (no pass working), and checks what is
     printed, what a prune frees against what it announced, and what is left on disk. Both scripts
     refuse a folder outside the test's made-up ones. Last, a copy of the skill in a made-up repository of its
-    own, run without -Repos: without me/repositories.txt it walks its own repository alone, with two
+    own, run without -Repos: without local/repositories.txt it walks its own repository alone, with two
     repositories marked disk in it it walks them too and measures their build folders. Ends on `disk: ALL GREEN (<n> cases)`;
     exit 1 on a failed case.
 
@@ -195,12 +195,12 @@ $r = RunPrune $r2 $cargo2 @()
 $freed = Freed $before (BytesOf $base)
 Case 'prune: no pass working, the cargo registry and git checkouts go, the clones stay, and it frees what the line announced' ((-not (Test-Path -LiteralPath (Join-Path $cargo2 'registry\cache'))) -and (-not (Test-Path -LiteralPath (Join-Path $cargo2 'registry\src'))) -and (-not (Test-Path -LiteralPath (Join-Path $cargo2 'git\checkouts'))) -and (Test-Path -LiteralPath (Join-Path $cargo2 'git\db\blob.bin')) -and -not (Has $r 'left the cargo registry') -and (WouldFree $r) -eq 0.03 -and $freed -eq 0.03)
 
-# -- The repositories walked: this skill's own, and the ones its me/repositories.txt marks disk --
+# -- The repositories walked: this skill's own, and the ones its local/repositories.txt marks disk --
 # A copy of the skill in a made-up repository of its own (a git repository, so git never reads the one around it),
 # run without -Repos; the cargo folders a test's, ~/.rustup and ~/.cargo/bin not measured with -CargoHome.
 $lay = Join-Path $base 'layout'
 $layScripts = Join-Path $lay 'claude-code\skills\disk\scripts'
-New-Item -ItemType Directory -Force -Path $layScripts, (Join-Path $lay 'method'), (Join-Path $lay 'me') | Out-Null
+New-Item -ItemType Directory -Force -Path $layScripts, (Join-Path $lay 'method'), (Join-Path $lay 'local') | Out-Null
 foreach ($s in 'disk.ps1', 'repo_root.ps1') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $s) -Destination $layScripts }
 [void](G $lay @('init', '-q', '-b', 'main'))
 Commit $lay 'readme.txt'
@@ -211,7 +211,7 @@ function RunLayout() {
 }
 $r = RunLayout
 Case 'no repositories file: this repository alone is walked, no build folder measured' ($r.code -eq 0 -and (Has $r '^layout \(main\): ') -and -not (Has $r '^(full|bare) \(main\)') -and -not (Has $r ' target/') -and -not (Has $r '^~/\.rustup'))
-[IO.File]::WriteAllText((Join-Path $lay 'me\repositories.txt'), ("# made up`n{0} | disk`n{1}`n{2} | pull, memory`n" -f $r1, $r2, (Join-Path $base 'cargo2')))
+[IO.File]::WriteAllText((Join-Path $lay 'local\repositories.txt'), ("# made up`n{0} | disk`n{1}`n{2} | pull, memory`n" -f $r1, $r2, (Join-Path $base 'cargo2')))
 $r = RunLayout
 Case 'two repositories marked disk: both walked with this one, their build folders measured, the one not marked left out' ($r.code -eq 0 -and (Has $r '^layout \(main\): ') -and (Has $r '^full \(main\): ') -and (Has $r '^bare \(main\): ') -and (Has $r '^bare target/debug/incr\. +0[.,]01 GB   Prune$') -and (Has $r '^full target/ ') -and -not (Has $r 'cargo2'))
 

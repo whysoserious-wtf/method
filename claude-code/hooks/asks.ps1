@@ -7,7 +7,7 @@
     program or the place: `Bash git push @ <repo>`, `Bash powershell method/gate/verify.ps1 @ <repo>`, the
     repository the call runs in or names; `Edit <repo>` or, under a row of its status.yaml,
     `Edit <repo>/<the part's path>`),
-    writes one line to me/logs/asks-<machine>.log in the agent's repo, then: a kind the owner answered
+    writes one line to local/logs/asks-<machine>.log in the agent's repo, then: a kind the owner answered
     yes to earlier in this session (a marker under %LOCALAPPDATA%\method-grants\asks\<session>-<kind>,
     a folder the shell hook and the edit guard refuse to write) -> allow, no prompt (logged `auto`;
     `auto` and `<kind> granted` when the marker was written up front by grant.ps1); else nothing,
@@ -50,7 +50,7 @@
     echo '{"session_id":"s1","cwd":"C:\software\app","tool_name":"Bash","tool_input":{"command":"node x.js"}}' |
         powershell -NoProfile -ExecutionPolicy Bypass -File <the repository>/claude-code/hooks/asks.ps1
 
-    The repository (its me/logs/, its lists) is found from this hook's own folder by repo_root.ps1 beside it
+    The repository (its local/logs/, its lists) is found from this hook's own folder by repo_root.ps1 beside it
     (Get-HookRepo: above claude-code/hooks, the plugin's, else METHOD_REPO). None found:
     nothing logged and nothing let through, the prompt happens.
 #>
@@ -375,7 +375,7 @@ if (-not $fixed -and $tool -match '^(Bash|PowerShell)$') {
 }
 
 function Log([string]$verdict, [string]$note = '') {
-    $dir = Join-Path $repo 'me\logs'
+    $dir = Join-Path $repo 'local\logs'
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $log = Join-Path $dir ("asks-{0}.log" -f $env:COMPUTERNAME)
     $where = if ($call.cwd) { Split-Path -Leaf ([string]$call.cwd) } else { '' }

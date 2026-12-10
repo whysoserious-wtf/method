@@ -1,2 +1,2 @@
 target/
-me/logs/*.log
+local/logs/*.log

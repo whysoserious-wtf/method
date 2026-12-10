@@ -8,7 +8,7 @@
 
 .DESCRIPTION
     The repositories: the one this skill belongs to (found from the script's own folder by repo_root.ps1,
-    through the install's junction or the plugin's skills/) and the ones its me/repositories.txt marks `disk`,
+    through the install's junction or the plugin's skills/) and the ones its local/repositories.txt marks `disk`,
     whose build folders (target/, node_modules/) are measured too; without the file, this repository alone.
     A branch at the very tip of the default branch has no commit of its own yet (a pass just launched): it is
     listed, never pruned.
@@ -31,7 +31,7 @@ $home_ = $env:USERPROFILE
 . (Join-Path $PSScriptRoot 'repo_root.ps1')
 $agentRepo = Get-SkillRepo $PSScriptRoot
 
-# The owner's other repositories (me/repositories.txt): one folder a line, then ` | ` and its uses; none without the file.
+# The owner's other repositories (local/repositories.txt): one folder a line, then ` | ` and its uses; none without the file.
 function Read-Repositories([string] $file) {
   if (-not (Test-Path -LiteralPath $file)) { return }
   foreach ($l in [IO.File]::ReadAllLines($file)) {
@@ -43,7 +43,7 @@ function Read-Repositories([string] $file) {
   }
 }
 $builds = @()
-if ($agentRepo) { $builds = @(Read-Repositories (Join-Path $agentRepo 'me\repositories.txt') | Where-Object { $_.uses -contains 'disk' } | ForEach-Object { $_.folder }) }
+if ($agentRepo) { $builds = @(Read-Repositories (Join-Path $agentRepo 'local\repositories.txt') | Where-Object { $_.uses -contains 'disk' } | ForEach-Object { $_.folder }) }
 
 function Bytes([string]$p) {
   if (-not (Test-Path -LiteralPath $p)) { return [double]0 }

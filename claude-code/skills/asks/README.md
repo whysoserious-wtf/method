@@ -7,7 +7,7 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 
 ## The words
 
-- **the asks log**: `me/logs/asks-<machine>.log`, one line a prompt, written by the asks hook `claude-code/hooks/asks.ps1`.
+- **the asks log**: `local/logs/asks-<machine>.log`, one line a prompt, written by the asks hook `claude-code/hooks/asks.ps1`.
 - **a kind**: what the hook names a prompt by: the tool, the program and its first sub-command, then `@` and the repository.
 - **a verdict**: `ask` (the prompt happened), `yes` (granted for the session), `auto` (let through on a grant), `never` (asked every time by design), `refused` (a builder's call that would have prompted).
 - **a proposal**: one of a rule in the lists, a sentence for the auto mode, a habit rule in the agent's thread page, or nothing because the kind must prompt.
@@ -22,7 +22,7 @@ asks/
 ## The flow
 
 ```text
-/asks ─▶ every me/logs/asks-*.log ─▶ one row a kind ─▶ why it prompted ─▶ one proposal a kind ─▶ the owner's word
+/asks ─▶ every local/logs/asks-*.log ─▶ one row a kind ─▶ why it prompted ─▶ one proposal a kind ─▶ the owner's word
 ```
 
 1. **the logs ─▶ one row a kind**: the logs of every machine read; per kind the counts of each verdict, the first and last time, one example call. An `auto` whose kind ends with `granted` (a pass's up-front grant) and a `refused` are counted apart.

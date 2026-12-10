@@ -34,7 +34,7 @@
                                              check_scripts.ps1 over the repository's scripts; red on one finding)
      then the steps claude-code/gate/steps.ps1 lists, when the file is there (its own help says which); without
      it, the method's steps alone.
-    Steps 4, 7 to 9 and 10 read every file git tracks in the repository but me/ and target/
+    Steps 4, 7 to 9 and 10 read every file git tracks in the repository but local/ and target/
     (method/gate/pages_lib.ps1).
 
     The record carries `tests`, one line built from what the counting steps print, in the shape

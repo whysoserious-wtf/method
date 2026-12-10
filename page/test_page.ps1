@@ -396,9 +396,9 @@ foreach ($dn in @('CONTRACT', 'README', 'VALIDATION')) { Doc (Join-Path $pf "del
 foreach ($dn in @('CONTRACT', 'README')) { Doc (Join-Path $pf "sleep/$dn.md") '2026-11-20, ok' @("the $dn of sleep") }
 Doc (Join-Path $pf 'sleep/VALIDATION.md') '2026-11-20, ok' (@('the VALIDATION of sleep') + $thread)
 foreach ($i in 1..8) { Doc (Join-Path $pf "extra/x$i.md") 'not yet' @("extra page $i") }
-Put (Join-Path $pf 'me/notes.md') @('# my own')
+Put (Join-Path $pf 'local/notes.md') @('# my own')
 $pickLines = @('# a road', 'pick:', '  - { file: alpha/CONTRACT.md, why: "never read, read it first" }', '  - { file: alpha/README.md, why: "ok, unchanged" }',
-    '  - { file: missing/nothing.md, why: "no such page" }', '  - { file: alpha/VALIDATION.md, why: "read, unchanged" }', '  - { file: me/notes.md, why: "my own folder" }')
+    '  - { file: missing/nothing.md, why: "no such page" }', '  - { file: alpha/VALIDATION.md, why: "read, unchanged" }', '  - { file: local/notes.md, why: "my own folder" }')
 foreach ($i in 1..8) { $pickLines += ('  - {{ file: extra/x{0}.md, why: "extra {0}, with a comma, inside" }}' -f $i) }
 Put (Join-Path $pf 'road.yaml') ($pickLines + @('steps:', '  - state: now', '    step: "the step"'))
 $null = & git.exe -C $pf init -q 2>$null
@@ -417,7 +417,7 @@ if ($v -and $v.pick) {
     Check 'the pick: a done page not counted in what is left' (($v.pick.total -eq 11) -and ($v.pick.left -eq 9)) ("{0} of {1}" -f $v.pick.left, $v.pick.total)
     Check 'the pick: the answer on top marked so, a parked part''s answer not listed' ((@($it)[0].top -eq $true) -and (@($it | Where-Object { $_.top }).Count -eq 1) -and (@($it | Where-Object { $_.file -like 'sleep/*' }).Count -eq 0)) (@($it | Where-Object { $_.top } | ForEach-Object { $_.file }) -join ',')
     $lo = @($v.pick.left_out) -join ' | '
-    Check 'the pick: a missing file, the agent''s own folder and the eleventh left out, named in one line of the output' ((@($v.pick.left_out).Count -eq 3) -and ($lo -match 'missing/nothing\.md \(no such file\)') -and ($lo -match 'me/notes\.md') -and ($lo -match 'extra/x8\.md \(beyond the tenth\)') -and (@($po | Where-Object { $_ -match '^pick: left out of road\.yaml: ' -and $_ -match 'missing/nothing\.md' -and $_ -match 'x8' }).Count -eq 1)) ($lo + ' || ' + ($po -join ' | '))
+    Check 'the pick: a missing file, the agent''s own folder and the eleventh left out, named in one line of the output' ((@($v.pick.left_out).Count -eq 3) -and ($lo -match 'missing/nothing\.md \(no such file\)') -and ($lo -match 'local/notes\.md') -and ($lo -match 'extra/x8\.md \(beyond the tenth\)') -and (@($po | Where-Object { $_ -match '^pick: left out of road\.yaml: ' -and $_ -match 'missing/nothing\.md' -and $_ -match 'x8' }).Count -eq 1)) ($lo + ' || ' + ($po -join ' | '))
     $P = @{}; foreach ($part in @($v.parts)) { $P[$part.name] = $part }
     $Y = { param($pn) $y = $P[$pn].yours; '{0}:{1}{2}:{3}' -f $y.kind, $y.doc, $y.step, $y.why }
     Check 'next for you: a picked page of the part not done, the first in the pick''s order, with its why' ((& $Y 'alpha') -eq 'pick:alpha/CONTRACT.md:never read, read it first') (& $Y 'alpha')
@@ -481,13 +481,13 @@ if ($v) {
 # tree's. A move read as a rename would keep its lines at the old place.
 $mv = Join-Path $base 'moves'
 Put (Join-Path $mv 'status.yaml') @('parts:', '  app:    { stage: design, edits: open, path: app }', '  vendor: { edits: ask, path: vendor }')
-Put (Join-Path $mv 'road.yaml') @('page_hide_paths: ["me/"]')
+Put (Join-Path $mv 'road.yaml') @('page_hide_paths: ["local/"]')
 foreach ($mvName in @('hide', 'ours', 'wt', 'data', 'stay')) { Put (Join-Path $mv "notes/$mvName.md") @(1..10 | ForEach-Object { "line $_ of $mvName" }) }
 Put (Join-Path $mv 'app/a.ps1') @('1', '2', '3')
 $null = & git.exe -C $mv init -q 2>$null
 CommitAt $mv '2026-11-02T10:00:00+01:00'
 function MoveAt([string] $from, [string] $to, [string] $when) { $null = New-Item -ItemType Directory -Path (Split-Path -Parent (Join-Path $mv $to)) -Force; $null = & git.exe -C $mv mv $from $to 2>$null; CommitAt $mv $when }
-MoveAt 'notes/hide.md' 'me/hide.md' '2026-11-03T10:00:00+01:00'
+MoveAt 'notes/hide.md' 'local/hide.md' '2026-11-03T10:00:00+01:00'
 MoveAt 'notes/ours.md' 'vendor/ours.md' '2026-11-04T10:00:00+01:00'
 MoveAt 'notes/wt.md' '.claude/worktrees/x/wt.md' '2026-11-05T10:00:00+01:00'
 MoveAt 'notes/data.md' 'notes/data.csv' '2026-11-10T10:00:00+01:00'
@@ -497,7 +497,7 @@ if ($v) {
     $kinds = @($v.areas | ForEach-Object { '{0}={1}/{2}' -f $_, $last.$_, $v.tree.$_ }) -join ','
     Check 'a file moved into a hidden path, under a row not ours, into a worktree and to a data file: the last week''s total is the tree''s' (($last.total -eq $v.tree.total) -and ($v.tree.total -eq 17)) ("week {0}, tree {1}" -f $last.total, $v.tree.total)
     Check 'and each kind of the last week is the tree''s' (@($v.areas | Where-Object { $last.$_ -ne $v.tree.$_ }).Count -eq 0) $kinds
-    Check 'the moved files'' lines named apart where they landed: hidden, not ours' (((@($v.hidden.paths | ForEach-Object { '{0}={1}' -f $_[0], $_[1] }) -join ',') -eq 'me=10') -and ($v.not_ours.lines -eq 10)) ("hidden {0}; not ours {1}" -f (@($v.hidden.paths | ForEach-Object { '{0}={1}' -f $_[0], $_[1] }) -join ','), $v.not_ours.lines)
+    Check 'the moved files'' lines named apart where they landed: hidden, not ours' (((@($v.hidden.paths | ForEach-Object { '{0}={1}' -f $_[0], $_[1] }) -join ',') -eq 'local=10') -and ($v.not_ours.lines -eq 10)) ("hidden {0}; not ours {1}" -f (@($v.hidden.paths | ForEach-Object { '{0}={1}' -f $_[0], $_[1] }) -join ','), $v.not_ours.lines)
 } else { Check 'the generator ran on the moves fixture' $false }
 
 # -- the tokens' three figures, the models' order, the sessions: made-up logs under -Out -----------------------------

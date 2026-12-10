@@ -10,7 +10,7 @@
     empty file named like a key; a .git folder), the repository `orchard` beside it (another
     repository's push), the data folder `diary`, and `hooks-home`, a copy of the hooks of this folder
     with the sample's lists (garden the agent's own repository, diary the data folder) and its own
-    me/logs, so the hooks judge the sample by its lists and log there. The markers of a yes live in
+    local/logs, so the hooks judge the sample by its lists and log there. The markers of a yes live in
     the sample's `grants` folder (LOCALAPPDATA of the hooks' processes), never in the user's.
     Then a prompt, `hooks> `. A line typed is judged and answered in one line: `let through`, `asks`
     or `refused`, the hook's own reason, and for a prompt the kind the asks hook logged it under and
@@ -64,7 +64,7 @@ if ((Split-Path -Leaf $AhReal) -eq 'hooks' -and (Split-Path -Leaf (Split-Path -P
     $up = Split-Path -Parent (Split-Path -Parent $AhReal)
     if (Test-MethodRepo $up) { $AhRepo = $up }
 }
-if (-not $AhRepo) { Write-Output 'ask_hooks: this script is not in claude-code/hooks of a repository (no method/ and me/ above it); nothing judged'; exit 1 }
+if (-not $AhRepo) { Write-Output 'ask_hooks: this script is not in claude-code/hooks of a repository (no method/ and local/ above it); nothing judged'; exit 1 }
 $AhTarget = Join-Path $AhRepo 'target'
 $AhBox = Join-Path $AhTarget 'ask-hooks'
 function Test-AhLink([string]$p) {
@@ -107,7 +107,7 @@ function Write-AhFile([string]$rel, [string[]]$lines) {
     $text = if ($lines.Count) { ($lines -join "`n") + "`n" } else { '' }
     [IO.File]::WriteAllText($p, $text, $utf8)
 }
-foreach ($d in @('garden\.git', 'orchard\.git', 'diary', 'hooks-home\method', 'hooks-home\claude-code\hooks', 'hooks-home\claude-code\lists', 'hooks-home\me\logs', 'grants')) {
+foreach ($d in @('garden\.git', 'orchard\.git', 'diary', 'hooks-home\method', 'hooks-home\claude-code\hooks', 'hooks-home\claude-code\lists', 'hooks-home\local\logs', 'grants')) {
     New-Item -ItemType Directory -Force -Path (Join-Path $AhBox $d) | Out-Null
 }
 Write-AhFile 'garden\.git\config' @()
@@ -133,7 +133,7 @@ Write-AhFile 'orchard\.git\config' @()
 Write-AhFile 'orchard\status.yaml' @('parts:')
 Write-AhFile 'orchard\README.md' @('# orchard', '', 'Another repository of the sample.')
 Write-AhFile 'diary\notes.md' @('# diary', '', 'A data folder of the sample: the owner''s own data, never code.')
-Write-AhFile 'hooks-home\me\README.md' @('The hooks'' copies of the sample log here.')
+Write-AhFile 'hooks-home\local\README.md' @('The hooks'' copies of the sample log here.')
 foreach ($f in 'one_command.ps1', 'guard_edits.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1', 'data_folders.ps1') {
     Copy-Item -LiteralPath (Join-Path $AhHooks $f) -Destination (Join-Path $AhHome 'claude-code\hooks')
 }
@@ -150,7 +150,7 @@ $AhListsObj = [ordered]@{
     }
 }
 [IO.File]::WriteAllText((Join-Path $AhHome 'claude-code\lists\settings.user.json'), ($AhListsObj | ConvertTo-Json -Depth 5), $utf8)
-$AhLog = Join-Path $AhHome ('me\logs\asks-{0}.log' -f $env:COMPUTERNAME)
+$AhLog = Join-Path $AhHome ('local\logs\asks-{0}.log' -f $env:COMPUTERNAME)
 
 # The shell hook's reading of a line (its pipe segments), for the lists, as the lint loads it.
 . (Join-Path $AhHome 'claude-code\hooks\one_command.ps1') -Lib

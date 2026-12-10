@@ -3,9 +3,9 @@
     The cases of method.ps1, over a made-up folder under the repository's target/method-test/.
 
 .DESCRIPTION
-    Writes a small folder (a status.yaml of three rows, a docs/STATE.md of two blocks, and a me/ holding what an
+    Writes a small folder (a status.yaml of three rows, a docs/STATE.md of two blocks, and a local/ holding what an
     agent of its own might keep there: a memory, a journal, a next page, a project page), runs method.ps1 -NoPull on
-    it, and checks each block, and that nothing of me/ is printed; then the pull block without me/repositories.txt
+    it, and checks each block, and that nothing of local/ is printed; then the pull block without local/repositories.txt
     (this repository alone) and with two folders to pull in it. A second folder without a table checks the exit
     code. Then no fixed folder: the repository found by each skill's repo_root.ps1 directly, through a junction
     (removed alone at the end) and from skills/ at a folder's root, the open run from each printing its own
@@ -47,12 +47,12 @@ parts:
   gamma:   { stage: parked, edits: locked, next: "gamma next one", last: "gamma last one; gamma last two", path: c }
 '@
 Put 'docs/STATE.md' "# State`n`n## Where we stand, today`nSTATE-FIRST`n`n## Where we stood, before`nSTATE-SECOND`n"
-# What an agent of its own might keep under me/: the open reads none of it.
-Put 'me/memory/MEMORY.md' "- [Everywhere](everywhere.md) - read at every open [all]`n"
-Put 'me/memory/everywhere.md' "MEMORY-ALL-BODY`n"
-Put 'me/journal/2026-01-02.md' "# 2026-01-02`n`n## Section one`nJOURNAL-ONE`n"
-Put 'me/next/README.md' "# next`n`n| Page | State | What |`n|---|---|---|`n| live.md | live | NEXT-LIVE |`n"
-Put 'me/projects/a-project.md' "# the project`n`n## What it is`nPROJECT-TOP`n"
+# What an agent of its own might keep under local/, the folder of this copy and this machine: the open reads none of it.
+Put 'local/memory/MEMORY.md' "- [Everywhere](everywhere.md) - read at every open [all]`n"
+Put 'local/memory/everywhere.md' "MEMORY-ALL-BODY`n"
+Put 'local/journal/2026-01-02.md' "# 2026-01-02`n`n## Section one`nJOURNAL-ONE`n"
+Put 'local/next/README.md' "# next`n`n| Page | State | What |`n|---|---|---|`n| live.md | live | NEXT-LIVE |`n"
+Put 'local/projects/a-project.md' "# the project`n`n## What it is`nPROJECT-TOP`n"
 
 function Run([string] $root, [string] $agentRepo) {
     $prev = [Console]::OutputEncoding
@@ -94,12 +94,12 @@ Case 'the state is the first block' ((Has $state 'STATE-FIRST') -and -not (Has $
 Case '-NoPull prints no pull line' (-not (@($r.lines | Where-Object { $_ -match '^## (pull|came in)$' -or $_ -match ': pulled, ' }).Count))
 $heads = @($r.lines | Where-Object { $_ -match '^## ' } | ForEach-Object { $_.Substring(3) } | Where-Object { $blocks -contains $_ })
 Case 'the blocks in their order: table, state, reviews, gate' (($heads -join ',') -eq 'table,state,reviews,gate')
-Case 'the blocks are the project''s: nothing of an agent''s own under me/ printed, no heading of one' (-not (@($r.lines | Where-Object { $_ -match '^## (memory|journal|next|project)$' -or $_ -match 'MEMORY-ALL-BODY|JOURNAL-ONE|NEXT-LIVE|PROJECT-TOP|me/(memory|journal|next|projects)' }).Count))
+Case 'the blocks are the project''s: nothing of an agent''s own under local/ printed, no heading of one' (-not (@($r.lines | Where-Object { $_ -match '^## (memory|journal|next|project)$' -or $_ -match 'MEMORY-ALL-BODY|JOURNAL-ONE|NEXT-LIVE|PROJECT-TOP|local/(memory|journal|next|projects)' }).Count))
 $lastLine = @($r.lines | Where-Object { $_.Trim() } | Select-Object -Last 1)
 Case 'the last line is the size' ("$lastLine" -match '^method: \d+(\.\d)? k bytes printed$')
 Case 'the gate block says no record' (Has (Block $r.lines 'gate') 'no gate record here')
 
-# -- the other repositories: me/repositories.txt absent, then with two folders to pull ---------------------------
+# -- the other repositories: local/repositories.txt absent, then with two folders to pull ---------------------------
 # No made-up folder holds a .git: the pull block names each one, no git call is made.
 function RunPull([string] $root, [string] $agentRepo) {
     $prev = [Console]::OutputEncoding
@@ -116,7 +116,7 @@ Case 'no repositories file: the open pulls this repository alone' ($p.code -eq 0
 $otherA = Join-Path $base 'other-a'
 $otherB = Join-Path $base 'other-b'
 New-Item -ItemType Directory -Force -Path $otherB, $otherA | Out-Null
-Put 'me/repositories.txt' ("# made up`n{0}`n{1} | pull`n{2} | disk`n" -f $otherA, $otherB, (Join-Path $base 'other-c'))
+Put 'local/repositories.txt' ("# made up`n{0}`n{1} | pull`n{2} | disk`n" -f $otherA, $otherB, (Join-Path $base 'other-c'))
 $p = RunPull $f $f
 $pull = Block $p.lines 'pull'
 $pull = @($pull | Where-Object { $_.Trim() })

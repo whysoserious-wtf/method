@@ -11,7 +11,7 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 - **here**: a row of this repository or of one of its worktrees, by the transcript folder's name.
 - **a pass**: a sub-agent's messages, read off its own transcript under `<session>/subagents/`.
 - **the rates**: the API's list prices, one table in `rates.ps1`, between its two marker lines.
-- **the spend record**: `me/logs/spend-<machine>.log`, one line a finished day, a day never written twice.
+- **the spend record**: `local/logs/spend-<machine>.log`, one line a finished day, a day never written twice.
 
 ## The folder layout
 
@@ -29,7 +29,7 @@ tokens/
 
 ```text
 transcripts ─▶ usage.ps1 / passes.ps1 (priced by rates.ps1) ─▶ target/usage.json, passes.json ─▶ the page
-                     usage.ps1 ─▶ spend_record.ps1 ─▶ me/logs/spend-<machine>.log
+                     usage.ps1 ─▶ spend_record.ps1 ─▶ local/logs/spend-<machine>.log
 pricing page ─▶ update_rates.ps1 ─▶ rates.ps1
 ```
 

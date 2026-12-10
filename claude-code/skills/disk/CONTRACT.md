@@ -36,7 +36,7 @@ We want the disk kept free without ever losing what takes long to bring back. Th
 - **C-4.6** While a repository has a worktree a prune leaves, the shared cargo registry and git checkouts are not pruned, "hard" or not, and one line names the worktree.
 - **C-4.7** The script's two ways in for its tests (another set of repositories, another cargo folder) take only the default folders or a folder under a test's made-up root (`target/disk-test/`), the path resolved first; any other folder is refused with one line, and nothing is measured or pruned.
 - **C-4.8** `/disk` works from a clone in any folder, installed by the install script or as a plugin: no path is edited.
-- **C-4.9** `/disk` measures this repository and the other repositories the owner lists for it in `me/repositories.txt` (one folder a line, marked `disk`). With no list it measures this repository only.
+- **C-4.9** `/disk` measures this repository and the other repositories the owner lists for it in `local/repositories.txt` (one folder a line, marked `disk`). With no list it measures this repository only.
 - **C-4.10** The report removes nothing. Removing is a script of its own that the lists ask for at every run; the skill pre-approves the report only.
 
 ## 5. Branches and worktrees

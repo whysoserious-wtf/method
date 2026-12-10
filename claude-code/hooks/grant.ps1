@@ -80,7 +80,7 @@ if (-not $never) {
 $repo = $null
 try { . (Join-Path $PSScriptRoot 'repo_root.ps1'); $repo = Get-HookRepo $PSScriptRoot } catch { $repo = $null }
 if (-not $repo) {
-    Write-Output 'grant: the repository of this script not found (no method/ and me/ above its folder, none named by METHOD_REPO); nothing granted'
+    Write-Output 'grant: the repository of this script not found (no method/ and local/ above its folder, none named by METHOD_REPO); nothing granted'
     exit 1
 }
 # The data folders of the lists, as the asks hook reads them; the value absent: nothing granted.

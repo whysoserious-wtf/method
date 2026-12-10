@@ -30,7 +30,7 @@ The owner trusts the page only if it is made from the repository as it is and le
 
 - **C-4.1** The generation writes under `target/` only, or under the folder named when it is run. Each file is written whole or not at all: two runs at once both end with whole files.
 - **C-4.2** The page is made of the repository's own words: commit messages, the table's lines, the passes' names. The owner's own page shows them as they are. The public copy does not: a name on the owner's watch list is replaced by its placeholder before that copy is written, and one still there stops it: the word and its place are named, nothing is written.
-- **C-4.3** the agent's own folder, `me/`, never appears on the page: not its notes, not its pages. Only its lines are counted in the tree.
+- **C-4.3** the agent's own folder, `local/`, never appears on the page: not its notes, not its pages. Only its lines are counted in the tree.
 - **C-4.4** A check or a token log that fails is said on the page in words, with the date of the figures still shown. A failure is never drawn as a number. A transcript that cannot be opened is skipped and counted in one line.
 - **C-4.5** A row of `status.yaml` the page cannot read is named on the page by its line. No row is dropped in silence.
 - **C-4.6** The generation runs no script of the repository it reads. The review check it runs is its own.
@@ -99,7 +99,7 @@ none
 | token data from before the thread and its passes were told apart | one layer, named "this project" |
 | a row without `what`, `last` or `next` | no line under the name; "nothing said" or "nothing next" |
 | no `now:` in the road file | Your move says nothing is written |
-| a pick entry whose file is missing, in `me/`, named twice or past the tenth | left out of the pick, named in one line of the generation's output |
+| a pick entry whose file is missing, in `local/`, named twice or past the tenth | left out of the pick, named in one line of the generation's output |
 | every page of the pick done | its heading says none is left |
 | a part with no validation page, no step or no run log | it owes no step and says which is missing |
 | a part in the page's address that the table has no row for | Parts opens on the first part that owes something |

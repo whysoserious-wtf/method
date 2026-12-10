@@ -1508,7 +1508,7 @@ function Get-OnceReason([string]$cmd, [string]$tool = 'Bash', [int]$depth = 0) {
 }
 
 function Get-Decision([string]$tool, [string]$cmd, [string]$cwd, [int]$depth = 0) {
-    if (-not $HookRepo) { return Get-Verdict 'deny' 'the shell hook found no repository of its own (no method/ and me/ above its folder, none named by METHOD_REPO): every shell call is refused until it is found' }
+    if (-not $HookRepo) { return Get-Verdict 'deny' 'the shell hook found no repository of its own (no method/ and local/ above its folder, none named by METHOD_REPO): every shell call is refused until it is found' }
     $found = Find-OneCommand $cmd $tool
     if ($found) {
         return Get-Verdict 'deny' ("one command per call: this line holds {0}. Rewrite as separate calls: a filter is a second call, a loop is a script under scripts/, a file goes through Write or Edit, a value is written out, not computed in the line." -f $found)
@@ -1579,7 +1579,7 @@ try {
     if (-not $raw -or -not $raw.Trim()) { Stop-Refused 'the hook got no input' }
     try { $call = $raw | ConvertFrom-Json } catch { Stop-Refused 'the hook input is not JSON' }
     if ([string]$call.tool_name -notmatch '^(Bash|PowerShell)$') { exit 0 }
-    if (-not $HookRepo) { Stop-Refused 'the repository of this hook not found (no method/ and me/ above its folder, none named by METHOD_REPO)' }
+    if (-not $HookRepo) { Stop-Refused 'the repository of this hook not found (no method/ and local/ above its folder, none named by METHOD_REPO)' }
     if (-not $call.tool_input -or -not [string]$call.tool_input.command) { Stop-Refused 'a shell call with no command' }
     $builder = $false
     if (Get-Command Test-BuilderCall -ErrorAction SilentlyContinue) { $builder = [bool](Test-BuilderCall $call) }

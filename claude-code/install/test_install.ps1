@@ -6,7 +6,7 @@
 
 .DESCRIPTION
     Copies what the install reads and its rules name (claude-code/: the skills, install/, lists/, hooks/; start/, method/, page/,
-    status.yaml, an empty me/ and an empty .git/) to target/install-test/another folder/method, then runs, in their own processes:
+    status.yaml, an empty local/ and an empty .git/) to target/install-test/another folder/method, then runs, in their own processes:
       1. this repository's install -To target/install-test/home a
       2. the copy's install -To target/install-test/home b
       3. the copy's install with its lists broken (a comma after the first brace) -To target/install-test/home c
@@ -64,7 +64,7 @@ function Copy-Repo([string] $dest) {
         Copy-Item -LiteralPath (Join-Path $repo $d) -Destination (Join-Path $dest $d) -Recurse -Force
     }
     Copy-Item -LiteralPath (Join-Path $repo 'status.yaml') -Destination (Join-Path $dest 'status.yaml')
-    New-Item -ItemType Directory -Force -Path (Join-Path $dest 'me'), (Join-Path $dest '.git') | Out-Null
+    New-Item -ItemType Directory -Force -Path (Join-Path $dest 'local'), (Join-Path $dest '.git') | Out-Null
 }
 $copy = Join-Path $base 'another folder\method'
 Copy-Repo $copy

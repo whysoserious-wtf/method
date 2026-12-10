@@ -75,7 +75,7 @@
                                     changed, `answer` a note of his answered); the page judges none itself;
                                     the review check (this script's own: check_reviews.ps1 beside it, else
                                     method/checks/ of the repository it lives in; never one of the repository read),
-                                    the locked rows; the agent's own folder left out (me/); `check.state` ok, missing
+                                    the locked rows; the agent's own folder left out (local/); `check.state` ok, missing
                                     or failed, the pages' looks "unknown" when not ok; a host's status bar reads
                                     `items`
       areas, areas_from, areas_note the areas' names in their order, `other` last; the file they were read from
@@ -121,7 +121,7 @@
     neither switch is given.
 .PARAMETER Public
     The copy for the site: `public` is true in the data, and the placeholders of -NamesFile replace the private
-    names (a watched word left stops the generation). Nothing of me/ is on either copy.
+    names (a watched word left stops the generation). Nothing of local/ is on either copy.
 .PARAMETER NamesFile
     A PowerShell data file holding `replace` (pairs, a name and what stands for it) and `watch` (the names that must
     not be left), read with -Public only. Empty (the default): no placeholder applies. Read from the caller's folder.
@@ -189,8 +189,9 @@ function Inside([string] $rel) {
     $full = $full.TrimEnd('\', '/')
     return ($full -eq $rootFull -or $full.StartsWith($rootFull + '\', [StringComparison]::OrdinalIgnoreCase))
 }
-# The agent's own folder: no row in status.yaml, never on the page (the tree counts its lines).
-$private = @('me/')
+# The agent's own folder, local/: what belongs to this copy and this machine (the guards' logs, the owner's list of
+# repositories); no row in status.yaml, never on the page (the tree counts its lines).
+$private = @('local/')
 $placeholders = @{ replace = @(); watch = @() }
 if ($placeholdersFile -and (Test-Path -LiteralPath $placeholdersFile -PathType Leaf)) { $placeholders = Import-PowerShellDataFile -LiteralPath $placeholdersFile }
 

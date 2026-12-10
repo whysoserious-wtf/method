@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     The scripts are the .ps1 files git tracks in the repository; in a folder where git tracks none (a fresh
-    copy, before its first commit), every .ps1 file but me/, target/ and .git/.
+    copy, before its first commit), every .ps1 file but local/, target/ and .git/.
     For each, three findings, one line each, `  <file>:<line>: <what>`:
       encoding   a character outside ASCII in a file without its UTF-8 byte order mark (5.1 reads such a
                  file in the system codepage, not as UTF-8)
@@ -50,7 +50,7 @@ function Get-TrackedScripts([string] $Top) {
     $listed = @(& git.exe -C $Top ls-files -- '*.ps1' 2>$null | ForEach-Object { "$_" } | Where-Object { $_ })
     $ErrorActionPreference = 'Stop'
     if ($LASTEXITCODE -eq 0 -and $listed.Count) { return @($listed | ForEach-Object { $_.Replace('/', '\') }) }
-    $skip = '^(me|target|\.git)(\\|$)'
+    $skip = '^(local|target|\.git)(\\|$)'
     return @(Get-ChildItem -LiteralPath $Top -Recurse -File -Force -Filter '*.ps1' | ForEach-Object { $_.FullName.Substring($Top.Length + 1) } | Where-Object { $_ -notmatch $skip })
 }
 

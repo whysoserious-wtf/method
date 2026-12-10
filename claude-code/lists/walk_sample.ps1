@@ -8,7 +8,7 @@
     path must be that folder under the repository's target/ (no junction on the way leading elsewhere), and a
     junction inside it is removed as a link, never followed. Then it writes four copies, each holding what the
     lint reads around it (claude-code with its skills, hooks, install and lists; start, method, page,
-    status.yaml, an empty me/ and an empty .git/), copied from this repository:
+    status.yaml, an empty local/ and an empty .git/), copied from this repository:
       green/      the lists as they are
       not-json/   claude-code/lists/settings.user.json with a comma right after its first {
       one-shell/  the ask rule PowerShell(node *) taken out, its Bash twin left alone
@@ -64,7 +64,7 @@ function Copy-Lists([string] $dest) {
         Copy-Item -LiteralPath $from -Destination (Join-Path $dest $d) -Recurse -Force
     }
     Copy-Item -LiteralPath (Join-Path $repo 'status.yaml') -Destination (Join-Path $dest 'status.yaml')
-    [void] [IO.Directory]::CreateDirectory((Join-Path $dest 'me'))
+    [void] [IO.Directory]::CreateDirectory((Join-Path $dest 'local'))
     [void] [IO.Directory]::CreateDirectory((Join-Path $dest '.git'))
 }
 

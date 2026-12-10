@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    A page stays true: over every tracked markdown file of the repository but those under me/ and target/, one of
+    A page stays true: over every tracked markdown file of the repository but those under local/ and target/, one of
     three checks, -Kind counts, paths or coverage.
 
 .DESCRIPTION

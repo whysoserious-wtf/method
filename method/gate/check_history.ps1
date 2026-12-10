@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     A page of the repository carries no history: no pass number, no revision number, no date, no quotation
-    of the owner, over every tracked markdown file but those under me/ and target/.
+    of the owner, over every tracked markdown file but those under local/ and target/.
 
 .DESCRIPTION
     Reads each tracked .md file and looks, line by line, for:

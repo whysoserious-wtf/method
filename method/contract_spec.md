@@ -150,7 +150,8 @@ Does not:
 11. **Intent with no code behind it** goes to "Wanted, not promised yet", never into a clause. An issue found on a locked part is another thing: it goes to the project's backlog, a page at the project's root with one row an issue (`| Part | Issue | Found |`), and is fixed when the part is reopened.
 12. **The sections come in the template's order.** An empty section stays, with "none".
 13. **The ids hold.** `C-<section>.<n>` is never renumbered once the part has left `design`; while it is in `design` the ids may change. A new clause goes at the end of its section, a new theme after the last theme.
-14. **Human-sized.** A contract the owner does not read to its end promises nothing. A contract past a few themes and a few dozen clauses is several parts: split it, each part with its own three pages.
+14. **Human-sized.** A contract the owner does not read to its end promises nothing. A contract past a few themes and a few dozen clauses is cut. Where the code can be cut with it, it becomes several parts, each with its own three pages. Where the code is one piece, the part stays one and its contract is cut in pages (rule 15).
+15. **A part cut in pages.** The three pages stay at the part's root, as the frame, and the table keeps one row. The root's contract says the role, what the part does and leaves, what it depends on, and names each page below with what that page promises. Beside the three pages a folder `specifications/` holds one folder a subject, each with one `CONTRACT.md` of ten to twenty short clauses and its own Role, Does and does not, Behaviour and Wanted. The code is not moved. Each page takes one ten for its sections: the first page's are `10` to `19`, the second's `20` to `29`, so `C-22.1` reads as the second page's at a glance. The validation stays one, at the root (its rule 14), and the README stays the map of the code.
 
 ## VALIDATION.md — template
 
@@ -228,6 +229,7 @@ A step, as it reads:
 11. **One row a promise, for the gate**, in the table at the end; nothing there is the owner's to read. The table never names a test: its Automated column says a count and a kind ("3 checks · input (a bad file, an empty one, a missing key)", "the gate's step 2", or "—"). A clause with no automated test has a by-hand step, on purpose, and the row says so.
 12. **The run log is the only status**: date, who, which steps, verdict, one short line of what the next pass must know. No tick lives anywhere else. A failed try and its fix the same day are one row, the fix's.
 13. **The ids hold.** `H-n` needs no hardware, `R-n` needs the bench; never renumbered once the part has left `design`; in `design` the list is rewritten clean, no "retired" step.
+14. **A part cut in pages keeps one validation**, at its root (the contract's rule 15). A step under 100 walks the part as a whole and comes first (`H-001`); a page's steps take the hundred that matches its ten (`H-101` and `R-101` for the first page, `H-201` for the second). The table at the end has one row a clause of every page, the root's first.
 
 ## The tests behind a validation
 

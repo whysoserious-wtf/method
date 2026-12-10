@@ -1,6 +1,6 @@
 # Every agent, on one page
 
-> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-07, ok
+> written by Lorisse 2026-10-20 · reviewed by the owner: 2026-12-08, ok
 
 The files named in the last column are the law; this page only points at them. Only the agents that touch this repository are here. An owner's other repositories keep their own list outside this page.
 

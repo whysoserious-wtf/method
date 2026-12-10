@@ -1,6 +1,6 @@
 # claude-code/hooks — contract
 
-> written by Lorisse 2026-10-24 · reviewed by the owner: not yet
+> written by Lorisse 2026-10-24 · reviewed by the owner: 2026-12-08
 
 ## 1. Role
 

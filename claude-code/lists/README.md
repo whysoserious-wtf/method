@@ -1,6 +1,6 @@
 # lists — the rules every session runs under, and their lint
 
-> written by Lorisse 2026-10-23 · reviewed by the owner: not yet
+> written by Lorisse 2026-10-23 · reviewed by the owner: 2026-12-08, ok
 
 The user-level lists of what runs, what asks and what is refused, kept as one file the install writes into the user's Claude Code settings on every machine, and the lint that reads that file before any install. The owner edits the lists; the install and the gate run the lint; Claude Code applies the lists to every tool call, the hooks beside them.
 What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.

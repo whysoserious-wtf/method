@@ -1,6 +1,6 @@
 # install — the setup on a machine and in a project, from this repository
 
-> written by Lorisse 2026-11-04 · reviewed by the owner: not yet
+> written by Lorisse 2026-11-04 · reviewed by the owner: 2026-12-08, ok
 
 The scripts that put this repository's Claude Code setup where Claude Code reads it, on Windows PowerShell 5.1: the user's settings and the skills on a machine, and the edit guard in a project of the method. The repository is the source; nothing is copied back. The owner runs the install once a machine; the agent adds Claude Code to a project.
 What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.

@@ -25,7 +25,7 @@ was let through on a pass's up-front grant (`grant.ps1`): count those apart.
 3. Propose, per kind, one of: a line in `permissions.allow` or `ask`, in the owner's own file
    `local/settings.own.json` when the rule names his repositories, his scripts or his tools (the
    file is his: propose the line, he writes it), in `claude-code/lists/settings.user.json` when it
-   is a rule for every clone; a wording line in `autoMode.allow`; a habit rule in
+   is a rule for every clone; a wording line in `autoMode.allow`, in the same file as a rule would go; a habit rule in
    `claude-code/skills/method/thread.md` (the way to write the call so it matches); nothing, because it
    must prompt. Never propose allowing an interpreter, a download, a force push, a history
    rewrite, a recursive delete, a write under a data folder, a key file.

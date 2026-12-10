@@ -19,6 +19,9 @@
       3. walk_sample.ps1 copied into a made-up repository under target/lists-test/, its folder made a junction to
          another, then its target/ made a junction to another: refused each time, nothing removed or written
          through it; the junctions removed as links, never followed
+      4. a copy of what the lint reads made a git repository under target/lists-test/tracked/ (git init, git add):
+         local/README.md and local/logs/.gitkeep in its index, its own lint green; local/settings.own.json added,
+         the lint red with the one line naming it; taken out of the index (update-index), green again
     Ends on `lists walk: ALL GREEN (<n> cases)`, or the cases that failed and exit 1. Leaves target/lists-walk/
     in place (the walk's sample); removes target/lists-test/ at the end.
 
@@ -188,6 +191,40 @@ foreach ($l in $r.lines) { Write-Output ('  its target a junction, no folder the
 Case 'its target a junction, no folder there: refused, exit 1' ($r.code -eq 1 -and (Last $r).StartsWith('refused: '))
 Case 'its target a junction, no folder there: nothing written through it' (@(Get-ChildItem -LiteralPath $other -Force).Count -eq 0)
 [IO.Directory]::Delete((Join-Path $fake 'target'), $false)
+Remove-Box
+
+# -- 4. nothing of local/ tracked but its README and the logs' placeholder (C-4.16) --------------------------------
+# A copy of what the lint reads made a repository of its own under target/lists-test/: its README and placeholder
+# tracked, the lint green; then an own file added to the index, the lint red naming it, nothing else red.
+$tracked = Join-Path $box 'tracked'
+foreach ($d in 'claude-code', 'start', 'method', 'page') {
+    if (-not (Test-Path -LiteralPath (Join-Path $repo $d))) { continue }
+    [void] [IO.Directory]::CreateDirectory($tracked)
+    Copy-Item -LiteralPath (Join-Path $repo $d) -Destination (Join-Path $tracked $d) -Recurse -Force
+}
+Copy-Item -LiteralPath (Join-Path $repo 'status.yaml') -Destination (Join-Path $tracked 'status.yaml')
+[void] [IO.Directory]::CreateDirectory((Join-Path $tracked 'local\logs'))
+[IO.File]::WriteAllText((Join-Path $tracked 'local\README.md'), "# local`n", $utf8)
+[IO.File]::WriteAllText((Join-Path $tracked 'local\logs\.gitkeep'), '', $utf8)
+function Invoke-Git([string[]] $GitArgs) {
+    $ErrorActionPreference = 'Continue'
+    $null = & git.exe -C $tracked @GitArgs 2>$null
+    return $LASTEXITCODE
+}
+$gitOk = (Invoke-Git @('init', '-q')) -eq 0
+$gitOk = $gitOk -and (Invoke-Git @('add', '--', 'local/README.md', 'local/logs/.gitkeep')) -eq 0
+Case 'tracked: the copy made a repository, its README and placeholder in the index' $gitOk
+$lintTracked = Join-Path $tracked 'claude-code\lists\check-settings.ps1'
+$r = Run $lintTracked
+Case 'tracked: the README and the placeholder alone: the lint green' ($r.code -eq 0 -and $r.lines.Count -eq 1 -and $r.lines[0] -match '^settings: \d+ checks green')
+[IO.File]::WriteAllText((Join-Path $tracked 'local\settings.own.json'), '{ "permissions": { "allow": [] } }', $utf8)
+$gitOk = (Invoke-Git @('add', '--', 'local/settings.own.json')) -eq 0
+$r = Run $lintTracked
+foreach ($l in $r.lines) { Write-Output ('  an own file tracked: {0}' -f $l) }
+Case 'tracked: an own file in the index: the lint red, the file named, nothing else red' ($gitOk -and $r.code -eq 1 -and $r.lines.Count -eq 1 -and $r.lines[0].StartsWith('local: git tracks local/settings.own.json; '))
+$null = Invoke-Git @('update-index', '--force-remove', '--', 'local/settings.own.json')
+$r = Run $lintTracked
+Case 'tracked: out of the index again: the lint green' ($r.code -eq 0 -and $r.lines.Count -eq 1)
 Remove-Box
 
 if ($script:failed.Count) {

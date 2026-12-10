@@ -1,2 +1,6 @@
 target/
-local/logs/*.log
+local/*
+!local/README.md
+!local/logs/
+local/logs/*
+!local/logs/.gitkeep

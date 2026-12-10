@@ -1339,6 +1339,91 @@ Check 'C-6.12 the lists unreadable: a shell write of a script file refused' ($r.
 $r = Send-Shell $copyHook ('Set-Content -LiteralPath "' + $c + '/free/x.md" -Value x')
 Check 'C-6.12 the lists unreadable: a shell write of another file not refused' ($r.code -eq 0 -and $r.text -notmatch '"permissionDecision":"deny"') ('wanted no deny: ' + $r.text)
 Set-Content -LiteralPath (Join-Path $copy 'claude-code\lists\settings.user.json') -Value $copyLists -Encoding UTF8
+
+# C-5.14: the owner's own file of the copy (local/settings.own.json, under target/) read first for the three values;
+# absent or unreadable, the lists'. And the file itself out of the shell's reach, asked at every edit, never granted.
+$copyOwn = Join-Path $copy 'local\settings.own.json'
+$copyAsks = Join-Path $copy 'claude-code\hooks\asks.ps1'
+$copyLogFile = Join-Path $copy ('local\logs\asks-{0}.log' -f $env:COMPUTERNAME)
+function Set-CopyOwn([string]$text) { if ($null -eq $text) { if (Test-Path -LiteralPath $copyOwn) { Remove-Item -LiteralPath $copyOwn -Force } } else { [IO.File]::WriteAllText($copyOwn, $text, (New-Object System.Text.UTF8Encoding $false)) } }
+function Get-CopyLastLog { return [string](Get-Content -LiteralPath $copyLogFile -Encoding UTF8 -Tail 1) }
+function Send-CopyAsk([string]$tool, $inp) { return Send (@{ session_id = $sid + '-own'; cwd = $beta; tool_name = $tool; tool_input = $inp } | ConvertTo-Json -Compress) $copyAsks }
+$ownPush = '{ "env": { "METHOD_PUSH_REPOS": "<METHOD>;' + $o + '" } }'
+Set-CopyOwn $null
+$r = Send-Shell $copyHook ('git -C ' + $o + ' push')
+Check 'C-5.14 no own file: a push of a repository the lists do not name asks' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"') ('wanted ask: ' + $r.text)
+Set-CopyOwn $ownPush
+$r = Send-Shell $copyHook ('git -C ' + $o + ' push')
+Check 'C-5.14 the own file names it: its push let through' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') ('wanted allow: ' + $r.text)
+$r = Send-Shell $copyHook ('git -C "' + $c + '" push')
+Check 'C-5.14 the own file''s <METHOD>: the copy''s own push let through' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') ('wanted allow: ' + $r.text)
+$r = Send-Shell $copyHook ('git -C ' + $x + ' push')
+Check 'C-5.14 the own file names it: another push still asks' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"') ('wanted ask: ' + $r.text)
+Set-CopyOwn '{ "env": { "METHOD_PUSH_REPOS": "" } }'
+$r = Send-Shell $copyHook ('git -C "' + $c + '" push')
+Check 'C-5.14 the own file''s empty value in place of the lists'': the copy''s push asks' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"') ('wanted ask: ' + $r.text)
+Set-CopyOwn '{ "env": { "OTHER": "x" } }'
+$r = Send-Shell $copyHook ('git -C "' + $c + '" push')
+Check 'C-5.14 the own file naming none of it: the lists'' value' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') ('wanted allow: ' + $r.text)
+Set-CopyOwn '{ not json'
+$r = Send-Shell $copyHook ('git -C ' + $o + ' push')
+Check 'C-5.14 an own file that cannot be read: as none, the push the lists do not name asks' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"') ('wanted ask: ' + $r.text)
+$r = Send-Shell $copyHook ('git -C "' + $c + '" push')
+Check 'C-5.14 an own file that cannot be read: the lists'' value stands' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"allow"') ('wanted allow: ' + $r.text)
+# The data folders: the lists' value empty; the own file's naming one, a call naming it never granted.
+$dataCall = @{ command = ('Get-Content ' + $data.Replace('\', '/') + '/notes.md') }
+Set-CopyOwn $null
+$null = Send-CopyAsk 'PowerShell' $dataCall
+Check 'C-5.14 no own file: a call naming the folder is no data folder''s' ((Get-CopyLastLog) -match '\| ask \|' -and (Get-CopyLastLog) -notmatch '\| never \|') ('wanted ask: ' + (Get-CopyLastLog))
+Set-CopyOwn ('{ "env": { "METHOD_DATA_FOLDERS": "' + $data.Replace('\', '/') + '" } }')
+$null = Send-CopyAsk 'PowerShell' $dataCall
+Check 'C-5.14 the own file names a data folder: a call naming it logged never' ((Get-CopyLastLog) -match '\| never \|') ('wanted never: ' + (Get-CopyLastLog))
+$out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $copy 'claude-code\hooks\grant.ps1') -Session ($sid + '-own') -Kinds ('PowerShell get-content @ ' + (Split-Path -Leaf $data))
+Check 'C-5.14 the own file''s data folder: its kind refused up front' ($LASTEXITCODE -eq 1 -and "$out" -match 'a data folder, a never-kind') ('wanted refused as a data folder: ' + "$out")
+Set-CopyOwn '{ not json'
+$null = Send-CopyAsk 'PowerShell' $dataCall
+Check 'C-5.14 an own file that cannot be read: the lists'' data folders, none' ((Get-CopyLastLog) -match '\| ask \|' -and (Get-CopyLastLog) -notmatch 'METHOD_DATA_FOLDERS') ('wanted ask: ' + (Get-CopyLastLog))
+# The documentation hosts: none in the lists; the own file's host passes, another still prompts.
+$fetchOwn = @{ url = 'https://manual.own.invalid/x'; prompt = 'x' }
+Set-CopyOwn $null
+$r = Send-CopyAsk 'WebFetch' $fetchOwn
+Check 'C-5.14 no own file: the host prompts' ($r.text -notmatch '"behavior":"allow"') ('wanted a prompt: ' + $r.text)
+Set-CopyOwn '{ "env": { "METHOD_DOC_HOSTS": "manual.own.invalid" } }'
+$r = Send-CopyAsk 'WebFetch' $fetchOwn
+Check 'C-5.14 the own file names the host: passes, logged docs' ($r.text -match '"behavior":"allow"' -and (Get-CopyLastLog) -match ' docs \|') ('wanted allow: ' + $r.text + ' / ' + (Get-CopyLastLog))
+$r = Send-CopyAsk 'WebFetch' @{ url = 'https://other.own.invalid/x'; prompt = 'x' }
+Check 'C-5.14 the own file names the host: another host prompts' ($r.text -notmatch '"behavior":"allow"') ('wanted a prompt: ' + $r.text)
+# The scripts the own file's allow rules run: asked before an edit as the lists' are; the file unreadable, every script.
+$ownScript = $c + '/free/own_tool.ps1'
+Set-CopyOwn $null
+$r = Send (Edit-Call ($copy + '\free\own_tool.ps1')) $copyGuard
+Check 'C-4.8 no own file: a script no list names, silent' ($r.code -eq 0 -and -not $r.text) ('wanted silence: ' + $r.text)
+Set-CopyOwn ('{ "permissions": { "allow": [ "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File \"' + $ownScript + '\" *)" ] } }')
+$r = Send (Edit-Call ($copy + '\free\own_tool.ps1')) $copyGuard
+Check 'C-4.8 a script the own file''s allow rule runs: asked' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"' -and $r.text -match 'a script the lists') ('wanted ask: ' + $r.text)
+$r = Send-Shell $copyHook ('Set-Content -LiteralPath "' + $ownScript + '" -Value x')
+Check 'C-6.12 a script the own file''s allow rule runs: a shell write refused' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"deny"') ('wanted deny: ' + $r.text)
+Set-CopyOwn '{ not json'
+$r = Send (Edit-Call ($copy + '\free\other.ps1')) $copyGuard
+Check 'C-4.8 an own file that cannot be read: every script file asked' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"') ('wanted ask: ' + $r.text)
+# The own file itself: asked at every edit, never remembered, refused to a builder; out of the shell's reach; never granted.
+Set-CopyOwn $ownPush
+$r = Send (Edit-Call $copyOwn) $copyGuard
+Check 'C-4.11 an edit of the own file: asked' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"' -and $r.text -match 'own rules') ('wanted ask: ' + $r.text)
+$null = Send (Edit-Call $copyOwn) $copyGuard -Grant
+$r = Send (Edit-Call $copyOwn) $copyGuard
+Check 'C-4.11 an edit of the own file after a yes: asked again' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"ask"') ('wanted ask: ' + $r.text)
+$r = Send (Edit-CallAs $copyOwn ($sid + '-own') $asBuilder) $copyGuard
+Check 'C-4.11 a builder''s edit of the own file: refused with the sentence' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"deny"' -and $r.text -match $sentence) ('wanted deny: ' + $r.text)
+$null = Send-CopyAsk 'Edit' @{ file_path = $copyOwn }
+Check 'C-4.11 the prompt on the own file: never granted, logged never' ((Get-CopyLastLog) -match '\| never \|') ('wanted never: ' + (Get-CopyLastLog))
+$r = Send-Shell $copyHook ('Set-Content -LiteralPath "' + $c + '/local/settings.own.json" -Value x')
+Check 'C-4.11 a shell write of the own file refused' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"deny"' -and $r.text -match 'own rules') ('wanted deny: ' + $r.text)
+$r = Send-Shell $copyHook ('Copy-Item -Path "' + $c + '/target/x.json" -Destination "' + $c + '/local/*.own.json"')
+Check 'C-4.11 a wildcard reaching the own file refused' ($r.code -eq 0 -and $r.text -match '"permissionDecision":"deny"') ('wanted deny: ' + $r.text)
+$r = Send-Shell $copyHook ('Get-Content -LiteralPath "' + $c + '/local/settings.own.json"')
+Check 'C-4.11 a read of the own file not refused' ($r.code -eq 0 -and $r.text -notmatch '"permissionDecision":"deny"') ('wanted no deny: ' + $r.text)
+Set-CopyOwn $null
 $env:METHOD_REPO = $savedRepo
 [IO.Directory]::Delete($copyLink, $false)
 Remove-Item -LiteralPath $copyBox -Recurse -Force

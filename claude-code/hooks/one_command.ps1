@@ -21,7 +21,8 @@
       4. a writing command (Set-Content, Copy-Item, cp, mv, tee, sed, New-Item ...), read past a
          wrapper (env, xargs, cmd /c), naming a path under a status.yaml row whose `edits` is `ask`
          or `locked` (every table above the path read, the strictest row winning), under ~/.claude,
-         in the grant markers' folder, inside a .git folder, a key file, a script the lists let run
+         in the grant markers' folder, inside a .git folder, a key file, the owner's own rules
+         (local/settings.own.json of any clone), a script the lists let run
          without asking (data_folders.ps1's Get-ListedScripts; the lists unreadable, every script
          file), or naming a path in an unusual form (an 8.3 short name, a stream suffix, a device or
          network path): deny; so is a target behind a variable the hook does not resolve, and a link
@@ -37,7 +38,8 @@
       6. git, wherever -C and the options sit: allow for the read verbs and the local changes
          (add, commit, fetch, pull --ff-only, merge, worktree, branch, switch, checkout of a
          branch), allow for a plain push of a repository the lists name as the agent's own
-         (`env.METHOD_PUSH_REPOS` of claude-code/lists/settings.user.json); ask for everything else: any
+         (`env.METHOD_PUSH_REPOS` of local/settings.own.json when the owner's own file names it, else of
+         claude-code/lists/settings.user.json); ask for everything else: any
          other push, any force in any spelling, an explicit address, clone, config, -c, rebase,
          reset, clean, filter-*, branch -D, remote add|set-url. A git call piped into anything but
          a read-only filter asks. An allow stands only when the whole line is that one git call:
@@ -620,6 +622,9 @@ function Test-Listed([string]$full) {
     if (-not (Get-Command Test-ListedScript -ErrorAction SilentlyContinue)) { return ($full -match '(?i)\.(ps1|psm1|psd1|sh|bash|bat|cmd|py|js|mjs|cjs|rb|pl)$') }
     return (Test-ListedScript $full (Get-Listed $full))
 }
+# The owner's own rules of a clone, local/settings.own.json, whichever clone: they change what the hooks let
+# through, so they change through Edit and Write only, where the edit guard asks.
+function Test-OwnRulesFile([string]$full) { return [bool]($full -match '(?i)(^|\\)local\\settings\.own\.json$') }
 # Why a path may not be written through the shell, or nothing.
 function Get-Protection([string]$full) {
     $claude = Join-Path (Get-Home) '.claude'
@@ -627,6 +632,7 @@ function Get-Protection([string]$full) {
     if (Test-Under $full $GrantsRoot) { return 'the grant markers' }
     if (Test-KeyName $full) { return 'a key file' }
     if (Test-GitPath $full) { return 'a path inside a .git folder (git writes there, an agent never does)' }
+    if (Test-OwnRulesFile $full) { return 'the owner''s own rules (local/settings.own.json: the install writes them into his settings, the hooks read them)' }
     $row = Get-Row $full
     if ($row -and $row.state -in @('ask', 'locked')) { return ('status.yaml row {0} ({1})' -f $row.name, $row.state) }
     if (Test-Listed $full) { return 'a script the lists let run without asking' }
@@ -644,6 +650,14 @@ function Get-GlobProtection([string]$t, [string]$base) {
     if ($why) { return $why }
     $claude = Join-Path (Get-Home) '.claude'
     foreach ($p in @($claude, $GrantsRoot)) { if ($p.StartsWith($full, [StringComparison]::OrdinalIgnoreCase)) { return 'a wildcard reaching ~/.claude or the grant markers' } }
+    # The owner's own rules: this repository's file under the fixed part, or a wildcard whose last name can be
+    # settings.own.json in a folder named local.
+    if ($HookRepo -and (Join-Path $HookRepo 'local\settings.own.json').StartsWith($full, [StringComparison]::OrdinalIgnoreCase)) { return 'a wildcard reaching the owner''s own rules' }
+    $wOwn = (ConvertTo-WinPath $t).Replace('/', '\').TrimEnd('\')
+    $partsOwn = @($wOwn -split '\\')
+    $leafOwn = $partsOwn[-1]
+    $parentOwn = if ($partsOwn.Count -ge 2) { $partsOwn[-2] } else { '' }
+    if ((Test-Like 'settings.own.json' $leafOwn) -and ((Test-Like 'local' $parentOwn) -or $parentOwn.IndexOfAny([char[]]'*?') -ge 0)) { return 'a wildcard reaching the owner''s own rules' }
     foreach ($root in @(Find-TableRoots ($full + '\x'))) {
         $rows = Get-Rows $root
         if ($null -eq $rows) { return 'status.yaml unreadable' }
@@ -982,14 +996,19 @@ function Get-DeleteRefusal($seg, [string]$base, $before = @()) {
 # The repositories a plain push of the agent's own may go to: `env.METHOD_PUSH_REPOS` of the
 # lists file of this hook's repository,
 # `;`-separated, `<METHOD>` in it that repository's folder; each resolved through its junctions.
-# Missing or unreadable: none, every push asks.
+# Missing or unreadable: none, every push asks. The owner's own file (local/settings.own.json beside the
+# lists, Get-OwnEnvValue of data_folders.ps1) naming METHOD_PUSH_REPOS: its value in place of the lists'; that
+# reader missing while the own file is there: none, every push asks.
 function Get-OwnRepos {
     try {
         if (-not $HookRepo) { return @() }
         $f = Join-Path $HookRepo 'claude-code\lists\settings.user.json'
         if (-not (Test-PathQuiet $f)) { return @() }
         $s = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json
-        $raw = if ($s.env -and (@($s.env.PSObject.Properties.Name) -contains 'METHOD_PUSH_REPOS')) { [string]$s.env.METHOD_PUSH_REPOS } else { '' }
+        $ownValue = $null
+        if (Get-Command Get-OwnEnvValue -ErrorAction SilentlyContinue) { $ownValue = Get-OwnEnvValue $HookRepo 'METHOD_PUSH_REPOS' }
+        elseif (Test-PathQuiet (Join-Path $HookRepo 'local\settings.own.json')) { return @() }
+        $raw = if ($ownValue) { $ownValue.value } elseif ($s.env -and (@($s.env.PSObject.Properties.Name) -contains 'METHOD_PUSH_REPOS')) { [string]$s.env.METHOD_PUSH_REPOS } else { '' }
         $v = $raw.Replace('<METHOD>', $HookRepo.Replace('\', '/'))
         return @($v -split ';' | Where-Object { $_.Trim() } | ForEach-Object { Resolve-RealPath (ConvertTo-WinPath $_.Trim()) })
     } catch { return @() }

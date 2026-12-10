@@ -5,7 +5,7 @@
 This part is validated two ways:
 
 - **By the gate**: the install's cases (`claude-code/install/test_install.ps1`), each in a folder made for it under `target/`, never in a user's profile. Promise by promise, it is in the table at the end.
-- **By hand**: the steps below, in a terminal at the repository root. H-1 to H-5 install into a sample user folder, the one someone else would have, the same at each run; they never touch your settings. H-6 alone is the real install.
+- **By hand**: the steps below, in a terminal at the repository root. H-1 to H-5 and H-7 install into a sample user folder, the one someone else would have, the same at each run; they never touch your settings, nor your own rules. H-6 alone is the real install.
 
 ## Before you start
 
@@ -62,6 +62,19 @@ This part is validated two ways:
   2. Read the last line.
      - See: `installed ->` with your `settings.json` and the folder of this clone.
 
+## Rules of your own
+
+- [ ] **H-7** Rules a machine already has are adopted, then installed with the lists.
+  It proves C-4.13 and C-4.15: the rules someone keeps are named, kept in a file of their own that git never tracks, and land in the settings beside the lists'.
+  1. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/install/walk_sample.ps1`.
+     - See: the path of the sample, the folder `target/install-walk`.
+  2. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/install/sync-claude.ps1 -To target/install-walk -Own target/install-walk/settings.own.json -Adopt`.
+     - See: `adopted -> allow: Bash(npm test *)`, `adopted -> allow: Bash(make *)`, `adopted -> deny: Read(./private/**)`, a line `not adopted` for `defaultMode`, and the last line `adopted ->` with `settings.own.json`, `(3 entries)` and `no settings changed`.
+  3. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/install/sync-claude.ps1 -To target/install-walk -Own target/install-walk/settings.own.json -Replace`.
+     - See: `own -> allow: Bash(npm test *)`, `own -> allow: Bash(make *)`, `own -> deny: Read(./private/**)`, then the last line `installed ->`.
+  4. Open `target/install-walk/settings.json` as text.
+     - See: at the end of the `allow` list, after the lists' own rules, `Bash(npm test *)` and `Bash(make *)`; at the end of the `deny` list, `Read(./private/**)`.
+
 ## For the gate: one row a promise
 
 For the gate, which checks that each promise of the contract has one row here and that each step named exists, and for the agent; nothing here is yours to read. The steps above follow what you run; this table follows the contract.
@@ -79,6 +92,9 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.10 | 7 cases · writes (the sample the same files and bytes at two runs, its last line the folder; its settings hold the two allow rules, the deny rule, the hook, model, theme, one env name, `disableAllHooks` true and a default mode; the install finds it someone's own, the switch and the default mode named, the command of their own kept and the pointer of ours removed; its folder a junction to another: refused, nothing removed there) | every step but H-6 |
 | C-4.11 | 7 cases · writes (on a project the new project's command made, in a folder with a space: one line a file written, `CLAUDE.md` two lines pointing at `AGENTS.md`, the edit guard wired before an edit and after it, the guard and the feedback reader the same bytes as this repository's, the worktrees' line added to the project's ignore file; the preview writes nothing; a folder with no table refused, nothing written) | — |
 | C-4.12 | 2 cases · writes (a second run keeps each file, names it and changes no byte; a `CLAUDE.md` of the project's own kept to the byte and named, the other files written) | — |
+| C-4.13 | 13 cases · writes (no own file: one line says so, the settings the lists alone to the byte; an own file: the preview writes nothing, names each entry carried, a long one cut at eighty characters, and each thing left out with why: a rule the lists hold, a rule twice, its hooks, its auto mode, another key, another permissions entry; installed with the lint green on the whole: his rules after the lists' own in his order, none twice, a placeholder written, his ask and deny rules last, his env values, the three names his, no hook, auto mode sentence or other key of his; a file that does not parse: one line naming it, nothing installed; the walk's adopted rules installed and in the settings) | H-7 |
+| C-4.14 | 2 cases · refused (a rule of his the lint refuses: the finding names it as his, nothing installed; the same after an adopt, the settings unchanged) | — |
+| C-4.15 | 9 cases · writes (the preview names each entry it would adopt, the one the lint would refuse named so, a non-text entry and another permissions entry named as not adopted, nothing written; the run writes each entry into the own file, the settings unchanged, the last line naming the file, the count and the lint's refusal; a second run adopts nothing twice, the file the same bytes; the file one entry a line, a refused one removable by hand, then installed; the walk's sample adopted into the file given, the clone's `local/` untouched) | H-7 |
 
 ## Run log
 

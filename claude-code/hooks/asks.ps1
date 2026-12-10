@@ -17,6 +17,8 @@
     repository an allow rule of the lists lets run for that tool (the rule's text read in the prefix
     form, `<METHOD>` expanded, slashes and capitals made one; no ask or deny rule hit), the two files
     the same bytes; `docs` (C-5.10), a WebFetch whose whole host is one of `env.METHOD_DOC_HOSTS`.
+    The data folders and the documentation hosts are read from the owner's own file (local/settings.own.json)
+    when it names them, else from the lists (C-5.14; data_folders.ps1's Get-OwnEnvValue).
     PostToolUse (-Grant): the call ran; if its text is the pending one, the owner said yes: the grant
     is written for the kind (logged `yes`).
     A script is named in its kind by its path from the repository's root (`PowerShell powershell
@@ -25,7 +27,8 @@
     Never granted, prompted every time (logged `never`): a download or an install, an interpreter,
     a force push in any spelling, a git call given a configuration (-c), a history rewrite, a
     recursive delete, a key file, a program that runs its next words as a command (cmd /c,
-    powershell -Command, bash -c, env, xargs, nohup), grant.ps1 itself (the list `$never`, and the
+    powershell -Command, bash -c, env, xargs, nohup), grant.ps1 itself, the owner's own rules
+    (local/settings.own.json, C-4.11: they change what the hooks let through) (the list `$never`, and the
     shell hook's reader Get-NeverReason, one_command.ps1 -Lib beside this hook, which knows each
     however it is written; that reader missing, every prompt is a never), and anything naming a data folder: the
     folders `env.METHOD_DATA_FOLDERS` of the repository's lists names (`;` between them, `<METHOD>`
@@ -59,7 +62,7 @@ $ErrorActionPreference = 'Stop'
 $repo = $null
 try { . (Join-Path $PSScriptRoot 'repo_root.ps1'); $repo = Get-HookRepo $PSScriptRoot } catch { $repo = $null }
 if (-not $repo) { exit 0 }
-$never = '(cargo (add|install|update)|npm (install|i)\b|npx|curl|wget|rustup|winget|choco|\bpip\b|python|\bnode\b|\bperl\b|Invoke-WebRequest|\biwr\b|Invoke-RestMethod|\birm\b|push.*(--force|\s-[A-Za-z]*f[A-Za-z]*\b|\s\+\S|--mirror|--delete|\s:\S)|(?-i:\bgit\b.*\s-c\s)|reset --hard|git clean|git rebase|filter-(branch|repo)|rm -r|Remove-Item.*-Recurse|Format-Volume|anthropic_key|mail_token|config[\\/]token|\.ssh|\.pem)'
+$never = '(cargo (add|install|update)|npm (install|i)\b|npx|curl|wget|rustup|winget|choco|\bpip\b|python|\bnode\b|\bperl\b|Invoke-WebRequest|\biwr\b|Invoke-RestMethod|\birm\b|push.*(--force|\s-[A-Za-z]*f[A-Za-z]*\b|\s\+\S|--mirror|--delete|\s:\S)|(?-i:\bgit\b.*\s-c\s)|reset --hard|git clean|git rebase|filter-(branch|repo)|rm -r|Remove-Item.*-Recurse|Format-Volume|anthropic_key|mail_token|config[\\/]token|\.ssh|\.pem|settings\.own\.json)'
 # The data folders, from the lists; $null when the value is absent (the safe side: nothing is granted).
 $dataFolders = $null
 try { . (Join-Path $PSScriptRoot 'data_folders.ps1'); $dataFolders = Get-DataFolders $repo } catch { $dataFolders = $null }
@@ -317,16 +320,24 @@ function Test-WorktreeCopy([string]$tool, [string]$cmd, [string]$cwd) {
 
 # -- C-5.10: the documentation hosts ----------------------------------------------------------
 # env.METHOD_DOC_HOSTS of the repository's lists,
-# `;` between them, lower case; read as the data folders' value is read. Absent, empty or unreadable: no host.
+# `;` between them, lower case; read as the data folders' value is read: the owner's own file
+# (local/settings.own.json, Get-OwnEnvValue of data_folders.ps1) naming it, its value in place of the lists'; that
+# reader missing while the own file is there: no host. Absent, empty or unreadable: no host.
 function Get-DocHosts([string]$r) {
     try {
         $f = Join-Path $r 'claude-code\lists\settings.user.json'
         if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return @() }
         $s = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json
-        if (-not $s.env) { return @() }
-        $names = @($s.env.PSObject.Properties.Name)
-        if ($names -contains 'METHOD_DOC_HOSTS') { $v = [string]$s.env.METHOD_DOC_HOSTS }
-        else { return @() }
+        $ownValue = $null
+        if (Get-Command Get-OwnEnvValue -ErrorAction SilentlyContinue) { $ownValue = Get-OwnEnvValue $r 'METHOD_DOC_HOSTS' }
+        elseif (Test-Path -LiteralPath (Join-Path $r 'local\settings.own.json')) { return @() }
+        if ($ownValue) { $v = $ownValue.value }
+        else {
+            if (-not $s.env) { return @() }
+            $names = @($s.env.PSObject.Properties.Name)
+            if ($names -contains 'METHOD_DOC_HOSTS') { $v = [string]$s.env.METHOD_DOC_HOSTS }
+            else { return @() }
+        }
         return @(($v -split ';') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
     } catch { return @() }
 }

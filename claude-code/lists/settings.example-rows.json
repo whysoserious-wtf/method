@@ -1,5 +1,5 @@
 {
-  "about": "Rows claude-code/lists/settings.user.json leaves out because they name one person's own projects. Copy each row you need into the list or the env value it names, in claude-code/lists/settings.user.json, with your own names in place of the angle brackets; then run claude-code/install/sync-claude.ps1 (its lint runs first). JSON has no comments: the line under each row says what to adapt.",
+  "about": "Rows claude-code/lists/settings.user.json leaves out because they name one person's own projects. Copy each row you need into the list or the env value it names, in your own file local/settings.own.json (which git never tracks; claude-code/install/sync-claude.ps1 -Adopt makes it from the settings you have), with your own names in place of the angle brackets; then run claude-code/install/sync-claude.ps1 (its lint runs first, on the lists with your file merged). The own file holds only permissions.allow, ask, deny and env. JSON has no comments: the line under each row says what to adapt.",
   "rows": [
     {
       "list": "permissions.allow",
@@ -9,12 +9,12 @@
     {
       "list": "env.METHOD_PUSH_REPOS",
       "row": "<METHOD>;C:/software/<your-repo>",
-      "adapt": "the repositories whose plain push the shell hook lets through, separated by ;, <METHOD> your clone; every other push asks"
+      "adapt": "the repositories whose plain push the shell hook lets through, separated by ;, <METHOD> your clone; your value takes the place of the lists'; every other push asks"
     },
     {
       "list": "env.METHOD_DATA_FOLDERS",
       "row": "C:/software/<data>",
-      "adapt": "the folders that hold your own data (not code), separated by ;; a call naming one is never granted; name each in autoMode.hard_deny too (the row below), the lint checks it; empty, none"
+      "adapt": "the folders that hold your own data (not code), separated by ;; a call naming one is never granted; name each in permissions.deny too (the Edit row of the data folder below), the lint checks it; empty, none"
     },
     {
       "list": "permissions.ask",
@@ -27,9 +27,14 @@
       "adapt": "a key or token file of your app that no agent may read; one row per file"
     },
     {
-      "list": "autoMode.hard_deny",
-      "row": "Writing, moving or deleting anything under the data folder C:/software/<data> from an agent",
-      "adapt": "a folder that holds your own data (not code): name each one, the agent never writes there"
+      "list": "permissions.deny",
+      "row": "Edit(C:/software/<data>/**)",
+      "adapt": "a folder that holds your own data (not code): one row per folder, so the lint finds it named in deny; the agent never edits there"
+    },
+    {
+      "list": "env.METHOD_DOC_HOSTS",
+      "row": "docs.example.com;learn.example.org",
+      "adapt": "the documentation hosts whose pages a read of the web may open without a prompt, separated by ;, each a whole host; empty or absent, none"
     }
   ]
 }

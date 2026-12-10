@@ -13,6 +13,9 @@
                            model, theme, an env with one name of theirs, disableAllHooks true, permissions.defaultMode
       commands/notes.md    a command of their own under a skill's name
       commands/disk.md     an old pointer command of ours, in the exact form an earlier install wrote
+    and no settings.own.json: the step on rules of one's own (H-7) adopts the sample's rules into
+    target/install-walk/settings.own.json (sync-claude.ps1 -Own), so the clone's own file is never written; an
+    earlier walk's goes with the rest at each run.
     Its last line is the folder's path.
 
 .NOTES

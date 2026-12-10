@@ -18,6 +18,11 @@
          ours under the skills' names (home f); a folder of their own under a skill's name (home g); a failure
          forced after the first write, after some, after the last (-FailAfter), and in an empty folder (home h,
          home h2); the preview (home i); a file an earlier install wrote (home j); each compared to the byte
+      5b. the owner's own rules, local/settings.own.json of the second copy (home-o, home-p): none, one line and the
+         lists alone to the byte; an own file previewed, installed, refused by the lint as his, not parsing;
+         -Adopt from someone's settings, previewed, run, run again, then installed once mended; the walk's sample
+         adopted into the file -Own names and installed with it. Run from this repository, every install is given
+         an own file that is never there (-Own), so a clone's own rules never change a case
       6. add-to-project.ps1 on projects start/new-project.ps1 makes (project k, l, m): the files written and
          wired, a second run keeping each, a CLAUDE.md of the project's own kept, the preview; a folder that is
          no project refused
@@ -77,6 +82,9 @@ function Case([string] $name, [bool] $ok) {
 }
 function Install([string] $from, [string] $to, [string[]] $more = @()) {
     $ErrorActionPreference = 'Continue'
+    # Run from this repository, the install is given an own file that is never there, so the owner's own rules
+    # (this clone's local/settings.own.json) never change a case; a copy reads its own empty local/.
+    if ($from -eq $repo -and $more -notcontains '-Own') { $more = @($more) + @('-Own', (Join-Path $base 'no-own\settings.own.json')) }
     $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $from 'claude-code\install\sync-claude.ps1') -To $to @more 2>&1
     return [pscustomobject] @{ code = $LASTEXITCODE; lines = @($out | ForEach-Object { "$_" }) }
 }
@@ -413,6 +421,127 @@ try { $sJ = [IO.File]::ReadAllText((Join-Path $homeJ 'settings.json')) | Convert
 Case 'a file of ours: installed with no question' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and -not (Has $r 'the settings file is someone'))
 Case 'a file of ours: no first copy, the old one in .bak' (-not (Test-Path -LiteralPath (Join-Path $homeJ 'settings.json.before-method')) -and (Hash (Join-Path $homeJ 'settings.json.bak')) -eq $oldHash)
 Case 'a file of ours: the lists'' values in place of the old values' ($sJ -and ([string] $sJ.env.METHOD_PUSH_REPOS).StartsWith($fwdRepo) -and ([string] $sJ.env.METHOD_DATA_FOLDERS) -ceq $listsData)
+
+# --- The owner's own rules: local/settings.own.json of the second copy (under target/), merged before the lint ---
+. (Join-Path $repo 'claude-code\lists\placeholder.ps1')
+$tRepo = Resolve-RealPath $twins
+$ownFile = Join-Path $tRepo 'local\settings.own.json'
+$homeO = Join-Path $base 'home-o'
+# No own file: one line says so, and the settings written are the lists with their placeholders written, to the byte.
+$r = Install $twins $homeO
+$alone = Expand-ListsJson ([IO.File]::ReadAllText($tLists)) $tRepo (Join-Path $homeO 'skills')
+Show 'own, none' $r 'own:'
+Case 'own, none: one line says there is none' (Has $r ('own: none, no file ' + $ownFile))
+Case 'own, none: installed, the settings the lists alone to the byte' ($r.code -eq 0 -and (Test-Path -LiteralPath (Join-Path $homeO 'settings.json')) -and [IO.File]::ReadAllText((Join-Path $homeO 'settings.json')) -ceq $alone)
+# An own file: rules carried after the lists' own, one never twice, a placeholder written, his values of the
+# three names in place of the lists', every key it does not read named and left out.
+$walkRule = 'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/install/walk_sample.ps1 *)'
+$ownJson = @"
+{
+  "permissions": {
+    "allow": [ "Bash(make *)", "Glob", "Bash(make *)", "$walkRule" ],
+    "ask": [ "Bash(terraform *)", "PowerShell(terraform *)" ],
+    "deny": [ "Read(C:/x/own-data/**)" ],
+    "defaultMode": "plan"
+  },
+  "env": { "OWN_TOOL": "on", "METHOD_PUSH_REPOS": "<METHOD>;C:/x/other-repo", "METHOD_DATA_FOLDERS": "C:/x/own-data" },
+  "hooks": { "PreToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command", "command": "echo his" } ] } ] },
+  "autoMode": { "allow": [ "anything at all" ] },
+  "model": "opus"
+}
+"@
+[IO.File]::WriteAllText($ownFile, $ownJson, $enc)
+$walkWritten = Expand-ListsLine $walkRule $tRepo (Join-Path $homeO 'skills') -Shell
+$before = Snapshot $homeO
+$r = Install $twins $homeO @('-Preview')
+Show 'own, the preview' $r 'own'
+Case 'own, the preview: nothing written' ($r.code -eq 0 -and (Snapshot $homeO) -eq $before)
+Case 'own, the preview: each entry carried named' ((Has $r 'own -> allow: Bash(make *)') -and (Has $r 'own -> ask: Bash(terraform *)') -and (Has $r 'own -> ask: PowerShell(terraform *)') -and (Has $r 'own -> deny: Read(C:/x/own-data/**)') -and (Has $r 'own -> env: OWN_TOOL = on') -and (Has $r 'own -> env: METHOD_PUSH_REPOS = ') -and (Has $r 'own -> env: METHOD_DATA_FOLDERS = C:/x/own-data'))
+$longLine = @($r.lines | Where-Object { $_.StartsWith('own -> allow: PowerShell(') })
+Case 'own, the preview: a long entry cut at eighty characters' ($longLine.Count -eq 1 -and $longLine[0].Length -eq ('own -> '.Length + 80) -and $longLine[0].EndsWith('...'))
+Case 'own, the preview: what is left out named with why' ((Has $r 'own, left out -> allow: Glob: the lists hold it already') -and (Has $r 'own, left out -> allow: Bash(make *): twice in the own file, carried once') -and (Has $r 'own, left out -> hooks: ') -and (Has $r 'own, left out -> autoMode: ') -and (Has $r 'own, left out -> model: ') -and (Has $r 'own, left out -> permissions.defaultMode: '))
+$r = Install $twins $homeO
+$sO = $null
+try { $sO = [IO.File]::ReadAllText((Join-Path $homeO 'settings.json')) | ConvertFrom-Json } catch { }
+$lO = [IO.File]::ReadAllText($tLists) | ConvertFrom-Json
+$allowO = @($sO.permissions.allow)
+$nAllow = @($lO.permissions.allow).Count
+Case 'own, installed: the lint green on the whole, the last line installed' ($r.code -eq 0 -and (Has $r 'settings: ') -and (Last $r).StartsWith('installed -> '))
+Case 'own, installed: his rules after the lists'' own, in his order, one never twice, the placeholder written' ($sO -and $allowO.Count -eq $nAllow + 2 -and $allowO[$nAllow] -ceq 'Bash(make *)' -and $allowO[$nAllow + 1] -ceq $walkWritten -and @($allowO | Where-Object { $_ -ceq 'Glob' }).Count -eq 1)
+Case 'own, installed: his ask and deny rules last in their lists' ($sO -and @($sO.permissions.ask)[-2] -ceq 'Bash(terraform *)' -and @($sO.permissions.ask)[-1] -ceq 'PowerShell(terraform *)' -and @($sO.permissions.deny)[-1] -ceq 'Read(C:/x/own-data/**)')
+Case 'own, installed: his env values, the three names his in place of the lists''' ($sO -and $sO.env.OWN_TOOL -ceq 'on' -and $sO.env.METHOD_PUSH_REPOS -ceq ($tRepo.Replace('\', '/') + ';C:/x/other-repo') -and $sO.env.METHOD_DATA_FOLDERS -ceq 'C:/x/own-data')
+Case 'own, installed: no hook, no auto mode sentence, no other key of his' ($sO -and -not (@($sO.hooks.PreToolUse | ForEach-Object { $_.hooks } | ForEach-Object { $_.command }) -contains 'echo his') -and -not (@($sO.autoMode.allow) -contains 'anything at all') -and -not ($sO.PSObject.Properties.Name -contains 'model') -and $sO.permissions.defaultMode -ceq $lO.permissions.defaultMode)
+# A rule of his the lint refuses: named as his, nothing installed.
+$beforeO = Snapshot $homeO
+[IO.File]::WriteAllText($ownFile, '{ "permissions": { "allow": [ "Bash(python *)" ] } }', $enc)
+$r = Install $twins $homeO
+Show 'own, refused by the lint' $r 'allow: Bash(python *)'
+Case 'own, a rule the lint refuses: named as his, nothing installed' ($r.code -ne 0 -and (Has $r 'allow: Bash(python *) opens') -and @($r.lines | Where-Object { $_.StartsWith('allow: Bash(python *) opens') -and $_.EndsWith('(a rule of the owner''s own, local/settings.own.json)') }).Count -eq 1 -and (Last $r).StartsWith('nothing changed: ') -and (Snapshot $homeO) -eq $beforeO)
+# A file that does not parse: one line naming it, nothing installed.
+[IO.File]::WriteAllText($ownFile, '{ "permissions": ', $enc)
+$r = Install $twins $homeO
+Show 'own, not JSON' $r 'own:'
+Case 'own, a file that does not parse: one line naming it, nothing installed' ($r.code -ne 0 -and @($r.lines | Where-Object { $_.StartsWith('own: ' + $ownFile + ' is not valid JSON') }).Count -eq 1 -and (Last $r).StartsWith('nothing changed: ') -and -not (Has $r 'settings: ') -and (Snapshot $homeO) -eq $beforeO)
+Remove-Item -LiteralPath $ownFile -Force
+
+# Adopting what a machine has: someone's own settings; the preview names and writes nothing; the run writes the own
+# file and changes no settings; a second run adopts nothing twice; an entry the lint refuses adopted, named so.
+$homeP = Join-Path $base 'home-p'
+New-Item -ItemType Directory -Force -Path $homeP | Out-Null
+$foundP = @"
+{
+  "env": { "METHOD_PUSH_REPOS": "$($tRepo.Replace('\', '/'));C:/x/pushed-repo", "OTHER": "1" },
+  "permissions": {
+    "allow": [ "Glob", "Bash(make *)", "Bash(python *)", 7 ],
+    "deny": [ "Read(C:/x/secret/**)" ],
+    "defaultMode": "plan"
+  }
+}
+"@
+[IO.File]::WriteAllText((Join-Path $homeP 'settings.json'), $foundP, $enc)
+$hashP = Hash (Join-Path $homeP 'settings.json')
+$beforeP = Snapshot $homeP
+$r = Install $twins $homeP @('-Adopt', '-Preview')
+Show 'adopt, the preview' $r 'would adopt'
+Case 'adopt, the preview: each entry it would adopt named, the one the lint refuses named so' ((Has $r 'would adopt -> allow: Bash(make *)') -and (Has $r 'would adopt -> deny: Read(C:/x/secret/**)') -and (Has $r ('would adopt -> env: METHOD_PUSH_REPOS = ' + $tRepo.Replace('\', '/') + ';C:/x/pushed-repo')) -and @($r.lines | Where-Object { $_.StartsWith('would adopt -> allow: Bash(python *) (the lint would refuse it: allow: Bash(python *) opens') }).Count -eq 1 -and -not (Has $r 'would adopt -> allow: Glob'))
+Case 'adopt, the preview: what it does not take named' ((Has $r '  not adopted, not a text -> allow: 7') -and (Has $r '  not adopted, a permissions entry the own file does not hold -> defaultMode: "plan"'))
+Case 'adopt, the preview: nothing written' ($r.code -eq 0 -and -not (Test-Path -LiteralPath $ownFile) -and (Snapshot $homeP) -eq $beforeP -and (Last $r).StartsWith('nothing changed (preview)'))
+$r = Install $twins $homeP @('-Adopt')
+Show 'adopt' $r 'adopted'
+$oP = $null
+try { $oP = [IO.File]::ReadAllText($ownFile) | ConvertFrom-Json } catch { }
+Case 'adopt: the own file written with each entry, the settings unchanged' ($r.code -eq 0 -and $oP -and (@($oP.permissions.allow) -join '|') -ceq 'Bash(make *)|Bash(python *)' -and (@($oP.permissions.deny) -join '|') -ceq 'Read(C:/x/secret/**)' -and $oP.env.METHOD_PUSH_REPOS -ceq ($tRepo.Replace('\', '/') + ';C:/x/pushed-repo') -and -not ($oP.env.PSObject.Properties.Name -contains 'OTHER') -and (Hash (Join-Path $homeP 'settings.json')) -eq $hashP -and (Snapshot $homeP) -eq $beforeP)
+Case 'adopt: the last line names the file, the count, the lint''s refusal' ((Last $r).StartsWith(('adopted -> {0} (4 entries); no settings changed' -f $ownFile)) -and (Last $r).Contains('the lint refuses some of it'))
+$ownBytes = Hash $ownFile
+$r = Install $twins $homeP @('-Adopt')
+Case 'adopt, again: nothing twice, the own file the same bytes' ($r.code -eq 0 -and (Last $r).StartsWith('nothing adopted: ') -and (Last $r).Contains('(4 already in the own file)') -and (Hash $ownFile) -eq $ownBytes)
+# The install then holds his rules to the lint: the refused one named as his, nothing installed; mended, installed.
+$r = Install $twins $homeP @('-Replace')
+Case 'adopt, then the install: the rule the lint refuses named as his, nothing installed' ($r.code -ne 0 -and @($r.lines | Where-Object { $_.StartsWith('allow: Bash(python *) opens') -and $_.EndsWith('(a rule of the owner''s own, local/settings.own.json)') }).Count -eq 1 -and (Hash (Join-Path $homeP 'settings.json')) -eq $hashP)
+$adoptedText = if (Test-Path -LiteralPath $ownFile) { [IO.File]::ReadAllText($ownFile) } else { '{}' }
+$mended = $adoptedText.Replace(",`r`n      `"Bash(python *)`"", '')
+$mendedObj = $null
+try { $mendedObj = $mended | ConvertFrom-Json } catch { }
+Case 'adopt: the own file one entry a line, the refused one removable by hand' ($mended -cne $adoptedText -and $null -ne $mendedObj)
+[IO.File]::WriteAllText($ownFile, $mended, $enc)
+$r = Install $twins $homeP @('-Replace')
+$sP = $null
+try { $sP = [IO.File]::ReadAllText((Join-Path $homeP 'settings.json')) | ConvertFrom-Json } catch { }
+Case 'adopt, mended, then the install: his rules in the settings written, none named as not carried' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and $sP -and @($sP.permissions.allow)[-1] -ceq 'Bash(make *)' -and @($sP.permissions.deny)[-1] -ceq 'Read(C:/x/secret/**)' -and -not (Has $r '  not carried, a rule of its own -> allow: Bash(make *)') -and -not (Has $r '  not carried, a rule of its own -> deny: Read(C:/x/secret/**)'))
+if (Test-Path -LiteralPath $ownFile) { Remove-Item -LiteralPath $ownFile -Force }
+
+# The walk's step on rules of one's own: the sample's rules adopted into an own file inside the sample (-Own), then
+# installed with them; the clone's local/ never written.
+$r = Walk-Sample
+$walkOwn = Join-Path $walkDir 'settings.own.json'
+$r = Install $copy $walkDir @('-Own', $walkOwn, '-Adopt')
+Show 'the walk, adopt' $r 'adopted'
+Case 'the walk, adopt: the sample''s three rules adopted into the file given, the clone''s local/ untouched' ($r.code -eq 0 -and (Has $r 'adopted -> allow: Bash(npm test *)') -and (Has $r 'adopted -> allow: Bash(make *)') -and (Has $r 'adopted -> deny: Read(./private/**)') -and (Last $r).StartsWith(('adopted -> {0} (3 entries)' -f $walkOwn)) -and -not (Test-Path -LiteralPath (Join-Path $copy 'local\settings.own.json')))
+$r = Install $copy $walkDir @('-Own', $walkOwn, '-Replace')
+$sW = $null
+try { $sW = [IO.File]::ReadAllText((Join-Path $walkDir 'settings.json')) | ConvertFrom-Json } catch { }
+Case 'the walk, then the install: each rule named, then in the settings written' ($r.code -eq 0 -and (Has $r 'own -> allow: Bash(npm test *)') -and (Last $r).StartsWith('installed -> ') -and $sW -and (@($sW.permissions.allow) -contains 'Bash(npm test *)') -and (@($sW.permissions.allow) -contains 'Bash(make *)') -and (@($sW.permissions.deny) -contains 'Read(./private/**)'))
+$r = Walk-Sample
 
 # Claude Code added to a project of the method (add-to-project.ps1): a project made by start/new-project.ps1 in a
 # folder whose name holds a space, then the step run on it, again, on a project holding a CLAUDE.md of its own, as a

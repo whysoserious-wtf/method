@@ -13,14 +13,16 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 - **the placeholders**: `<METHOD>` and `<USER_SKILLS>`, the clone's folder and the user skills folder, written by the install.
 - **the everyday calls**: the calls of a normal session, each with the verdict it must get: `allow`, `ask` or `refuse`.
 - **the lint**: `check-settings.ps1`, which reads the lists as the install writes them and prints one line a finding.
+- **the own file**: `settings.own.json` in the clone's `local/`, the owner's own rules and values, which git never tracks; the install merges it into the lists before the lint (`own.ps1`).
 
 ## The folder layout
 
 ```text
 lists/
 ├── settings.user.json          the lists: env, autoMode, hooks, then permissions allow, ask, deny
-├── settings.example-rows.json  the rows a user adapts to their own projects, each with what to adapt
+├── settings.example-rows.json  the rows a user adapts to their own projects, for their own file, each with what to adapt
 ├── placeholder.ps1             writes the placeholders as the install does; dot-sourced
+├── own.ps1                     reads the own file and merges it into the lists, as the install and the lint do; dot-sourced
 ├── everyday_calls.txt          the calls of a normal session, one a line with its verdict
 ├── check-settings.ps1          the lint
 ├── walk_sample.ps1             makes target/lists-walk/, the copies the by-hand walk lints
@@ -35,7 +37,7 @@ a tool call ─▶ the shell hook ─▶ deny ─▶ ask ─▶ allow ─▶ no 
                     refused       refused  a prompt  runs     runs · a prompt · refused
 ```
 
-1. **settings.user.json ─▶ check-settings.ps1**: the placeholders written for the folders given, then every check on the file as it would land: the JSON, the twins, the hooks wired, the never-kinds and the data folders, the install and the grant asked, the prefix form, the scripts on disk, no wide door, no install allowed, the layer's rows, the everyday calls.
+1. **settings.user.json ─▶ check-settings.ps1**: the placeholders written for the folders given, the own file merged when the install gives it (`-OwnText`, or `-Own <file>` by hand), then every check on the file as it would land: the JSON, the twins, the hooks wired, the never-kinds and the data folders, the install and the grant asked, the prefix form, the scripts on disk, no wide door, no install allowed, the layer's rows, the everyday calls; last, nothing of `local/` tracked by git but its README and the logs' placeholder. A finding on a rule of the owner's own says it is his.
 2. **green ─▶ the install**: a finding installs nothing (`claude-code/install`).
 3. **a tool call ─▶ the shell hook**: it runs before the lists; its refusal blocks whatever they allow, and git is its to judge, never a rule's.
 4. **deny ─▶ ask ─▶ allow**: Claude Code reads the lists in that order and the first that matches decides, whatever its specificity; a hook never loosens a deny or an ask.
@@ -43,8 +45,8 @@ a tool call ─▶ the shell hook ─▶ deny ─▶ ask ─▶ allow ─▶ no 
 
 ## The API
 
-- **the owner**: edits `settings.user.json`, never the installed copy, then runs the install; a repository's own rules go in its own `.claude/settings.json`.
-- **the install**: `check-settings.ps1 -Folder <the clone> -Skills <the user skills folder>`, `placeholder.ps1` (`Expand-ListsJson`).
+- **the owner**: edits `settings.user.json` for what every clone carries, and his own `settings.own.json` under `local/` for what is his (the rows of `settings.example-rows.json` adapted there), never the installed copy, then runs the install; a repository's own rules go in its own `.claude/settings.json`.
+- **the install**: `check-settings.ps1 -Folder <the clone> -Skills <the user skills folder> [-OwnText <the own file's text>]`, `placeholder.ps1` (`Expand-ListsJson`), `own.ps1` (`Read-OwnSettings`, `Get-OwnEntries`, `Merge-OwnSettings`, `Add-OwnEntries`).
 - **the gate**: `check-settings.ps1`, `test_settings.ps1`.
 - **the hooks**: the `env` values and the allow rules, read by `data_folders.ps1`.
 - **the skill /asks**: proposes the rules, applied on the owner's word.
@@ -67,4 +69,7 @@ The choices of this build, for whoever works on the code. The contract does not 
 - an everyday call's line: `verdict | tool | folder | the call`
 - the walk's copies: `green` as it is, `not-json` with a comma right after the first `{`, `one-shell` with `PowerShell(node *)` taken out, `wide-rule` with `Bash(npm run *)` first in the allow list
 - the layer's own rows of this repository's table: `hooks`, `lists` and `table`, each `edits: ask`
-- this file keeps the generic rows only; the rows naming one person's projects, data folders and key files are in `settings.example-rows.json`
+- this file keeps the generic rows only; the rows naming one person's projects, data folders and key files are in `settings.example-rows.json`, to adapt in the own file
+- the own file in the lint: given, the shell hook's push repositories, data folders and documentation hosts read from it as the hooks will; not given, from the lists alone, the machine's own file never read, so the gate's lint is the same on every machine
+- a finding on the owner's rule: the line ends with `(a rule of the owner's own, local/settings.own.json)`; an everyday call his rule moved names the rule
+- nothing of `local/` tracked: `git ls-files -- local` in the lint's repository; git missing, or no repository: nothing to check

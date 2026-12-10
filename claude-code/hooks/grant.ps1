@@ -18,7 +18,7 @@
     exits 1, granting nothing. Refused, one line each, never written: a kind whose call deletes, moves
     or renames a file, or runs the disk skill's prune.ps1 (C-5.13, Get-OnceReason of the same reader); a never-kind (the list
     `$never` of asks.ps1, read from that file, and a kind naming a data folder of the lists'
-    `env.METHOD_DATA_FOLDERS`, data_folders.ps1 beside it; the value absent: nothing granted, one
+    `env.METHOD_DATA_FOLDERS`, the owner's own file's value first (C-5.14), data_folders.ps1 beside it; the value absent: nothing granted, one
     line, exit 1), WebFetch, and an edit kind (Edit, Write, MultiEdit,
     NotebookEdit) of a row whose `edits` is `locked`, or of a repository whose table is
     not found (the repository is looked for by its name beside this one, or as a worktree of

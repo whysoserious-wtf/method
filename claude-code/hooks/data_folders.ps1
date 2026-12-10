@@ -9,8 +9,9 @@
 
 .DESCRIPTION
     The data folders are `env.METHOD_DATA_FOLDERS` of the repository's claude-code/lists/settings.user.json:
-    folders separated by `;`, `<METHOD>` read as the repository's folder. A data folder holds the owner's own data,
-    not code: a call naming one is never granted and prompts every time.
+    folders separated by `;`, `<METHOD>` read as the repository's folder; the owner's own file
+    (local/settings.own.json, Get-OwnEnvValue) naming METHOD_DATA_FOLDERS, its value in place of the lists'. A data
+    folder holds the owner's own data, not code: a call naming one is never granted and prompts every time.
     Get-DataFolders <repo>: the folders, full paths with backslashes, an empty list when the value is empty;
     $null when the lists are missing or unreadable or the value is absent, so a caller takes the safe side.
     Test-DataFolder <text> <folders>: true when the text names one of the folders, by its path (either slash,
@@ -26,16 +27,50 @@
     Windows PowerShell 5.1. Reads only. The source stays ASCII.
 #>
 
+# -- The owner's own file (hooks CONTRACT C-5.14) ------------------------------------------------------
+# local/settings.own.json of the repository: the owner's own rules, which git never tracks. Where a hook reads
+# METHOD_DATA_FOLDERS, METHOD_PUSH_REPOS or METHOD_DOC_HOSTS, the own file's value comes first when the file names
+# it, else the lists'. Get-OwnEnvValue <repo> <name>: { value } when the file is there, reads as JSON and holds
+# that name with a text; $null otherwise (no file, a file that cannot be read, the name absent), so the caller
+# reads the lists as before. Get-OwnRuleWords <repo>: the words its allow rules name (Get-RuleWords below); an
+# empty list with no own file, $null when it cannot be read.
+function Get-OwnEnvValue([string] $Repo, [string] $Name) {
+    try {
+        if (-not $Repo) { return $null }
+        $f = Join-Path $Repo 'local\settings.own.json'
+        if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return $null }
+        $s = [IO.File]::ReadAllText($f).TrimStart([char] 0xFEFF) | ConvertFrom-Json
+        if ($s -isnot [System.Management.Automation.PSCustomObject]) { return $null }
+        if ($s.env -isnot [System.Management.Automation.PSCustomObject]) { return $null }
+        $p = $s.env.PSObject.Properties[$Name]
+        if (-not $p -or $p.Value -isnot [string]) { return $null }
+        return [pscustomobject] @{ value = [string] $p.Value }
+    } catch { return $null }
+}
+function Get-OwnRuleWords([string] $Repo) {
+    if (-not $Repo) { return , @() }
+    $f = Join-Path $Repo 'local\settings.own.json'
+    if (-not (Test-Path -LiteralPath $f)) { return , @() }
+    if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { return $null }
+    $w = Get-RuleWords $f
+    if ($null -eq $w) { return $null }
+    return , $w
+}
+
 function Get-DataFolders([string] $Repo) {
     try {
         if (-not $Repo) { return $null }
         $f = Join-Path $Repo 'claude-code\lists\settings.user.json'
         if (-not (Test-Path -LiteralPath $f)) { return $null }
         $s = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json
-        if (-not $s.env) { return $null }
-        $names = @($s.env.PSObject.Properties.Name)
-        if ($names -contains 'METHOD_DATA_FOLDERS') { $raw = [string] $s.env.METHOD_DATA_FOLDERS }
-        else { return $null }
+        $own = Get-OwnEnvValue $Repo 'METHOD_DATA_FOLDERS'
+        if ($own) { $raw = $own.value }
+        else {
+            if (-not $s.env) { return $null }
+            $names = @($s.env.PSObject.Properties.Name)
+            if ($names -contains 'METHOD_DATA_FOLDERS') { $raw = [string] $s.env.METHOD_DATA_FOLDERS }
+            else { return $null }
+        }
         $v = $raw.Replace('<METHOD>', $Repo.Replace('\', '/'))
         $out = @()
         foreach ($one in ($v -split ';')) {
@@ -66,7 +101,8 @@ function Test-DataFolder([string] $Text, $Folders) {
 # `permissions.allow`, each word ending with a script's extension, and the rule's program when it is
 # given by its path (its first word holding a slash), its quotes off,
 # `<METHOD>` the repository's folder, `<USER_SKILLS>` the user-level skills folder. The lists read: the
-# repository's claude-code/lists/settings.user.json (the user-level lists the install writes), and the
+# repository's claude-code/lists/settings.user.json (the user-level lists the install writes), the owner's own
+# local/settings.own.json beside them when it is there (unreadable: every script file asked), and the
 # .claude/settings.json and .claude/settings.local.json of every repository above the places given (a
 # folder holding a .git or a status.yaml, the home folder never). An absolute word names that file; a
 # relative one any file whose path ends with it (from the repository's own settings, also the file under
@@ -143,6 +179,10 @@ function Get-ListedScripts([string] $Repo, [string[]] $Places) {
     $words = $null
     if ($user -and (Test-Path -LiteralPath $user -PathType Leaf)) { $words = Get-RuleWords $user }
     if ($null -eq $words) { $listed.ok = $false } else { foreach ($w in $words) { & $add $w '' } }
+    # The owner's own allow rules (local/settings.own.json, which the install merges into the user-level lists):
+    # none, nothing more; a file that cannot be read, the safe side, every script file asked.
+    $ownWords = if ($Repo) { Get-OwnRuleWords $Repo } else { @() }
+    if ($null -eq $ownWords) { $listed.ok = $false } else { foreach ($w in @($ownWords)) { & $add $w '' } }
     # The repositories' own settings, above each place.
     $homeDir = if ($env:USERPROFILE) { $env:USERPROFILE.TrimEnd('\') } else { [Environment]::GetFolderPath('UserProfile') }
     $seen = @{}

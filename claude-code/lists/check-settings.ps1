@@ -30,17 +30,28 @@
     placeholder, that a rule naming a skill's script in the repository's folder has its twin in
     the user-level skills folder and back, and that no script under claude-code/skills/ calls the
     install or the grant (a script there is no prompt's business).
+    Given the owner's own file (-Own, or its text by -OwnText: the install's), the lint reads the lists with
+    his entries merged as the install merges them (claude-code/lists/own.ps1): every check holds on the whole as
+    it will land, and a finding that names a rule of his says it is his; the shell hook's own values (the
+    repositories he may push, his data folders, his documentation hosts) are read from it too. Without it,
+    the lists alone, and the hook's values from the lists. Last, no file under local/ is tracked by git but
+    local/README.md and local/logs/.gitkeep (git not there, or the folder in no repository: nothing to check).
 
 .PARAMETER Folder
     The repository written for <METHOD>. Default: the repository this script sits in, at its real
     place (any junction on its way followed).
 .PARAMETER Skills
     The user-level skills folder written for <USER_SKILLS>. Default: ~/.claude/skills.
+.PARAMETER Own
+    The owner's own file to merge into the lists before the checks. Default: none, the lists alone.
+.PARAMETER OwnText
+    Its text, in place of a file (the install passes the text it read).
 #>
-param([string]$Folder = '', [string]$Skills = '')
+param([string]$Folder = '', [string]$Skills = '', [string]$Own = '', [string]$OwnText = '')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\hooks\repo_root.ps1')
 . (Join-Path $PSScriptRoot 'placeholder.ps1')
+$ownGiven = $PSBoundParameters.ContainsKey('Own') -or $PSBoundParameters.ContainsKey('OwnText')
 # The script sits in claude-code/lists/: the repository is two levels up.
 $repo = Split-Path -Parent (Split-Path -Parent (Resolve-RealPath $PSScriptRoot))
 if (-not $Folder) { $Folder = $repo }
@@ -62,6 +73,28 @@ $raw = Get-Content -LiteralPath $source -Raw -Encoding UTF8
 try { $s = (Expand-ListsJson $raw $Folder $Skills) | ConvertFrom-Json }
 catch { $m = ($_.Exception.Message -split "`r?`n")[0]; if ($m.Length -gt 200) { $m = $m.Substring(0, 200) + $ellipsis }; Write-Output ("settings: not valid JSON: {0}" -f $m); exit 1 }
 $checks++
+
+# The owner's own file, when given, merged as the install merges it (claude-code/lists/own.ps1): every check
+# below reads the whole as it will land, and a finding naming a rule of his says it is his.
+$ownTexts = @()
+$ownEnv = @{}
+$ownMark = ' (a rule of the owner''s own, local/settings.own.json)'
+if ($ownGiven) {
+    . (Join-Path $PSScriptRoot 'own.ps1')
+    $read = if ($PSBoundParameters.ContainsKey('OwnText')) { Read-OwnText $OwnText } else { Read-OwnSettings $Own }
+    if ($read.state -eq 'bad') { Write-Output ('settings: the own file is not valid JSON: {0}' -f $read.why); exit 1 }
+    $checks++
+    if ($read.state -eq 'ok') {
+        $entries = Get-OwnEntries $read.obj
+        try {
+            $merged = Merge-OwnSettings (Expand-ListsJson $raw $Folder $Skills) $entries $Folder $Skills
+            $s = $merged.text | ConvertFrom-Json
+        }
+        catch { Write-Output ('settings: the own file cannot be merged into the lists: {0}' -f (($_.Exception.Message -split "`r?`n")[0])); exit 1 }
+        $ownTexts = @($merged.added | ForEach-Object { [string] $_.text })
+        foreach ($e in @($entries.env)) { if ($OwnEnvNames -ccontains $e.name -and -not $ownEnv.ContainsKey($e.name)) { $ownEnv[$e.name] = [string] $e.value } }
+    }
+}
 
 # No fixed folder: the source names its repository only as <METHOD>, in no spelling of the folder.
 $checks++
@@ -372,6 +405,10 @@ if (-not (Test-Path -LiteralPath $shellHook)) { $findings += ('everyday: {0} not
 elseif (-not (Test-Path -LiteralPath $everyday)) { $findings += ('everyday: {0} not found' -f $everyday) }
 else {
     . $shellHook -Lib
+    # The hook's own values as the hooks will read them: the owner's file given, his values of the three
+    # names; else the lists' (the machine's own file never read here, so the lint is the same on any machine).
+    function Get-OwnEnvValue([string] $Repo, [string] $Name) { if ($ownEnv.ContainsKey($Name)) { return [pscustomobject] @{ value = [string] $ownEnv[$Name] } }; return $null }
+    function Get-OwnRuleWords([string] $Repo) { return , @() }
     $n = 0
     foreach ($line in Get-Content -LiteralPath $everyday -Encoding UTF8) {
         if (-not $line.Trim() -or $line.TrimStart().StartsWith('#')) { continue }
@@ -389,9 +426,50 @@ else {
         elseif ($h.decision -eq 'ask') { $got = 'ask' }
         elseif ($h.decision -eq 'allow') { $got = 'allow' }
         elseif (@($segs | Where-Object { -not (Test-AnyRule $rs.allow $_ $tool) }).Count -eq 0) { $got = 'allow' }
-        if ($got -ne $want) { $findings += ('everyday: wanted {0}, got {1}: {2} {3}' -f $want, $got, $tool, $cmd) }
+        if ($got -ne $want) {
+            # A verdict a rule of the owner's own moved: those of his that match the call named.
+            $his = @($ownTexts | Where-Object { $_ -match ('^{0}\((.*)\)$' -f $tool) } | Where-Object {
+                $rx = ConvertTo-RuleRegex ($_ -replace '^[A-Za-z]+\((.*)\)$', '$1')
+                @($segs | Where-Object { Test-AnyRule @($rx) $_ $tool }).Count -gt 0
+            })
+            $by = ''
+            if ($his.Count) { $by = ' (moved by a rule of the owner''s own, local/settings.own.json: ' + ($his -join ', ') + ')' }
+            elseif ($ownEnv.ContainsKey('METHOD_PUSH_REPOS') -and $cmd -match '\bpush\b') { $by = ' (the owner''s own METHOD_PUSH_REPOS, local/settings.own.json)' }
+            $findings += ('everyday: wanted {0}, got {1}: {2} {3}{4}' -f $want, $got, $tool, $cmd, $by)
+        }
     }
     if ($n -lt 60) { $findings += ('everyday: {0} calls, fewer than the 60 the lint needs' -f $n) }
+}
+
+# No file under local/ is tracked by git but its README and the logs' placeholder: the owner's own rules
+# (local/settings.own.json) never reach a public repository. git not there, or the folder in no repository:
+# nothing to check.
+$checks++
+$tracked = @()
+if (Get-Command git.exe -ErrorAction SilentlyContinue) {
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $listed = @(& git.exe -C $repo ls-files -- local 2>$null | ForEach-Object { "$_" } | Where-Object { $_ })
+        if ($LASTEXITCODE -eq 0) { $tracked = $listed }
+    } catch { $tracked = @() }
+    $ErrorActionPreference = $prevPref
+}
+foreach ($t in $tracked) {
+    $p = $t.Trim('"').Replace('\', '/')
+    if ($p -cne 'local/README.md' -and $p -cne 'local/logs/.gitkeep') { $findings += ('local: git tracks {0}; under local/ git tracks only local/README.md and local/logs/.gitkeep, so the owner''s own rules never reach a public repository: take it out of the index' -f $p) }
+}
+
+# A finding naming a rule of the owner's own says it is his.
+if ($ownTexts.Count -or $ownEnv.Count) {
+    $findings = @($findings | ForEach-Object {
+        $line = [string] $_
+        $hit = @($ownTexts | Where-Object { [regex]::IsMatch($line, '(^|\s)' + [regex]::Escape($_) + '(\s|$)') })
+        if ($line.StartsWith('everyday: ')) { $line }
+        elseif ($hit.Count) { $line + $ownMark }
+        elseif ($ownEnv.ContainsKey('METHOD_DATA_FOLDERS') -and $line.StartsWith('never: the data folder ')) { $line + ' (a data folder of the owner''s own METHOD_DATA_FOLDERS, local/settings.own.json)' }
+        else { $line }
+    })
 }
 
 if ($findings.Count -eq 0) {

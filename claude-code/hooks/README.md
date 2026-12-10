@@ -13,13 +13,14 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 - **a kind**: what a prompt is remembered by: the tool, the program and its first sub-command, then `@` and the repository (`PowerShell git push @ method`); for an edit, the tool and the repository or the part's row.
 - **a marker**: a small file under `%LOCALAPPDATA%\method-grants\` that holds a yes or a grant for one session.
 - **a builder**: a call Claude Code sends with `agent_type` set to `builder` or `permission_mode` set to `dontAsk`; where a hook would ask, it refuses instead.
+- **the own file**: `settings.own.json` in the repository's `local/`, the owner's own rules; the hooks read his data folders, the repositories he may push and his documentation hosts there before the lists.
 
 ## The folder layout
 
 ```text
 hooks/
 ├── repo_root.ps1      finds the repository from the hook's own folder; dot-sourced first by every hook
-├── data_folders.ps1   the data folders, the scripts the lists run, whether a call is a builder's; dot-sourced
+├── data_folders.ps1   the data folders, the own file's values, the scripts the lists run, whether a call is a builder's; dot-sourced
 ├── one_command.ps1    the shell hook, before a shell call; -Lib loads its functions only
 ├── guard_edits.ps1    the edit guard, before an edit; with -Grant, after it, writes the row's marker
 ├── asks.ps1           the asks hook, on a prompt; with -Grant, after the call, records the yes
@@ -50,7 +51,7 @@ grant.ps1 -Kinds ─▶ the same markers, before a pass starts
 - **Claude Code**: `one_command.ps1` and `guard_edits.ps1` on PreToolUse, `asks.ps1` on PermissionRequest, `asks.ps1 -Grant` and `guard_edits.ps1 -Grant` on PostToolUse.
 - **the agent, on the owner's yes at a pass's launch**: `grant.ps1 -Kinds`, `-Session`.
 - **the owner**: `ask_hooks.ps1`, `-Line "<text>"`, `-Edit <path>`.
-- **the settings lint and the cases**: `one_command.ps1 -Lib`, `Get-DataFolders`, `Get-ListedScripts`.
+- **the settings lint and the cases**: `one_command.ps1 -Lib`, `Get-DataFolders`, `Get-ListedScripts`, `Get-OwnEnvValue`, `Get-OwnRuleWords` (the lint puts its own two in their place, so it reads the own file it is given, never the machine's).
 - **the install and the skills**: `repo_root.ps1` (`Get-HookRepo`, `Get-SkillRepo`); `add-to-project.ps1` copies `guard_edits.ps1` into a project.
 
 ```text
@@ -70,5 +71,8 @@ The choices of this build, for whoever works on the code. The contract does not 
 - the never-kinds: the pattern `$never` in `asks.ps1`, and `Get-NeverReason` of the shell hook; the calls asked every time: `Get-OnceReason` of the shell hook, read by the asks hook and `grant.ps1`
 - the `worktree` clause compares only the file called: a helper it loads from the worktree is not compared
 - the documentation hosts: `env.METHOD_DOC_HOSTS` of the lists, `;` between them
+- the own file's values: `env` of `settings.own.json` in the `local/` of the hooks' repository, a name read only when its value is a text; the file missing, not JSON or not naming it, the lists' value as before; the lists themselves missing or unreadable, the safe side as before whatever the own file says; the own file there while its reader is missing, no push repository and no documentation host
+- the own file's allow rules: read with the lists' for the scripts they let run (C-4.8, C-6.12); the file unreadable, every script file asked, as when the lists are
+- the own file's prompt never granted (C-4.11): the pattern `settings\.own\.json` in `$never`
 - the builder's sentence: `$BuilderSentence` in `data_folders.ps1`; the builder's subagent type: `.claude/agents/builder.md`
 - `ask_hooks.ps1`'s sample: the repository `garden` (rows `done` locked, `review` ask, `draft` open), `orchard`, the data folder `diary`, the hooks copied to `hooks-home` with the sample's lists, the markers in the sample's `grants`; its forms `edit`, `write`, `log`, `wish`, `tick`, `yes`, `cd`, `bash`, `powershell`, `?`

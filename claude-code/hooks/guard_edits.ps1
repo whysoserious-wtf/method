@@ -29,7 +29,8 @@
     data_folders.ps1 beside the hook) is asked whatever its row says, one marker for them all in a
     session (method-grants\scripts\<session>); under a locked row it is refused; the lists
     unreadable, every script file is asked. A file inside a .git folder, or a worktree's .git file,
-    is refused.
+    is refused. The owner's own rules of a clone (local/settings.own.json) are asked at every edit, no
+    marker written after one; under a locked row, refused.
     The path is compared after full resolution (`..` resolved, case ignored); a path in a form
     no row can be compared with (an 8.3 short name, a stream suffix, a device or network path)
     is refused, and so is a file in the grant markers' folder. Input that is not JSON, a call
@@ -329,6 +330,15 @@ try {
     $sessionSafe = $session -replace '[^A-Za-z0-9._-]', '_'
     $scriptGrants = Join-Path $GrantsRoot 'scripts'
     $scriptMarker = Join-Path $scriptGrants $sessionSafe
+
+    # C-4.11: the owner's own rules of a clone (local/settings.own.json): the install writes them into his settings and the
+    # hooks read his data folders, push repositories and documentation hosts there, so every edit of the file is
+    # asked, no yes remembered (no marker written after it); under a locked row it is refused as the row says.
+    if ($full -match '(?i)\\local\\settings\.own\.json$' -and -not ($best -and $best.State -eq 'locked')) {
+        if ($Grant) { exit 0 }
+        Write-Ask ('{0}: the owner''s own rules, which the install writes into his settings and the hooks read; asked at every edit' -f $full)
+        exit 0
+    }
 
     if (-not $best -and -not $isScript) { exit 0 }
     $rel = $full

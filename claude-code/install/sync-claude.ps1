@@ -16,15 +16,27 @@
       sync-claude.ps1 -Replace         -> yes to replacing a settings file that is someone's own
       sync-claude.ps1 -Preview         -> each write it would make, printed; nothing written
       sync-claude.ps1 -FailAfter <n>   -> the cases' switch: a failure forced after the n-th write
+      sync-claude.ps1 -Adopt           -> the rules of the settings found that the lists do not hold, and the
+                                          values of METHOD_DATA_FOLDERS, METHOD_PUSH_REPOS, METHOD_DOC_HOSTS that
+                                          differ from the lists', written into the owner's own file, each named;
+                                          no settings changed (with -Preview, nothing written)
+      sync-claude.ps1 -Own <file>      -> that file read (and written by -Adopt) in place of the clone's
+                                          local/settings.own.json: the cases' and the walk's, under target/
+    The owner's own rules: local/settings.own.json of the clone (git never tracks it), merged into the lists
+    before the lint (claude-code/lists/own.ps1): his allow, ask and deny entries after the lists' own, one never
+    twice; his env values, the three names above his in place of the lists'. Each entry carried is named
+    `own -> ...`, each left out `own, left out -> ...`; no own file, one line says so and the lists install alone.
     Everything is checked before the first write; a failure after it puts every file and junction back.
     The last line is `installed -> ...` or `nothing changed...`.
 #>
-param([string]$To = '', [switch]$Replace, [switch]$Preview, [int]$FailAfter = 0)
+param([string]$To = '', [switch]$Replace, [switch]$Preview, [int]$FailAfter = 0, [switch]$Adopt, [string]$Own = '')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\hooks\repo_root.ps1')
 # The script sits in claude-code/install/: the repository is two levels up.
 $repo = Split-Path -Parent (Split-Path -Parent (Resolve-RealPath $PSScriptRoot))
 . (Join-Path $repo 'claude-code\lists\placeholder.ps1')
+. (Join-Path $repo 'claude-code\lists\own.ps1')
+$ownPath = if ($Own) { [IO.Path]::GetFullPath($Own) } else { Join-Path $repo 'local\settings.own.json' }
 $claude = if ($To) { [IO.Path]::GetFullPath($To).TrimEnd('\') } else { Join-Path $env:USERPROFILE '.claude' }
 $skills = Join-Path $claude 'skills'
 $commands = Join-Path $claude 'commands'
@@ -123,13 +135,116 @@ function Read-Object([string] $Text) {
     return $null
 }
 
-# --- 1. the lint ----------------------------------------------------------------------------------------
-# Inside the script so no shell call has to validate anything; it lints the file as it is written here:
-# the same folders, the same placeholders.
-& (Join-Path $repo 'claude-code\lists\check-settings.ps1') -Folder $repo -Skills $skills
-if ($LASTEXITCODE -ne 0) { Stop-Install 'claude-code/lists/settings.user.json failed claude-code/lists/check-settings.ps1' }
+$listsFile = Join-Path $repo 'claude-code\lists\settings.user.json'
+$lintScript = Join-Path $repo 'claude-code\lists\check-settings.ps1'
 
-$text = Expand-ListsJson ([IO.File]::ReadAllText((Join-Path $repo 'claude-code\lists\settings.user.json'))) $repo $skills
+# --- -Adopt: the rules of the settings found written into the owner's own file; no settings changed --------
+if ($Adopt) {
+    $verb = if ($Preview) { 'would adopt' } else { 'adopted' }
+    if (-not (Test-Path -LiteralPath $settings -PathType Leaf)) { Write-Output ('nothing adopted: no settings file at ' + $settings); exit 0 }
+    $foundA = Read-Object ([IO.File]::ReadAllText($settings))
+    if (-not $foundA) { Write-Output ('nothing adopted: ' + $settings + ' is not a JSON object this install reads'); exit 1 }
+    $ownA = Read-OwnSettings $ownPath
+    if ($ownA.state -eq 'bad') { Write-Output ('nothing adopted: the own file ' + $ownPath + ' is not valid JSON (' + $ownA.why + '); mend it first'); exit 1 }
+    $listsA = $null
+    try { $listsA = (Expand-ListsJson ([IO.File]::ReadAllText($listsFile)) $repo $skills) | ConvertFrom-Json } catch { $listsA = $null }
+    if (-not $listsA) { Write-Output 'nothing adopted: claude-code/lists/settings.user.json is not valid JSON'; exit 1 }
+    $ownEntriesA = if ($ownA.state -eq 'ok') { Get-OwnEntries $ownA.obj } else { @{ rules = @{ allow = @(); ask = @(); deny = @() }; env = @(); left = @() } }
+    Write-Output ('adopt: from ' + $settings + ' into ' + $ownPath)
+    $rulesA = @()
+    $envA = @()
+    $already = 0
+    $permsA = if ($foundA.permissions -is [System.Management.Automation.PSCustomObject]) { $foundA.permissions } else { $null }
+    foreach ($list in 'allow', 'ask', 'deny') {
+        if (-not $permsA -or -not $permsA.PSObject.Properties[$list]) { continue }
+        $mine = Get-Rules $listsA $list
+        $his = @(@($ownEntriesA.rules[$list]) | ForEach-Object { Expand-OwnText $_ $repo $skills })
+        $taken = @()
+        foreach ($e in @($permsA.PSObject.Properties[$list].Value)) {
+            if ($e -isnot [string]) { Write-Output ('  not adopted, not a text -> {0}: {1}' -f $list, (Get-OwnShort (ConvertTo-Json -InputObject $e -Compress -Depth 10))); continue }
+            if ($mine -ccontains $e -or $taken -ccontains $e) { continue }
+            if ($his -ccontains $e) { $already++; continue }
+            $taken += $e
+            $rulesA += @{ list = $list; text = $e }
+        }
+    }
+    if ($permsA) {
+        foreach ($p in @($permsA.PSObject.Properties | Where-Object { @('allow', 'ask', 'deny') -cnotcontains $_.Name })) {
+            Write-Output ('  not adopted, a permissions entry the own file does not hold -> {0}: {1}' -f $p.Name, (Get-OwnShort (ConvertTo-Json -InputObject $p.Value -Compress -Depth 10)))
+        }
+    }
+    foreach ($name in $OwnEnvNames) {
+        $fp = if ($foundA.env -is [System.Management.Automation.PSCustomObject]) { $foundA.env.PSObject.Properties[$name] } else { $null }
+        if (-not $fp -or $fp.Value -isnot [string]) { continue }
+        $lp = if ($listsA.env) { $listsA.env.PSObject.Properties[$name] } else { $null }
+        if ($lp -and ([string] $lp.Value) -ceq $fp.Value) { continue }
+        $hisE = @(@($ownEntriesA.env) | Where-Object { $_.name -eq $name })
+        if ($hisE.Count) {
+            if ((Expand-OwnText $hisE[0].value $repo $skills) -ceq $fp.Value) { $already++ }
+            else { Write-Output ('  not adopted, the own file names it already -> env: {0} = {1}' -f $name, $fp.Value) }
+            continue
+        }
+        $envA += @{ name = $name; value = [string] $fp.Value }
+    }
+    $count = $rulesA.Count + $envA.Count
+    $inOwn = if ($already) { (' ({0} already in the own file)' -f $already) } else { '' }
+    if (-not $count) { Write-Output ('nothing adopted: every rule found is in the lists or the own file already' + $inOwn); exit 0 }
+    try { $newOwn = Add-OwnEntries $ownA.text $rulesA $envA }
+    catch { Write-Output ('nothing adopted: the own file ' + $ownPath + ' cannot take them (' + $_.Exception.Message + '); mend it first'); exit 1 }
+    # The lint on the lists with the own file as it would stand: an entry it refuses is adopted all the same, named so.
+    $lintA = @(& $lintScript -Folder $repo -Skills $skills -OwnText $newOwn | ForEach-Object { [string] $_ })
+    $lintCode = $LASTEXITCODE
+    $findingsA = @($lintA | Where-Object { $_ -notmatch '^settings: \d+ checks green' })
+    $named = @()
+    foreach ($r in $rulesA) {
+        $why = @($findingsA | Where-Object { [regex]::IsMatch($_, '(^|[\s,])' + [regex]::Escape($r.text) + '($|[\s,)])') })
+        $named += $why
+        $note = if ($why.Count) { ' (the lint would refuse it: ' + $why[0] + ')' } else { '' }
+        Write-Output ('{0} -> {1}: {2}{3}' -f $verb, $r.list, $r.text, $note)
+    }
+    foreach ($e in $envA) { Write-Output ('{0} -> env: {1} = {2}' -f $verb, $e.name, $e.value) }
+    foreach ($l in @($findingsA | Where-Object { $named -notcontains $_ })) { Write-Output ('  the lint, on the own file as it would stand -> ' + $l) }
+    if ($already) { Write-Output ('  already in the own file: {0}' -f $already) }
+    if ($Preview) { Write-Output ('nothing changed (preview): {0} entries would be adopted into {1}' -f $count, $ownPath); exit 0 }
+    $ownDir = Split-Path -Parent $ownPath
+    if (-not [IO.Directory]::Exists($ownDir)) { [void] [IO.Directory]::CreateDirectory($ownDir) }
+    [IO.File]::WriteAllText($ownPath, $newOwn, (New-Object System.Text.UTF8Encoding $false))
+    $mend = if ($lintCode -ne 0) { '; the lint refuses some of it, named above: mend those entries before the install' } else { '' }
+    Write-Output ('adopted -> {0} ({1} entries); no settings changed: the install is another run{2}' -f $ownPath, $count, $mend)
+    exit 0
+}
+
+# --- 1. the owner's own file, then the lint ---------------------------------------------------------------
+# His entries merged into the lists before the lint, each named; no own file, one line, the lists alone.
+$ownRead = Read-OwnSettings $ownPath
+$ownMerged = $null
+if ($ownRead.state -eq 'none') { Write-Output ('own: none, no file ' + $ownPath + ' (the lists install alone)') }
+elseif ($ownRead.state -eq 'bad') {
+    Write-Output ('own: ' + $ownPath + ' is not valid JSON (' + $ownRead.why + ')')
+    Stop-Install 'the own file does not parse; mend it, or move it out of the way to install the lists alone'
+}
+else {
+    try { $ownMerged = Merge-OwnSettings (Expand-ListsJson ([IO.File]::ReadAllText($listsFile)) $repo $skills) (Get-OwnEntries $ownRead.obj) $repo $skills } catch { $ownMerged = $null }
+    if ($ownMerged) {
+        foreach ($c in $ownMerged.carried) { Write-Output ('own -> ' + (Get-OwnShort $c)) }
+        if (-not @($ownMerged.carried).Count) { Write-Output ('own: ' + $ownPath + ', nothing of it carried') }
+        foreach ($l in $ownMerged.left) { Write-Output ('own, left out -> ' + $l) }
+    }
+}
+# Inside the script so no shell call has to validate anything; it lints the file as it is written here:
+# the same folders, the same placeholders, the own file merged as below.
+if ($ownRead.state -eq 'ok') {
+    & $lintScript -Folder $repo -Skills $skills -OwnText $ownRead.text
+    if ($LASTEXITCODE -ne 0) { Stop-Install ('claude-code/lists/settings.user.json with the own rules of ' + $ownPath + ' failed claude-code/lists/check-settings.ps1') }
+    if (-not $ownMerged) { Stop-Install ('the own rules of ' + $ownPath + ' could not be merged into the lists') }
+}
+else {
+    & $lintScript -Folder $repo -Skills $skills
+    if ($LASTEXITCODE -ne 0) { Stop-Install 'claude-code/lists/settings.user.json failed claude-code/lists/check-settings.ps1' }
+}
+
+$text = Expand-ListsJson ([IO.File]::ReadAllText($listsFile)) $repo $skills
+if ($ownMerged) { $text = $ownMerged.text }
 $newObj = $text | ConvertFrom-Json
 $listsMembers = Get-JsonMembers $text
 $stops = @()

@@ -12,7 +12,10 @@
                 pattern, target/, a folder of a machine and a `kit: use` line are left alone
       coverage  a contract and its validation that agree are green; a clause with no row, a row with no clause, a
                 clause with two rows, a step cited that is not there and a ticked step are each found; a step of
-                another page, cited through its backticked VALIDATION.md, is found there; a run log row is left alone
+                another page, cited through its backticked VALIDATION.md, is found there; a run log row is left alone;
+                a part cut in pages, each page against its own validation, is green; a page's clause with no row, a
+                page's sections leaving its ten, two pages sharing a ten, a page's step outside its hundred, a root
+                step of 100 or over, a page with no README or no validation beside it are each found
     Ends on `pages <kind>: ALL GREEN (<n> cases)`, then runs the check over the repository; exit 1 on a failed case
     or a red check.
 
@@ -104,6 +107,44 @@ else {
     $r = Run 'tick/CONTRACT.md'; Case 'a ticked step is found' ($r.code -eq 1 -and $r.text -match 'a ticked step') $r
     Pair 'other' "| C-4.1 | - | H-1; ``../good/VALIDATION.md`` H-2 |`n| C-4.2 | - | ``../good/VALIDATION.md`` H-7 |"
     $r = Run 'other/CONTRACT.md'; Case 'a step of another page is found there' ($r.code -eq 1 -and $r.text -match 'a step cited that is not there: H-7 of \.\./good/VALIDATION\.md' -and $r.text -notmatch 'H-2 of') $r
+
+    # A part cut in pages: the frame at its root (no clause of its own), each page under specifications/ its own three
+    # pages. Each case its own folder, the check run over every page of it.
+    function Cut([string] $dir) {
+        Put ($dir + '/CONTRACT.md') ($head + "## 1. Role`n`nThe frame.`n`n## 2. Pages`n`n- reading: what it reads.`n- writing: what it writes.`n")
+        Put ($dir + '/VALIDATION.md') ($head + "- [ ] **H-001** The part as a whole.`n`n| Page | Its validation |`n|---|---|`n| reading | ``specifications/reading/VALIDATION.md`` |`n")
+        foreach ($pg in @(@('reading', 1), @('writing', 2))) {
+            $p = $dir + '/specifications/' + $pg[0]
+            Put ($p + '/README.md') $head
+            Put ($p + '/CONTRACT.md') ($head + ("## {0}0. Role`n`nOne subject.`n`n## {0}1. A theme`n`n- **C-{0}1.1** One promise.`n- **C-{0}1.2** Another.`n" -f $pg[1]))
+            Put ($p + '/VALIDATION.md') ($head + ("| Clause | Automated | By hand |`n|---|---|---|`n| C-{0}1.1 | - | H-{0}01 |`n| C-{0}1.2 | - | H-{0}01 |`n`n- [ ] **H-{0}01** A step.`n" -f $pg[1]))
+        }
+    }
+    function RunIn([string] $dir) {
+        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $check -Kind $Kind -Root (Join-Path $base $dir) 2>&1
+        return [pscustomobject] @{ code = $LASTEXITCODE; text = (@($out | ForEach-Object { "$_" }) -join "`n") }
+    }
+    Cut 'cut-good'
+    $r = RunIn 'cut-good'; Case 'a part cut in pages, each page held against its own validation: green' ($r.code -eq 0 -and $r.text -match 'nothing found') $r
+    Cut 'cut-norow'
+    Put 'cut-norow/specifications/writing/VALIDATION.md' ($head + "| Clause | Automated | By hand |`n|---|---|---|`n| C-21.2 | - | H-201 |`n`n- [ ] **H-201** A step.`n")
+    $r = RunIn 'cut-norow'; Case 'a page''s clause with no row in its own validation is found, named with the page' ($r.code -eq 1 -and $r.text -match 'specifications/writing/CONTRACT\.md:\d+: a clause with no row in VALIDATION\.md: C-21\.1') $r
+    Cut 'cut-leaves'
+    Put 'cut-leaves/specifications/writing/CONTRACT.md' ($head + "## 20. Role`n`nOne subject.`n`n## 31. A theme`n`n- **C-31.1** One promise.`n")
+    $r = RunIn 'cut-leaves'; Case 'a page whose sections leave its ten is found' ($r.code -eq 1 -and $r.text -match 'writing/CONTRACT\.md:\d+: a section outside its page''s ten \(20 to 29\): section 31') $r
+    Cut 'cut-shared'
+    Put 'cut-shared/specifications/writing/CONTRACT.md' ($head + "## 10. Role`n`nOne subject.`n`n## 11. A theme`n`n- **C-21.1** One promise.`n- **C-21.2** Another.`n")
+    $r = RunIn 'cut-shared'; Case 'two pages of one part sharing a ten are found, both named' ($r.code -eq 1 -and $r.text -match '(?m)^\s*CONTRACT\.md:1: two pages sharing the ten 10 to 19: specifications/reading/CONTRACT\.md, specifications/writing/CONTRACT\.md') $r
+    Cut 'cut-hundred'
+    Put 'cut-hundred/specifications/writing/VALIDATION.md' ($head + "| Clause | Automated | By hand |`n|---|---|---|`n| C-21.1 | - | H-301 |`n| C-21.2 | - | H-301 |`n`n- [ ] **H-301** A step.`n")
+    $r = RunIn 'cut-hundred'; Case 'a page''s step outside its hundred is found' ($r.code -eq 1 -and $r.text -match 'writing/VALIDATION\.md:\d+: a step outside its page''s hundred \(200 to 299\): H-301') $r
+    Cut 'cut-root'
+    Put 'cut-root/VALIDATION.md' ($head + "- [ ] **H-101** The part as a whole.`n")
+    $r = RunIn 'cut-root'; Case 'a root step of a part cut in pages numbered 100 or over is found' ($r.code -eq 1 -and $r.text -match 'VALIDATION\.md:\d+: a step of the part as a whole numbered 100 or over: H-101') $r
+    Cut 'cut-alone'
+    Remove-Item -LiteralPath (Join-Path $base 'cut-alone/specifications/writing/README.md') -Force
+    Remove-Item -LiteralPath (Join-Path $base 'cut-alone/specifications/reading/VALIDATION.md') -Force
+    $r = RunIn 'cut-alone'; Case 'a page with no README or no validation beside it is found, each named' ($r.code -eq 1 -and $r.text -match 'writing/CONTRACT\.md:1: a page with no README\.md beside it' -and $r.text -match 'reading/CONTRACT\.md:1: no VALIDATION\.md beside it') $r
 }
 
 if ($script:failed.Count) {

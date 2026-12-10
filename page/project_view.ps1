@@ -48,6 +48,9 @@
                                     `files` the three documents when they exist;
                                     `tests` the gate's count for the part (hooks: the cases, lists: the lint's
                                     checks), `hand` VALIDATION's H-steps, `clauses` the CONTRACT's **C-n.m**;
+                                    `pages[{name, ten, files, looks, clauses, hand, run, owed}]` a part cut in
+                                    pages: each folder of its specifications/ holding a CONTRACT.md, with its own
+                                    three pages (PagesOf), and `clauses` and `hand` count the root's and every page's;
                                     `docs` and `unread` the documents under the row and those never read; `code` the
                                     day of the last commit under the path, `stale` when the row's `changed` is older;
                                     `waits[{doc, label, why}]` what of the part waits for the owner: a
@@ -866,7 +869,7 @@ function ReadValidation([string] $file) {
         $v.owed = $v.steps.Count - $v.good
         if ($v.failed) { $v.word = '{0} failed' -f $v.failed }
         elseif ($v.unknown) { $v.word = '{0} verdict unknown' -f $v.unknown }
-        elseif ($v.good -eq $v.steps.Count) { $v.word = 'all run {0}' -f ((@($v.steps | ForEach-Object { $_.date }) | Sort-Object)[-1]) }
+        elseif ($v.good -eq $v.steps.Count) { $v.word = 'all run {0}' -f (@(@($v.steps | ForEach-Object { $_.date }) | Sort-Object)[-1]) }
         elseif ($v.good -eq 0) { $v.word = 'nothing run' }
         else { $v.word = '{0} of {1} run' -f $v.good, $v.steps.Count }
     }
@@ -929,6 +932,42 @@ function MarkReruns($p) {
     $v.look = RunLook $v
 }
 
+# A part cut in pages (the method's contract spec, its rule 15): each folder of the part's specifications/ holding a
+# CONTRACT.md is a page with its own three pages. Each: its name (its folder's), its ten (10, 20...: its first
+# numbered section or clause, null when it has none), its files and their looks, its clauses, its steps by hand and
+# its run's word; in the order of their tens, then their names.
+function PageTen([string] $file) {
+    $text = Get-Content -LiteralPath $file -Raw -Encoding UTF8
+    $m = [regex]::Match($text, '(?m)^##\s+(\d+)\.|\*\*C-(\d+)\.\d+\*\*')
+    while ($m.Success) {
+        $n = [int] $(if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value })
+        if ($n -ge 10) { return ([int] [Math]::Floor($n / 10) * 10) }
+        $m = $m.NextMatch()
+    }
+    return $null
+}
+function PagesOf([string] $path, [bool] $isFolder) {
+    if (-not $isFolder) { return @() }
+    $spec = Join-Path $path 'specifications'
+    if (-not (Test-Path -LiteralPath $spec -PathType Container)) { return @() }
+    $out = @()
+    foreach ($d in @(Get-ChildItem -LiteralPath $spec -Directory | Sort-Object Name)) {
+        $dir = ((Join-Path $spec $d.Name) -replace '\\', '/') -replace '^\./', ''
+        $c = $dir + '/CONTRACT.md'
+        if (-not (Test-Path -LiteralPath $c -PathType Leaf)) { continue }
+        $pf = [ordered]@{}; $lk = [ordered]@{}
+        foreach ($k in @('contract', 'readme', 'validation')) {
+            $f = $dir + '/' + $(if ($k -eq 'readme') { 'README.md' } else { $k.ToUpperInvariant() + '.md' })
+            if (Test-Path -LiteralPath $f -PathType Leaf) { $pf[$k] = $f; $lk[$k] = LookOf $f }
+        }
+        $v = ReadValidation $pf['validation']
+        $ph = $null
+        if ($pf.Contains('validation')) { $ph = CountMatches $pf.validation '(?m)^- \[[ x]\] \*\*H-\d+' }
+        $out += [ordered]@{ name = $d.Name; ten = (PageTen $c); files = $pf; looks = $lk; clauses = (CountMatches $c '\*\*C-\d+\.\d+\*\*'); hand = $ph; run = $v.word; owed = $v.owed }
+    }
+    return @($out | Sort-Object -Property @{ Expression = { if ($null -eq $_.ten) { 9999 } else { $_.ten } } }, @{ Expression = { $_.name } })
+}
+
 $parts = @()
 foreach ($r in $rows) {
     $isFolder = [bool] ($r.path -and $r.path -ne '-' -and (Test-Path -LiteralPath $r.path -PathType Container))
@@ -979,6 +1018,13 @@ foreach ($r in $rows) {
     $clauses = $null; $hand = $null
     if ($files.Contains('contract')) { $clauses = CountMatches $files.contract '\*\*C-\d+\.\d+\*\*' }
     if ($files.Contains('validation')) { $hand = CountMatches $files.validation '(?m)^- \[[ x]\] \*\*H-\d+' }
+    # A part cut in pages: each folder of its specifications/ holding a CONTRACT.md, with its own three pages; the
+    # part's clauses and steps count the root's and every page's.
+    $pages = @(PagesOf $r.path $isFolder)
+    foreach ($pg in $pages) {
+        if ($null -ne $pg.clauses) { $clauses = [int] $clauses + $pg.clauses }
+        if ($null -ne $pg.hand) { $hand = [int] $hand + $pg.hand }
+    }
     $mine = @()
     if ($docsOfRow.ContainsKey($r.name)) { $mine = @($docsOfRow[$r.name]) }
     $unread = @($mine | Where-Object { $_.state -eq 'never' }).Count
@@ -1029,7 +1075,7 @@ foreach ($r in $rows) {
         name = $r.name; what = $r.what; path = $r.path; folder = (($r.path -split '/')[0])
         lines = (LinesUnder $r.path); stage = $r.stage; edits = $r.edits; method = $r.method; needs = $needs; waits = $waits
         steps = $steps; files = $files; marks = $docMarks; run = $run; planned_marks = $pm
-        clauses = $clauses; tests = $counted; hand = $hand; docs = $mine.Count; unread = $unread
+        clauses = $clauses; tests = $counted; hand = $hand; docs = $mine.Count; unread = $unread; pages = $pages
         changed = $r.changed; code = $code; stale = [bool] $stale; quiet = $quiet; validation = $val; looks = $looks; yours = $yours
         family_word = $r.family.Trim()
         last = @(Clauses $r.last); next = @(Clauses $r.next)

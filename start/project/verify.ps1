@@ -17,7 +17,11 @@
       3. the comment rule     scripts/check_comments.ps1, over the table's paths and
                               scripts/comment_paths.txt; no code file there yet: ok
       4. the scripts          every .ps1 of the project is plain ASCII and opens on a help block
-      5. the clauses          every clause of a part's CONTRACT.md has one row in its VALIDATION.md
+      5. the clauses          every clause of a part's CONTRACT.md has one row in its VALIDATION.md; a part cut
+                              in pages included: each page under its specifications/ held against its
+                              own VALIDATION.md, its README.md beside it, its sections in its ten, its
+                              steps in the matching hundred, no two pages sharing a ten, the root's steps
+                              under 100
     Then the project's own checks, at the place marked below.
 
     Nothing is downloaded. Writes under target/ only.
@@ -128,20 +132,83 @@ if (Test-Path -LiteralPath $tableFile) {
         if ($p -and $p -ne '-' -and $paths -notcontains $p) { $paths += $p }
     }
 }
+# A part cut in pages (docs/contract_spec.md, the contract's rule 15): each folder of its specifications/ holding a
+# CONTRACT.md is a page, held as a part's contract is against the VALIDATION.md beside it, with a README.md beside it
+# too; its sections stay in its ten (10 to 19 the first), its steps in the matching hundred (100 to 199), no two pages
+# share a ten, and the steps of the part as a whole, at its root, stay under 100.
 $count = 0
 $off = @()
+# Each clause of a contract and its rows in a validation: the clauses counted, the ones not on one row each.
+function Get-RowsOff([string] $label, [string] $contractFile, [string] $validationFile) {
+    $validation = @()
+    if (Test-Path -LiteralPath $validationFile) { $validation = @(Get-Content -LiteralPath $validationFile -Encoding UTF8) }
+    $clauses = @(Get-Content -LiteralPath $contractFile -Encoding UTF8 | ForEach-Object { if ($_ -match '^\s*- \*\*(C-\d+\.\d+)\*\*') { $Matches[1] } })
+    $bad = @()
+    foreach ($c in $clauses) {
+        $rows = @($validation | Where-Object { $_ -match ('^\|\s*{0}\s*\|' -f [regex]::Escape($c)) }).Count
+        if ($rows -ne 1) { $bad += ('{0}/CONTRACT.md {1}: {2} row(s)' -f $label, $c, $rows) }
+    }
+    return [pscustomobject]@{ count = $clauses.Count; off = $bad }
+}
+# The steps a validation defines, by their number.
+function Get-StepNumbers([string] $file) {
+    if (-not (Test-Path -LiteralPath $file)) { return @() }
+    return @(Get-Content -LiteralPath $file -Encoding UTF8 | ForEach-Object { if ($_ -match '^\s*[-*]\s*\[[ xX]\]\s*\*\*([HR]-(\d+))\*\*') { [pscustomobject]@{ id = $Matches[1]; num = [int] $Matches[2] } } })
+}
+# A page's ten (1 for 10 to 19), read off its first numbered section or clause, and what leaves it.
+function Get-PageTen([string] $label, [string] $file) {
+    $marks = @(); $fence = $false
+    foreach ($l in Get-Content -LiteralPath $file -Encoding UTF8) {
+        if ($l -match '^\s*```') { $fence = -not $fence; continue }
+        if ($fence) { continue }
+        if ($l -match '^##\s+(\d+)\.') { $marks += [pscustomobject]@{ num = [int] $Matches[1]; id = ('section ' + $Matches[1]) } }
+        foreach ($m in [regex]::Matches($l, '\*\*(C-(\d+)\.\d+)\*\*')) { $marks += [pscustomobject]@{ num = [int] $m.Groups[2].Value; id = $m.Groups[1].Value } }
+    }
+    $bad = @()
+    if (-not $marks.Count) { return [pscustomobject]@{ ten = $null; off = $bad } }
+    $ten = [int] [Math]::Floor($marks[0].num / 10)
+    if ($ten -lt 1) { return [pscustomobject]@{ ten = $null; off = @(('{0}/CONTRACT.md: a page''s sections under 10 ({1})' -f $label, $marks[0].id)) } }
+    $named = @{}
+    foreach ($k in $marks) {
+        if ([Math]::Floor($k.num / 10) -eq $ten -or $named.ContainsKey($k.num)) { continue }
+        $named[$k.num] = $true
+        $bad += ('{0}/CONTRACT.md: {1} outside its ten ({2} to {3})' -f $label, $k.id, ($ten * 10), ($ten * 10 + 9))
+    }
+    return [pscustomobject]@{ ten = $ten; off = $bad }
+}
 foreach ($p in $paths) {
     $dir = Join-Path $repo $p
     $contractFile = Join-Path $dir 'CONTRACT.md'
     if (-not (Test-Path -LiteralPath $contractFile)) { continue }
-    $validationFile = Join-Path $dir 'VALIDATION.md'
-    $validation = @()
-    if (Test-Path -LiteralPath $validationFile) { $validation = @(Get-Content -LiteralPath $validationFile -Encoding UTF8) }
-    $clauses = @(Get-Content -LiteralPath $contractFile -Encoding UTF8 | ForEach-Object { if ($_ -match '^\s*- \*\*(C-\d+\.\d+)\*\*') { $Matches[1] } })
-    foreach ($c in $clauses) {
-        $count++
-        $rows = @($validation | Where-Object { $_ -match ('^\|\s*{0}\s*\|' -f [regex]::Escape($c)) }).Count
-        if ($rows -ne 1) { $off += ('{0}/CONTRACT.md {1}: {2} row(s)' -f $p, $c, $rows) }
+    $got = Get-RowsOff $p $contractFile (Join-Path $dir 'VALIDATION.md')
+    $count += $got.count; $off += $got.off
+    $spec = Join-Path $dir 'specifications'
+    if (-not (Test-Path -LiteralPath $spec -PathType Container)) { continue }
+    $tens = @{}
+    $pages = 0
+    foreach ($sd in @(Get-ChildItem -LiteralPath $spec -Directory | Sort-Object Name)) {
+        $pageContract = Join-Path $sd.FullName 'CONTRACT.md'
+        if (-not (Test-Path -LiteralPath $pageContract -PathType Leaf)) { continue }
+        $pages++
+        $label = '{0}/specifications/{1}' -f $p, $sd.Name
+        $pageValidation = Join-Path $sd.FullName 'VALIDATION.md'
+        if (-not (Test-Path -LiteralPath (Join-Path $sd.FullName 'README.md'))) { $off += ('{0}: no README.md beside its contract' -f $label) }
+        if (-not (Test-Path -LiteralPath $pageValidation)) { $off += ('{0}: no VALIDATION.md beside its contract' -f $label) }
+        $got = Get-RowsOff $label $pageContract $pageValidation
+        $count += $got.count; $off += $got.off
+        $pt = Get-PageTen $label $pageContract
+        $off += $pt.off
+        if ($null -eq $pt.ten) { continue }
+        if (-not $tens.ContainsKey($pt.ten)) { $tens[$pt.ten] = @() }
+        $tens[$pt.ten] += $label
+        foreach ($s in Get-StepNumbers $pageValidation) {
+            if ([Math]::Floor($s.num / 100) -ne $pt.ten) { $off += ('{0}/VALIDATION.md: {1} outside its hundred ({2} to {3})' -f $label, $s.id, ($pt.ten * 100), ($pt.ten * 100 + 99)) }
+        }
+    }
+    if (-not $pages) { continue }
+    foreach ($t in @($tens.Keys | Sort-Object)) { if ($tens[$t].Count -gt 1) { $off += ('{0}: two pages share the ten {1} to {2}' -f ($tens[$t] -join ', '), ($t * 10), ($t * 10 + 9)) } }
+    foreach ($s in Get-StepNumbers (Join-Path $dir 'VALIDATION.md')) {
+        if ($s.num -ge 100) { $off += ('{0}/VALIDATION.md: {1} of the part as a whole numbered 100 or over' -f $p, $s.id) }
     }
 }
 if ($off.Count -eq 0) { Write-Check 'ok' 'clauses' ('{0} clause(s), one row each' -f $count) } else { Write-Why $off 20; Write-Check 'red' 'clauses' ('{0} clause(s), {1} off' -f $count, $off.Count) }

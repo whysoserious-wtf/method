@@ -33,7 +33,7 @@ the repository ─▶ project_view.ps1 ─▶ the counter, when there is one ─
                ─▶ project_view.json ─▶ project_page.html ─▶ the page under target/
 ```
 
-1. **the repository ─▶ project_view.ps1**: the rows of `status.yaml`, one line each, a row in braces; each part's validation steps and run log; git's tracked files and its first-parent changes by week, through `areas.ps1`; the gate's last run as the gate recorded it; the road file.
+1. **the repository ─▶ project_view.ps1**: the rows of `status.yaml`, one line each, a row in braces; each part's validation steps and run log, and for a part cut in pages each page's three pages under its `specifications/`; git's tracked files and its first-parent changes by week, through `areas.ps1`; the gate's last run as the gate recorded it; the road file.
 2. **─▶ the counter**: when `claude-code/tokens/` stands beside the generator's repository, its `usage.ps1` and `passes.ps1` run first; with `-NoTokens`, or no counter, the last two files are read as they are.
 3. **─▶ check_reviews.ps1 -Json**: the review report says which pages wait for the owner; the generator runs its own copy, beside it, else the one in `method/checks/` of its own repository, never one of the repository it reads.
 4. **─▶ project_view.json ─▶ project_page.html**: everything gathered into one object, poured into the template's data block; what could not be read goes to the data's `warnings`, printed as well.
@@ -67,6 +67,7 @@ The choices of this build, for whoever works on the code. The contract does not 
 - a moved file counted as lines removed where it was and added where it lands (`--no-renames`), so the tree and the weeks count the same files
 - the families guessed from a folder's parts first, then from the names that start alike; a row's `family:` word wins
 - a step to run again: git says its own lines changed after the day of its good run
+- a part cut in pages: each folder of the part's `specifications/` holding a `CONTRACT.md` is a page (`PagesOf`), its ten read off its first section or clause numbered 10 or more, the pages in the order of their tens; a page's clauses and its `H-` steps added to the part's
 - the sessions cut at an hour's pause off the minutes of `usage.json`, each named from the road file's `sessions:`
 - the project's line: the first sentence of `start/README.md`'s first paragraph, when there is one
 - the tab and the part in the address after `#` (`#parts/<part>`); an old tab's address (`#road`, `#next`, `#now`) opens the Dashboard

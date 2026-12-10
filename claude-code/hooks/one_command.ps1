@@ -515,13 +515,27 @@ function ConvertTo-WinPath([string]$t) {
 # character). Any other word is simply not a path where a path is looked for, never an error (C-6.8).
 $BadPathChars = [System.IO.Path]::GetInvalidPathChars()
 function Test-PathWord([string]$t) { return ($null -ne $t) -and ($t.IndexOfAny($BadPathChars) -lt 0) }
-# Test-Path that answers false where it would throw: a network-looking path on a machine that
-# looks it up on its network ("The network path was not found").
+# Test-Path that answers false where the path cannot be reached: a network-looking path on a machine that
+# looks it up on its network ("The network path was not found", an IOException). Any other failure is thrown
+# again: the hook fails and the call is refused, as before.
 function Test-PathQuiet([string]$p, [switch]$Container) {
     try {
         if ($Container) { return [bool](Test-Path -LiteralPath $p -PathType Container -ErrorAction Stop) }
         return [bool](Test-Path -LiteralPath $p -ErrorAction Stop)
-    } catch { return $false }
+    } catch {
+        if (Test-Unreachable $_) { return $false }
+        throw
+    }
+}
+# An error that says a path cannot be reached: an IOException, itself or under the error it was wrapped in.
+function Test-Unreachable($err) {
+    $e = $err.Exception
+    if ($e -is [System.Management.Automation.ActionPreferenceStopException] -and $e.ErrorRecord) { $e = $e.ErrorRecord.Exception }
+    while ($e) {
+        if ($e -is [System.IO.IOException]) { return $true }
+        $e = $e.InnerException
+    }
+    return $false
 }
 function Resolve-Full([string]$t, [string]$base) {
     if (-not (Test-PathWord $t)) { return $null }

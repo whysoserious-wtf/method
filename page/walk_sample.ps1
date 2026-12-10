@@ -16,7 +16,10 @@
                 reworded the same afternoon, after the hour of the mark the reader's record gives; README.md ok,
                 unchanged, a note of the owner answered and not okayed; VALIDATION.md never read: H-1 run green then
                 its words changed, H-2 never run, H-3 failed); gamma (design: three pages never read, one step, no run);
-                a family under tools/ (tool_one, tool_two whose CONTRACT.md changed since its ok, tool_three); old
+                a family under tools/ (tool_one, tool_two whose CONTRACT.md changed since its ok, tool_three); delta
+                (design: a part cut in pages, its three pages ok at its root and its H-001 run green; the page reading,
+                sections 10 to 19, two clauses, its three pages ok, H-101 run green; the page writing, sections 20 to
+                29, three clauses, its contract never read, H-201 never run); old
                 (parked); vendor (not ours: no stage, edits ask, its code lines apart)
       road      two moves (Walk, Decide), a pick of three pages, two steps done, one now, two next, two later, a target
                 twenty-one days ahead at the tree's lines plus 500, one session's subject, notes/ hidden
@@ -118,6 +121,7 @@ $status = @(
     ('  tool_one:   {{ stage: design, edits: open, path: tools/one, changed: {0}, what: "The first of the three tools" }}' -f (Day $M 0)),
     ('  tool_two:   {{ stage: design, edits: open, path: tools/two, changed: {0}, what: "The second tool: its contract reworded since your ok" }}' -f (Day $M 0)),
     ('  tool_three: {{ stage: design, edits: open, path: tools/three, changed: {0}, what: "The third tool" }}' -f (Day $M 0)),
+    ('  delta:      {{ stage: design, edits: open, path: delta, changed: {0}, what: "A part cut in pages: its frame at its root, two pages under specifications/, each with its three pages" }}' -f (Day $M 0)),
     ('  old:        {{ stage: parked, edits: open, path: old, changed: {0}, what: "A part set aside" }}' -f (Day $M 0)),
     ('  vendor:     {{ edits: ask, path: vendor, changed: {0}, what: "A vendor''s driver: not ours" }}' -f (Day $M 0))
 )
@@ -209,6 +213,23 @@ foreach ($t in @(@('one', 'first'), @('two', 'second'), @('three', 'third'))) {
     Doc ('tools/{0}/CONTRACT.md' -f $t[0]) ('tool_{0} --contract' -f $t[0]) $ok (ToolContract $t[1] 'The tool''s promises, one line each.')
     Doc ('tools/{0}/VALIDATION.md' -f $t[0]) ('tool_{0} --validation' -f $t[0]) $ok @('No step by hand yet.')
 }
+# delta, a part cut in pages: its frame at its root (no clause of its own), two pages under specifications/, each with
+# its three pages; the second page's contract never read, its step never run
+Doc 'delta/README.md' 'delta --a part cut in pages' $ok @('Delta is one piece of code whose promises are cut in two pages, under specifications/.')
+Doc 'delta/CONTRACT.md' 'delta --contract' $ok @('## 1. Role', '', 'Delta reads the sample''s table and writes one file. Its promises are in two pages:', '',
+    '- specifications/reading: what delta reads (sections 10 to 19)', '- specifications/writing: what delta writes (sections 20 to 29)')
+Doc 'delta/VALIDATION.md' 'delta --validation' $ok (@('## By hand', '',
+    '- [ ] **H-001** Delta runs as a whole.', '  1. Run the sample''s gate.', '     - See: green.', '') + $runLog + @(('| {0} | the owner | H-001 | green | |' -f (Day $M -15))))
+Doc 'delta/specifications/reading/README.md' 'delta, reading --the map' $ok @('The files that read the table.')
+Doc 'delta/specifications/reading/CONTRACT.md' 'delta, reading --contract' $ok @('## 10. Role', '', 'What delta reads.', '', '## 11. What delta reads', '',
+    '- **C-11.1** Delta reads every row of the sample''s table.', '- **C-11.2** Delta names a row it cannot read.')
+Doc 'delta/specifications/reading/VALIDATION.md' 'delta, reading --validation' $ok (@('## By hand', '',
+    '- [ ] **H-101** Delta reads the table.', '  1. Open the sample''s status.yaml.', '     - See: every row.', '') + $runLog + @(('| {0} | the owner | H-101 | green | |' -f (Day $M -15))))
+Doc 'delta/specifications/writing/README.md' 'delta, writing --the map' $ok @('The file that writes.')
+Doc 'delta/specifications/writing/CONTRACT.md' 'delta, writing --contract' 'not yet' @('## 20. Role', '', 'What delta writes.', '', '## 21. What delta writes', '',
+    '- **C-21.1** Delta writes one file, whole or not at all.', '- **C-21.2** Delta writes nothing outside its folder.', '- **C-21.3** Delta says the file it wrote.')
+Doc 'delta/specifications/writing/VALIDATION.md' 'delta, writing --validation' $ok (@('## By hand', '',
+    '- [ ] **H-201** Delta writes its file whole.', '  1. Run delta twice at once.', '     - See: one whole file.', '') + $runLog)
 Doc 'old/README.md' 'old --a part set aside' 'not yet' @('Old is parked: it waits for nothing and counts in nothing.')
 Put 'vendor/driver.c' (Filler 'int vendor_reg_{0};' 120)
 Put 'vendor/driver.h' (Filler 'extern int vendor_reg_{0};' 30)

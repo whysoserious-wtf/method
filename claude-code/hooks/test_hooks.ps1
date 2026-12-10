@@ -498,6 +498,25 @@ Want 'C-6.18 a git read piped into uniq - <out>' 'ask' ('git -C ' + $o + ' log -
 Want 'C-6.18 a git read piped into uniq - <a locked row>' 'deny' ('git -C ' + $o + ' log --oneline | uniq - ' + $o + '/docs/spec.md')
 Want 'C-6.18 near-miss: a git read piped into uniq -c' 'allow' ('git -C ' + $o + ' log --oneline | uniq -c')
 
+# C-6.8: the quiet path test answers false for a path that cannot be reached (an IOException, as a network-looking
+# word throws on a machine joined to a network), and lets any other failure through, so the hook fails and the call
+# is refused. Test-Path is replaced for these cases by a function that throws, then put back: no network is needed.
+function Test-Path { [CmdletBinding()] param([string]$LiteralPath, [string]$PathType) throw ([System.IO.IOException]::new('The network path was not found.')) }
+$quiet = $null; $threw = ''
+try { $quiet = Test-PathQuiet ($own + '\feature') } catch { $threw = $_.Exception.GetType().Name }
+Check 'C-6.8 a path that cannot be reached (an IOException): the quiet test answers false' ($quiet -eq $false -and -not $threw) ('wanted false, got {0}{1}' -f $quiet, $threw)
+$v = $null; $threw = ''
+try { $v = Get-Decision 'Bash' 'git checkout feature' $own } catch { $threw = $_.Exception.Message }
+Check 'C-6.8 a path that cannot be reached: the call it sits in is judged, not crashed' ($v -and $v.decision -eq 'allow' -and -not $threw) ('wanted allow, got {0}{1}' -f $(if ($v) { $v.decision } else { 'nothing' }), $threw)
+function Test-Path { [CmdletBinding()] param([string]$LiteralPath, [string]$PathType) throw ([System.InvalidOperationException]::new('another failure')) }
+$quiet = $null; $threw = ''
+try { $quiet = Test-PathQuiet ($own + '\feature') } catch { $threw = $_.Exception.GetType().Name }
+Check 'C-6.8 another failure of the path test: not swallowed' ($threw -eq 'InvalidOperationException' -and $null -eq $quiet) ('wanted InvalidOperationException thrown, got {0} {1}' -f $quiet, $threw)
+$v = $null; $threw = ''
+try { $v = Get-Decision 'Bash' 'git checkout feature' $own } catch { $threw = $_.Exception.Message }
+Check 'C-6.8 another failure of the path test: the call is not let through' ($threw -or ($v -and $v.decision -eq 'deny')) ('wanted a failure or a refusal, got {0}' -f $(if ($v) { $v.decision } else { 'nothing' }))
+Remove-Item -LiteralPath Function:\Test-Path
+
 # -- The shell hook's input, as Claude Code sends it -----------------------------------------
 $hook = Join-Path $hooksDir 'one_command.ps1'
 function Send([string]$json, [string]$script = $hook, [switch]$Grant) {

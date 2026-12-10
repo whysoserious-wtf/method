@@ -1041,8 +1041,10 @@ function yoursLine(p) {
 }
 const docOf = (name) => ((D.documents && D.documents.items) || []).find((d) => d.name === name) || null;
 /** A page's mark in words and its colour: "ok · 19 Nov", "changed since your ok of 11 Nov", "never read". */
-function markWords(p, k) {
-  const f = p.files && p.files[k], look = p.looks && p.looks[k], d = f ? docOf(f) : null, w = (p.waits || []).find((x) => x.doc === f);
+function markWords(p, k) { return fileMark(p, p.files && p.files[k], p.looks && p.looks[k]); }
+/** The same words for any file of the part, a page's own three pages among them. */
+function fileMark(p, f, look) {
+  const d = f ? docOf(f) : null, w = (p.waits || []).find((x) => x.doc === f);
   const at = d && d.date ? dmy(d.date) : "";
   if (w && w.kind !== "never") return { text: w.why.replace(/(\d{4})-(\d{2})-(\d{2})/g, (m) => dmy(m)), cls: "is-o" };
   switch (look) {
@@ -1088,8 +1090,29 @@ function renderPart() {
     // what changed opens only inside a host (C-9.1): the same host object as the refresh; a browser shows no link
     if ((lk === "changed" || lk === "reworked") && hostRefresh()) { const c = el("div", "pv-ln"), b = el("span", "pv-link", "See what changed →"); b.dataset.lxPath = f; b.dataset.lxChanges = "1"; c.append(el("span", "pv-nm"), b); left.appendChild(c); }
   }
+  // a part cut in pages (C-6.8): under its own three pages, the frame, one line a page: its name, its ten, its
+  // clauses, its steps, then the review state of each of its three pages
+  const pages = p.pages || [];
+  if (pages.length) {
+    left.appendChild(el("h3", "pv-cap2", `Its pages · ${plural(pages.length, "page")}`));
+    for (const g of pages) {
+      const ln = el("div", "pv-ln pv-page"), a = el("span", "pv-nm", g.name);
+      if (g.files && g.files.contract) a.dataset.lxPath = g.files.contract;
+      const steps = g.hand != null ? `${plural(g.hand, "step")}${g.run ? ` (${g.run})` : ""}` : "no validation";
+      const m = el("span", "pv-m pv-sub", [g.ten != null ? `sections ${g.ten} to ${g.ten + 9}` : "no ten", plural(g.clauses || 0, "clause"), steps].join(" · "));
+      for (const [k, w] of [["contract", "contract"], ["readme", "README"], ["validation", "validation"]]) {
+        const f = g.files && g.files[k];
+        m.append(" · ");
+        if (!f) { m.appendChild(el("span", "pv-m is-grey", `no ${w}`)); continue; }
+        const s = fileMark(p, f, g.looks && g.looks[k]), sub = el("span", `pv-m ${s.cls}`, `${w} ${s.text}`);
+        sub.dataset.lxPath = f; m.appendChild(sub);
+      }
+      ln.append(a, m); left.appendChild(ln);
+    }
+  }
   // the part's other pages that wait for him
   const own = new Set(Object.values(p.files || {}));
+  for (const g of pages) for (const f of Object.values(g.files || {})) own.add(f);
   const others = (p.waits || []).filter((w) => !own.has(w.doc));
   if (others.length) {
     left.appendChild(el("h3", "pv-cap2", `And ${plural(others.length, "page")} more to read`));

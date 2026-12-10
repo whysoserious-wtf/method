@@ -19,6 +19,13 @@
               id has two rows; every by-hand step cited (`H-n`, outside a run log row) is a step of that page, or
               of the page a backticked `.../VALIDATION.md` before it in the same cell names; no step is defined
               twice; no step is ticked (`- [x]`): the run log is the only status.
+              A part cut in pages (method/contract_spec.md, the contract's rule 15): each page, a CONTRACT.md in a
+              folder of the part's specifications/, is held as a part's contract is, against the VALIDATION.md beside
+              it, and has a README.md beside it too. Its ten is read off its first numbered section or clause (1 for
+              10 to 19): a section or a clause of another ten, a page under 10, a step of its validation outside the
+              matching hundred (100 to 199 for the ten 10 to 19), two pages of one part sharing a ten and a step of
+              the root's validation numbered 100 or over are each found. A part with no specifications/ folder is
+              checked as before.
     One line per finding: the file, the line, the kind, what was found. Ends on `pages: <kind>: <n> files read,
     nothing found`, or the findings and exit 1.
 
@@ -80,6 +87,49 @@ function Get-Steps([string] $file) {
     return [pscustomobject] @{ steps = $steps; twice = $twice }
 }
 
+# A page of a part cut in pages: a CONTRACT.md in a folder of `specifications/`.
+function Test-PageContract([string] $file) {
+    return ((Split-Path -Leaf (Split-Path -Parent (Split-Path -Parent $file))) -eq 'specifications')
+}
+
+# A page's ten (1 for the sections 10 to 19) read off its first numbered section or clause, and what leaves it: a
+# section or a clause of another ten, or a page under 10. Each section number named once.
+function Get-PageTen([string] $file) {
+    $marks = @()
+    foreach ($l in (Get-PageLines $file)) {
+        if ($l.kind -ne 'text') { continue }
+        if ($l.text -match '^##\s+(\d+)\.') { $marks += [pscustomobject] @{ num = [int] $Matches[1]; id = ('section ' + $Matches[1]); n = $l.n; text = $l.text } }
+        foreach ($m in [regex]::Matches($l.text, '\*\*(C-(\d+)\.\d+)\*\*')) { $marks += [pscustomobject] @{ num = [int] $m.Groups[2].Value; id = $m.Groups[1].Value; n = $l.n; text = $l.text } }
+    }
+    $off = @()
+    if (-not $marks.Count) { return [pscustomobject] @{ ten = $null; off = $off } }
+    $ten = [int] [Math]::Floor($marks[0].num / 10)
+    if ($ten -lt 1) {
+        $off += [pscustomobject] @{ n = $marks[0].n; what = ('a page''s sections under 10 (a page takes one ten, 10 to 19 the first): ' + $marks[0].id); text = $marks[0].text }
+        return [pscustomobject] @{ ten = $null; off = $off }
+    }
+    $named = @{}
+    foreach ($k in $marks) {
+        if ([Math]::Floor($k.num / 10) -eq $ten -or $named.ContainsKey($k.num)) { continue }
+        $named[$k.num] = $true
+        $off += [pscustomobject] @{ n = $k.n; what = ('a section outside its page''s ten (' + ($ten * 10) + ' to ' + ($ten * 10 + 9) + '): ' + $k.id); text = $k.text }
+    }
+    return [pscustomobject] @{ ten = $ten; off = $off }
+}
+
+# The pages of a part cut in pages: each folder of its `specifications/` holding a CONTRACT.md, with its ten.
+function Get-PartPages([string] $dir) {
+    $spec = Join-Path $dir 'specifications'
+    if (-not (Test-Path -LiteralPath $spec -PathType Container)) { return @() }
+    $out = @()
+    foreach ($d in @(Get-ChildItem -LiteralPath $spec -Directory | Sort-Object Name)) {
+        $c = Join-Path $d.FullName 'CONTRACT.md'
+        if (-not (Test-Path -LiteralPath $c -PathType Leaf)) { continue }
+        $out += [pscustomobject] @{ rel = ('specifications/' + $d.Name + '/CONTRACT.md'); ten = (Get-PageTen $c).ten }
+    }
+    return $out
+}
+
 $read = 0
 foreach ($rel in $files) {
     $full = Join-Path $repoRoot $rel
@@ -97,8 +147,18 @@ foreach ($rel in $files) {
     }
     else {
         if ((Split-Path -Leaf $full) -cne 'CONTRACT.md') { continue }
-        $vrel = Join-Path (Split-Path -Parent $rel) 'VALIDATION.md'
+        $vrel = 'VALIDATION.md'
+        if (Split-Path -Parent $rel) { $vrel = Join-Path (Split-Path -Parent $rel) 'VALIDATION.md' }
         $vfull = Join-Path $repoRoot $vrel
+        # A page of a part cut in pages: its README beside it, its sections inside its ten.
+        $ten = $null
+        $isPage = Test-PageContract $full
+        if ($isPage) {
+            if (-not (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $full) 'README.md'))) { Hit $rel 1 'a page with no README.md beside it' '' }
+            $pt = Get-PageTen $full
+            $ten = $pt.ten
+            foreach ($o in $pt.off) { Hit $rel $o.n $o.what $o.text }
+        }
         if (-not (Test-Path -LiteralPath $vfull)) { Hit $rel 1 'no VALIDATION.md beside it' ''; continue }
         $clauses = [ordered]@{}
         foreach ($l in (Get-PageLines $full)) {
@@ -107,6 +167,26 @@ foreach ($rel in $files) {
         }
         $own = Get-Steps $vfull
         foreach ($s in $own.twice) { Hit $vrel 1 ('a step defined twice: ' + $s) '' }
+        # A page's steps take the hundred of its ten; the steps of a part cut in pages, at its root, stay under 100.
+        $pages = @()
+        if (-not $isPage) { $pages = @(Get-PartPages (Split-Path -Parent $full)) }
+        foreach ($s in @($own.steps.Keys | Sort-Object)) {
+            $num = [int] ($s -replace '^[HR]-', '')
+            if ($isPage -and $null -ne $ten -and [Math]::Floor($num / 100) -ne $ten) {
+                Hit $vrel $own.steps[$s] ('a step outside its page''s hundred (' + ($ten * 100) + ' to ' + ($ten * 100 + 99) + '): ' + $s) ''
+            }
+            if ($pages.Count -and $num -ge 100) { Hit $vrel $own.steps[$s] ('a step of the part as a whole numbered 100 or over: ' + $s) '' }
+        }
+        # Two pages of one part sharing a ten.
+        $byTen = @{}
+        foreach ($p in $pages) {
+            if ($null -eq $p.ten) { continue }
+            if (-not $byTen.ContainsKey($p.ten)) { $byTen[$p.ten] = @() }
+            $byTen[$p.ten] += $p.rel
+        }
+        foreach ($t in @($byTen.Keys | Sort-Object)) {
+            if ($byTen[$t].Count -gt 1) { Hit $rel 1 ('two pages sharing the ten ' + ($t * 10) + ' to ' + ($t * 10 + 9) + ': ' + ($byTen[$t] -join ', ')) '' }
+        }
         $rows = @{}
         $vdir = Split-Path -Parent $vfull
         foreach ($l in (Get-PageLines $vfull)) {

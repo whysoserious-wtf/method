@@ -72,7 +72,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-5.7 | the gate's step 10: 15 cases · input (a page, a script's comment, a row of the table, a name inside a longer word, every word in capitals and in small letters, the root README's two sentences in another page, the check's list or the read page's line in another file) and left alone (a file's extension, a review line, a line pointing at the tool's half by its path or at a tool's dot folder, the root README's two sentences, the check's own list, the LICENSE, the read page's line, a file outside the method's half), a finding naming its file, line and word; then the check over the method's half | — |
 | C-6.1 | the gate's step 7: 5 cases · input (a count of cases in a quoted line, of steps in words) and left alone (a coverage kind's count, a count named right after it, a run log row and a code block); then the check over every tracked page | — |
 | C-6.2 | the gate's step 8: 4 cases · input (a path there, a path missing, one read from the page's folder) and left alone (a placeholder, a pattern, `target/`, a machine's folder, a `kit: use` line); then the check over every tracked page | — |
-| C-6.3 | the gate's step 9: 4 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows); then the check over every tracked pair | — |
+| C-6.3 | the gate's step 9: 11 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows; a part cut in pages agreeing, a page's clause with no row in its own validation, a page's sections leaving its ten, two pages sharing a ten, a page's step outside its hundred, a root step of 100 or over, a page with no README or no validation beside it); then the check over every tracked pair | — |
 | C-6.4 | the gate's step 9: 3 cases · input (a step cited not there, a ticked step, a step of another page); then the check over every tracked pair | — |
 | C-7.1 | each project's gate | H-4 |
 | C-7.2 | each project's gate | H-4 |
@@ -82,7 +82,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-8.4 | — | H-5 (a note of yours and its answer in a document) |
 | C-8.5 | the gate's history step (step 4): the check over every tracked page, and its cases · input (a pass number, a revision, a date, a quotation, a review line holding an update, a pass or a third date) and left alone (a review line with its two dates and the mark, a run log row, a code block) | H-1 |
 | C-8.6 | the gate's history step: 1 case · output (two threads counted, the step green) | H-1 (the count in the history line) |
-| C-9.1 | 3 checks · input (which pages are listed), and the gate's review step | H-2 |
+| C-9.1 | 6 checks · input (which pages are listed; a part cut in pages, each page's three pages listed with their states), and the gate's review step | H-2 |
 | C-9.2 | 7 checks · output (each state, each mark, a word that is no mark) | H-2 |
 | C-9.3 | 2 checks · output (the summary's counts, never a red) | H-2 |
 | C-9.4 | 13 checks · fixtures (the text changed, a mark committed the next morning, the review line reworded, blank lines only, the hour from the record and without one) | H-5 |

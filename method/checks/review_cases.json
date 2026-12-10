@@ -261,6 +261,32 @@
       }
     },
     {
+      "name": "a part cut in pages: each page's three pages listed with their states, a page's contract with its clauses",
+      "proves": "C-9.1",
+      "steps": [
+        { "at": "2026-11-10T10:00:00+01:00", "files": {
+          "a/README.md": ["# a", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the map of the code"],
+          "a/CONTRACT.md": ["# a contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 1. Role", "", "the frame"],
+          "a/VALIDATION.md": ["# a validation", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the part as a whole"],
+          "a/specifications/first/README.md": ["# first", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "its files"],
+          "a/specifications/first/CONTRACT.md": ["# first contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 11. A theme", "", "- **C-11.1** the first promise"],
+          "a/specifications/first/VALIDATION.md": ["# first validation", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "its steps"],
+          "a/specifications/second/README.md": ["# second", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "its files"],
+          "a/specifications/second/CONTRACT.md": ["# second contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "## 21. A theme", "", "- **C-21.1** a promise"],
+          "a/specifications/second/VALIDATION.md": ["# second validation", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "its steps"] } },
+        { "at": "2026-11-12T09:00:00+01:00", "files": {
+          "a/specifications/first/CONTRACT.md": ["# first contract", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "## 11. A theme", "", "- **C-11.1** the first promise", "- **C-11.2** a second promise"] } }
+      ],
+      "listed": ["a/CONTRACT.md", "a/README.md", "a/specifications/first/CONTRACT.md", "a/specifications/first/README.md", "a/specifications/first/VALIDATION.md", "a/specifications/second/CONTRACT.md", "a/specifications/second/README.md", "a/specifications/second/VALIDATION.md", "a/VALIDATION.md"],
+      "expect": {
+        "a/specifications/first/CONTRACT.md": { "state": "changed since", "mark": "ok", "clauses": { "added": ["C-11.2"], "removed": [], "reworded": [] } },
+        "a/specifications/first/README.md": { "state": "reviewed", "mark": "ok" },
+        "a/specifications/first/VALIDATION.md": { "state": "never reviewed" },
+        "a/specifications/second/CONTRACT.md": { "state": "never reviewed" }
+      },
+      "lines": ["    clauses: C-11.2 added"]
+    },
+    {
       "name": "the rows and the summary: each state counted, an answered page by its text, an unknown mark apart",
       "proves": "C-9.2, C-9.3",
       "table": ["parts:", "  a: { stage: design, edits: open, path: a }", "  b: { stage: design, edits: open, path: b }"],

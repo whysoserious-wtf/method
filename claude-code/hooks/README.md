@@ -65,6 +65,7 @@ The choices of this build, for whoever works on the code. The contract does not 
 - the markers: `asks\<session>-<kind>` for a yes to a prompt, `edits-<repo>\<session>-<row>` for an ask row, `additions-<repo>\<session>-<row>` for the additions under a lock, `scripts\<session>` for the scripts the lists run, all under `%LOCALAPPDATA%\method-grants\`; the folder deleted by the owner, every kind asks again
 - the wiring: a timeout of 15 seconds for the shell hook and the edit guard, 10 for the asks hook; the two hooks before a call with `"onFailure": "block"`
 - a hook that cannot judge: one line on the error stream, then exit 2, which blocks the call
+- a path that cannot be reached (`Test-PathQuiet` in `one_command.ps1`): an `IOException` of `Test-Path`, as a network-looking word throws on a machine joined to a network, reads as no such path; any other failure is thrown again, and the call is refused
 - git's options: one list per verb in `one_command.ps1` (`$GitOptionSpecs`), each option written whole; an everyday option missing from it costs a prompt, and is added there
 - the never-kinds: the pattern `$never` in `asks.ps1`, and `Get-NeverReason` of the shell hook; the calls asked every time: `Get-OnceReason` of the shell hook, read by the asks hook and `grant.ps1`
 - the `worktree` clause compares only the file called: a helper it loads from the worktree is not compared

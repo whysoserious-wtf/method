@@ -73,16 +73,18 @@ This part is validated two ways:
 ## Parts
 
 - [ ] **H-4** Parts shows one part at a time, the next thing for you first.
-  It proves C-6.4, C-6.5, C-9.1, C-9.3 and C-9.6: the steps a part owes come from its run log, so the page never invents a step or forgets one.
+  It proves C-6.4, C-6.5, C-6.8, C-9.1, C-9.3 and C-9.6: the steps a part owes come from its run log, so the page never invents a step or forgets one, and a part cut in pages shows each page.
   1. Click the tab Parts.
      - See: the parts listed at the left by stage, an orange dot before each part with a next thing, `beta` chosen.
   2. Read the right side.
      - See: first "Next for you: read beta/CONTRACT.md · its promise C-4.2 changed since your ok"; under the name, `design · edits open · 40 lines · 3 clauses`; `CONTRACT.md`, changed since your ok, with its day and hour; `README.md`, "answers your note"; `VALIDATION.md`, "never read".
   3. Read "By hand" and what is listed under it, with `target/walk-sample/beta/VALIDATION.md` open at its run log.
      - See: H-3, "Beta names what it cannot read.", failed, with its day, as the log's last row for it says; H-1, "Beta reads the sample's table.", changed since its run, to run again; H-2, "Beta writes its file whole.", plain: the log has no row for it.
-  4. Click `gamma`, then `alpha`.
+  4. Click `delta`.
+     - See: `5 clauses` under the name; under its three pages, "Its pages · 2 pages": `reading`, sections 10 to 19, 2 clauses, 1 step, its contract, README and validation ok; `writing`, sections 20 to 29, 3 clauses, 1 step (nothing run), its contract never read.
+  5. Click `gamma`, then `alpha`.
      - See: "Next for you: read gamma/README.md · never read"; then "Next for you: nothing waits for you here".
-  5. Press F5.
+  6. Press F5.
      - See: the address ends in `#parts/alpha` and `alpha` is still chosen.
 
 ## Growth and tokens
@@ -90,15 +92,15 @@ This part is validated two ways:
 - [ ] **H-6** The code over time is your project's, from its first real week to the agent's target.
   It proves C-7.1 to C-7.5 and C-9.4: the chart ends on the lines the tree holds today, and what is hidden or switched off is named, so the picture never lies by leaving something out.
   1. Click the tab Growth and tokens and read the first box, at the left.
-     - See: `649 lines today`, `+10 this week`, a mean a week and a month, and `since` the first week that holds real lines.
+     - See: `744 lines today`, `+10 this week`, a mean a week and a month, and `since` the first week that holds real lines.
   2. Read the chart's right end against "lines today".
-     - See: the areas end level with 649.
+     - See: the areas end level with 744.
   3. Read the dashed line and the sentence under the chart.
-     - See: "the agent's target: 1,149" with a day three weeks ahead, said as cut on the axis, and the target's note under the chart.
+     - See: "the agent's target: 1,244" with a day three weeks ahead, said as cut on the axis, and the target's note under the chart.
   4. Read the bar under the chart and the grey lines under it.
-     - See: front 220, docs 254, yaml 63, scripts 95, other 17, which add up to 649; then `hidden: notes 40 lines` and `not ours: 150 lines`, naming `vendor`.
+     - See: front 220, docs 348, yaml 64, scripts 95, other 17, which add up to 744; then `hidden: notes 40 lines` and `not ours: 150 lines`, naming `vendor`.
   5. Click `docs` in the legend, then click it again.
-     - See: first it is struck through, gone from the chart, "lines today" reads 395, and a line names it as off; then it is back, and 649.
+     - See: first it is struck through, gone from the chart, "lines today" reads 396, and a line names it as off; then it is back, and 744.
   6. Click `1 month` above the chart, then press F5.
      - See: the chart starts a month back, and still does after the reload.
 
@@ -147,6 +149,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-6.5 | a failed step and its date, a waits-on line, a step changed after its run, one unchanged | 5 checks · input | H-4 |
 | C-6.6 | a parked part and a row not ours quiet | 2 checks · output | H-3 |
 | C-6.7 | a family by folder, by the names' start, by `family:`, out of any by `none`; their order; the fold and what it says | 7 checks · output and template | H-3 |
+| C-6.8 | a part cut in pages in the walk's sample: its pages in the order of their tens, each its ten, its clauses, its steps and the states of its three pages, the part's clauses and steps counting every page's; a part without the folder has none; the template's one line a page | 3 checks · output and template | H-4 |
 | C-7.1 | the kinds, the patterns, the files never counted, the weeks equal to the tree when files move | 25 checks · fixtures | H-6 |
 | C-7.2 | the paths not ours apart, a kind and a folder hidden, a bad hide key named, moved lines named where they land | 7 checks · input | H-6 |
 | C-7.3 | the kinds' buttons, kept for the project | 1 check · template | H-6 |

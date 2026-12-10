@@ -11,6 +11,10 @@
                repository): green, every copy the same, the three pages never reviewed; then a copy that
                differs and a machine without the method's folder, each a note and the gate still green;
                a second run keeps every file to the byte; no commit, no remote, its own git folder
+      e        a part cut in pages added to a new project: its gate green, each page held against its own
+               validation; then a page's clause with no row, a step outside its hundred, a section outside its
+               ten, two pages sharing a ten, a page with no README, one with no validation and a root step of 100:
+               its gate red, each named
       b        a folder with a table and a README of its own: both kept to the byte, the rest added
       c, d     the preview: on a folder that is not there, and on one with a file of its own
       box      a folder beside the project with a file in it, compared before and after
@@ -180,6 +184,55 @@ $remote = Invoke-Git $a @('remote')
 $topA = Invoke-Git $a @('rev-parse', '--show-toplevel')
 Case 'C-4.6' 'no commit, no remote' ($head.code -ne 0 -and $remote.lines.Count -eq 0)
 Case 'C-4.6' 'a folder inside another repository, not under git of its own: made its own git folder' ((Test-Path -LiteralPath (Join-Path $a '.git')) -and $topA.code -eq 0 -and ([string] $topA.lines[0]).Replace('/', '\') -ieq $a -and @($r.lines | Where-Object { $_ -match '^made a git folder -> ' }).Count -eq 1)
+
+# ---- e: a part cut in pages, the project's own gate on it: green as written, then red on each fault, named ----
+function Write-Page([string] $dir, [string] $rel, [string] $text) {
+    $full = Join-Path $dir $rel
+    [void] [IO.Directory]::CreateDirectory((Split-Path -Parent $full))
+    [IO.File]::WriteAllText($full, $text, $utf8)
+}
+function Write-Cut([string] $dir) {
+    [IO.File]::AppendAllText((Join-Path $dir 'status.yaml'), "  cut: { stage: design, edits: open, path: cut }`n", $utf8)
+    Write-Page $dir 'cut/README.md' "# cut`n"
+    Write-Page $dir 'cut/CONTRACT.md' "# cut`n`n## 1. Role`n`nThe frame: its pages below.`n"
+    Write-Page $dir 'cut/VALIDATION.md' "# cut`n`n- [ ] **H-001** The part as a whole.`n"
+    foreach ($pg in @(@('reading', 1), @('writing', 2))) {
+        Write-Page $dir ('cut/specifications/{0}/README.md' -f $pg[0]) "# a page`n"
+        Write-Page $dir ('cut/specifications/{0}/CONTRACT.md' -f $pg[0]) ("# a page`n`n## {0}0. Role`n`nOne subject.`n`n## {0}1. A theme`n`n- **C-{0}1.1** One promise.`n- **C-{0}1.2** Another.`n" -f $pg[1])
+        Write-Page $dir ('cut/specifications/{0}/VALIDATION.md' -f $pg[0]) ("# a page`n`n- [ ] **H-{0}01** A step.`n`n| Clause | By hand |`n|---|---|`n| C-{0}1.1 | H-{0}01 |`n| C-{0}1.2 | H-{0}01 |`n" -f $pg[1])
+    }
+}
+$e = Join-Path $base 'e'
+$re = New-Project $e 'sample'
+Write-Cut $e
+$env:METHOD_REPO = $repo
+$ge = Invoke-Ps (Join-Path $e 'scripts\verify.ps1') @()
+if ($null -eq $was) { Remove-Item Env:METHOD_REPO -ErrorAction SilentlyContinue } else { $env:METHOD_REPO = $was }
+Case 'C-4.2' 'a part cut in pages, each page held against its own validation: the clauses ok, the gate green' ($re.code -eq 0 -and $ge.code -eq 0 -and (Get-Last $ge.lines) -eq 'green' -and @($ge.lines | Where-Object { $_ -match '^ok\s+clauses: \d+ clause\(s\), one row each' }).Count -eq 1)
+if ($ge.code -ne 0) { $ge.lines | ForEach-Object { '    ' + $_ } }
+# the faults: a page's clause with no row and a step outside its hundred (reading); a section leaving its ten, the ten
+# of reading shared, no README (writing); no validation (third); a root step of 100
+Write-Page $e 'cut/VALIDATION.md' "# cut`n`n- [ ] **H-101** The part as a whole.`n"
+Write-Page $e 'cut/specifications/reading/VALIDATION.md' "# a page`n`n- [ ] **H-301** A step.`n`n| Clause | By hand |`n|---|---|`n| C-11.1 | H-301 |`n"
+Write-Page $e 'cut/specifications/writing/CONTRACT.md' "# a page`n`n## 10. Role`n`nOne subject.`n`n## 31. A theme`n`n- **C-31.1** One promise.`n"
+Write-Page $e 'cut/specifications/writing/VALIDATION.md' "# a page`n`n- [ ] **H-101** A step.`n`n| Clause | By hand |`n|---|---|`n| C-31.1 | H-101 |`n"
+Remove-Item -LiteralPath (Join-Path $e 'cut/specifications/writing/README.md') -Force
+Write-Page $e 'cut/specifications/third/README.md' "# a page`n"
+Write-Page $e 'cut/specifications/third/CONTRACT.md' "# a page`n`n## 40. Role`n`nOne subject.`n`n## 41. A theme`n`n- **C-41.1** One promise.`n"
+$env:METHOD_REPO = $repo
+$gr = Invoke-Ps (Join-Path $e 'scripts\verify.ps1') @()
+if ($null -eq $was) { Remove-Item Env:METHOD_REPO -ErrorAction SilentlyContinue } else { $env:METHOD_REPO = $was }
+$wantRed = @(
+    'cut/specifications/reading/CONTRACT.md C-11.2: 0 row(s)',
+    'cut/specifications/reading/VALIDATION.md: H-301 outside its hundred (100 to 199)',
+    'cut/specifications/writing/CONTRACT.md: section 31 outside its ten (10 to 19)',
+    'cut/specifications/reading, cut/specifications/writing: two pages share the ten 10 to 19',
+    'cut/specifications/writing: no README.md beside its contract',
+    'cut/specifications/third: no VALIDATION.md beside its contract',
+    'cut/VALIDATION.md: H-101 of the part as a whole numbered 100 or over')
+$notSaid = @($wantRed | Where-Object { $w = $_; @($gr.lines | Where-Object { $_.Trim() -ceq $w }).Count -ne 1 })
+Case 'C-4.2' 'a part cut in pages with its faults: the clauses red, each fault named on its line' ($gr.code -eq 1 -and (Get-Last $gr.lines) -eq 'red' -and @($gr.lines | Where-Object { $_ -match '^red\s+clauses: ' }).Count -eq 1 -and $notSaid.Count -eq 0)
+if ($notSaid.Count) { $notSaid | ForEach-Object { '    not said: ' + $_ }; $gr.lines | ForEach-Object { '    ' + $_ } }
 
 # ---- b: a folder with a table and a README of its own ----
 $b = Join-Path $base 'b'

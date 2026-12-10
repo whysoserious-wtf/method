@@ -47,7 +47,7 @@ The owner reads what the method's review report says waits, and the page adds no
 
 ## 6. The parts and where they stand
 
-The table is the list of the parts, and the page shows each as its pages and its run log say. The clauses: a row is a part (C-6.1), a part's pages in the side bar's states (C-6.2), its stages reached or not (C-6.3), the steps owed from the run log (C-6.4, C-6.5), a parked part and a row not ours kept quiet (C-6.6), a family of parts folded into one row (C-6.7).
+The table is the list of the parts, and the page shows each as its pages and its run log say. The clauses: a row is a part (C-6.1), a part's pages in the side bar's states (C-6.2), its stages reached or not (C-6.3), the steps owed from the run log (C-6.4, C-6.5), a parked part and a row not ours kept quiet (C-6.6), a family of parts folded into one row (C-6.7), a part cut in pages shown page by page (C-6.8).
 
 - **C-6.1** Every row of `status.yaml` is one part on the page, and only the rows: a folder without a row is not shown. A row is read whatever its quotes, its comment or its indent. The parts are listed by stage, in the order a part lives through them (design, test, validated, released, parked), a part with a contract before one without, then in the table's own order. A row dated before the last commit under its path is said "older than the code", both dates given: the agent's to refresh, never a page for the owner to read.
 - **C-6.2** A part's three pages show the review states, each in its colour and with its sign: ok, read, changed since the owner's mark, never read, to rework, reworked. Its validation page shows its run instead when it has steps and a run log: nothing run, some steps run, every step run, a step to run again, a step failed.
@@ -56,6 +56,7 @@ The table is the list of the parts, and the page shows each as its pages and its
 - **C-6.5** A step is "to run again" when it was run good and its own words changed after the day of that run. A step that failed says so with its date. An owed step that waits on something says on what.
 - **C-6.6** A "parked" part, and a row "not ours" (no stage, `edits: ask`: code that is not the project's own), stay quiet: they count in no figure, owe nothing, and sit folded at the end.
 - **C-6.7** Parts that live together are one row, a "family". The page guesses it: three or more parts under one folder, named after the folder; and inside a folder, three or more parts whose names start alike (`axs_…`), named after that start. A part's row in the table may say its family in one word (`family:`), or `none` to stay out of any, and that word wins over the guess. Each cell of a family is the state of the member that most needs the owner; its numbers are their sums; a click unfolds it; resting on it says why it folded and the word that changes it.
+- **C-6.8** A part whose contract is cut in pages counts the clauses and the steps of every page, and shows under its own three pages one line a page: the page's name, its clauses, its steps, the review state of each of its three pages.
 
 ## 7. The code over time
 

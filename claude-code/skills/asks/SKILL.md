@@ -22,8 +22,10 @@ was let through on a pass's up-front grant (`grant.ps1`): count those apart.
    `claude-code/lists/settings.user.json`, a chain or a pipe (the agent's habit), an interpreter or a
    download (right to prompt), a doubt of the auto-mode classifier (a wording line missing in
    `autoMode.allow`).
-3. Propose, per kind, one of: a line in `permissions.allow` or `ask` of
-   `claude-code/lists/settings.user.json`; a wording line in `autoMode.allow`; a habit rule in
+3. Propose, per kind, one of: a line in `permissions.allow` or `ask`, in the owner's own file
+   `local/settings.own.json` when the rule names his repositories, his scripts or his tools (the
+   file is his: propose the line, he writes it), in `claude-code/lists/settings.user.json` when it
+   is a rule for every clone; a wording line in `autoMode.allow`; a habit rule in
    `claude-code/skills/method/thread.md` (the way to write the call so it matches); nothing, because it
    must prompt. Never propose allowing an interpreter, a download, a force push, a history
    rewrite, a recursive delete, a write under a data folder, a key file.

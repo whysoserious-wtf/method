@@ -45,7 +45,7 @@ The choices of this build, for whoever works on the code. The contract does not 
 
 - a log line: `time | verdict | folder | kind | the call`
 - the rule shapes proposed: exact with no star (`PowerShell(Get-Location)`), or the tool, the call's first words, a space and one star last (`PowerShell(cargo test *)`)
-- where a proposal goes: `permissions.allow` or `ask` of `claude-code/lists/settings.user.json`; a wording line in its `autoMode.allow`; a habit rule in `claude-code/skills/method/thread.md`
+- where a proposal goes: `permissions.allow` or `ask` of the owner's own file, `local/settings.own.json`, when the rule names his repositories, his scripts or his tools; of `claude-code/lists/settings.user.json` when it is a rule for every clone; a wording line in the lists' `autoMode.allow`; a habit rule in `claude-code/skills/method/thread.md`
 - never proposed: allowing an interpreter, a download, a force push, a history rewrite, a recursive delete, a write under a data folder, a key file
 - a builder's refused call: its grant proposed for the next brief, or a reason it stays refused
 - applied through `claude-code/install/sync-claude.ps1`, which prompts

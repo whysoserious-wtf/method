@@ -304,7 +304,7 @@ function Find-KeyReach($segs, [string]$base) {
             }
             if ($listing) { continue }
             $full = Resolve-Full $w $base
-            if ($full -and (Test-Path -LiteralPath $full -PathType Container) -and (Test-FolderHoldsKey $full)) { return ('a read of a whole folder that holds a key file ({0})' -f $w) }
+            if ($full -and (Test-PathQuiet $full -Container) -and (Test-FolderHoldsKey $full)) { return ('a read of a whole folder that holds a key file ({0})' -f $w) }
         }
     }
     return ''
@@ -515,6 +515,14 @@ function ConvertTo-WinPath([string]$t) {
 # character). Any other word is simply not a path where a path is looked for, never an error (C-6.8).
 $BadPathChars = [System.IO.Path]::GetInvalidPathChars()
 function Test-PathWord([string]$t) { return ($null -ne $t) -and ($t.IndexOfAny($BadPathChars) -lt 0) }
+# Test-Path that answers false where it would throw: a network-looking path on a machine that
+# looks it up on its network ("The network path was not found").
+function Test-PathQuiet([string]$p, [switch]$Container) {
+    try {
+        if ($Container) { return [bool](Test-Path -LiteralPath $p -PathType Container -ErrorAction Stop) }
+        return [bool](Test-Path -LiteralPath $p -ErrorAction Stop)
+    } catch { return $false }
+}
 function Resolve-Full([string]$t, [string]$base) {
     if (-not (Test-PathWord $t)) { return $null }
     $t = ConvertTo-WinPath $t
@@ -543,7 +551,7 @@ function Find-TableRoots([string]$full) {
     $out = @()
     $dir = Split-Path -Parent $full
     while ($dir) {
-        if (Test-Path -LiteralPath (Join-Path $dir 'status.yaml')) { $out += $dir }
+        if (Test-PathQuiet (Join-Path $dir 'status.yaml')) { $out += $dir }
         $parent = Split-Path -Parent $dir
         if (-not $parent -or $parent -eq $dir) { break }
         $dir = $parent
@@ -637,7 +645,7 @@ function Get-GlobProtection([string]$t, [string]$base) {
     $segEnd = $w.IndexOf('\', $cut2)
     $seg = if ($segEnd -ge 0) { $w.Substring($slash + 1, $segEnd - $slash - 1) } else { $w.Substring($slash + 1) }
     $dirFull = Resolve-Full $folder $base
-    if ($dirFull -and (Test-Like '.git' $seg) -and (Test-Path -LiteralPath (Join-Path $dirFull '.git'))) { return 'a wildcard reaching a .git folder' }
+    if ($dirFull -and (Test-Like '.git' $seg) -and (Test-PathQuiet (Join-Path $dirFull '.git'))) { return 'a wildcard reaching a .git folder' }
     # The scripts the lists run without asking: one under the fixed part, or (the lists unreadable) any script file.
     $listed = Get-Listed ($full + '\x')
     if ($null -eq $listed -or -not $listed.ok) {
@@ -965,7 +973,7 @@ function Get-OwnRepos {
     try {
         if (-not $HookRepo) { return @() }
         $f = Join-Path $HookRepo 'claude-code\lists\settings.user.json'
-        if (-not (Test-Path -LiteralPath $f)) { return @() }
+        if (-not (Test-PathQuiet $f)) { return @() }
         $s = Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json
         $raw = if ($s.env -and (@($s.env.PSObject.Properties.Name) -contains 'METHOD_PUSH_REPOS')) { [string]$s.env.METHOD_PUSH_REPOS } else { '' }
         $v = $raw.Replace('<METHOD>', $HookRepo.Replace('\', '/'))
@@ -973,9 +981,9 @@ function Get-OwnRepos {
     } catch { return @() }
 }
 function Find-GitTop([string]$dir) {
-    if (-not $dir -or -not (Test-Path -LiteralPath $dir)) { return $null }
+    if (-not $dir -or -not (Test-PathQuiet $dir)) { return $null }
     while ($dir) {
-        if (Test-Path -LiteralPath (Join-Path $dir '.git')) { return $dir.TrimEnd('\') }
+        if (Test-PathQuiet (Join-Path $dir '.git')) { return $dir.TrimEnd('\') }
         $parent = Split-Path -Parent $dir
         if (-not $parent -or $parent -eq $dir) { return $null }
         $dir = $parent
@@ -1270,7 +1278,7 @@ function Get-GitVerbBare($argv, [string]$cwd) {
             if ($rest -ccontains '--' -or $rest -ccontains '.' -or (Test-Flag $rest @('--force', '--patch', '--ours', '--theirs', '--merge', '--orphan') 'fBpm')) { return Ask 'checkout of files or a forced checkout (changes discarded)' }
             if (Test-Flag $rest @() 'b') { return Allow 'checkout -b' }
             if ($pos.Count -ne 1) { return Ask 'checkout of several names (files, maybe)' }
-            if ((Test-PathWord $pos[0]) -and (Test-Path -LiteralPath (Join-Path $dir $pos[0]))) { return Ask ('checkout {0}: a path of the working tree (its changes discarded)' -f $pos[0]) }
+            if ((Test-PathWord $pos[0]) -and (Test-PathQuiet (Join-Path $dir $pos[0]))) { return Ask ('checkout {0}: a path of the working tree (its changes discarded)' -f $pos[0]) }
             return Allow $verb
         }
         'push' {

@@ -2,12 +2,13 @@
 .SYNOPSIS
     The owner's data folders, named once, in the lists: dot-sourced, it defines Get-DataFolders and
     Test-DataFolder, and the open folders of a data folder with the judgment of a call that names one
-    (Get-DataOpen, Get-DataCall, Test-DataOpenKind: hooks CONTRACT C-5.15, C-4.12). Read by the three
+    (Get-DataOpen, Get-DataCall, Test-DataOpenKind: hooks CONTRACT C-5.15, C-4.12), and what a read reaches
+    of them (Get-DataPathReach, Get-DataReadReach: hooks CONTRACT C-7.1 to C-7.6). Read by the four
     hooks and grant.ps1 beside it, and by the settings lint. It also
     defines Get-ListedScripts and Test-ListedScript, the scripts the lists' allow rules run without
     asking, read by the edit guard and the shell hook (at the end of this file), and Test-BuilderCall
     with $BuilderSentence, whose call it is and what a builder reads when a prompt is refused to it
-    (hooks CONTRACT C-5.11), read by the three hooks.
+    (hooks CONTRACT C-5.11), read by the four hooks.
 
 .DESCRIPTION
     The data folders are `env.METHOD_DATA_FOLDERS` of the repository's claude-code/lists/settings.user.json:
@@ -340,6 +341,201 @@ function Test-DataOpenKind([string] $Kind, $Open) {
     return $false
 }
 
+# -- What a read reaches of the data folders (hooks CONTRACT C-7.1 to C-7.6) ---------------------------
+# A path is read as text, never asked of the disk under a data folder: its segments from a base, its drive
+# first (`C:`), `.` and `..` resolved, each name as Windows reads it (a stream suffix off, trailing dots and
+# spaces off), an 8.3 short name read as a wildcard of its letters (`RECORD~1` as `RECORD*`), a device path
+# (`\\?\`, `\\.\`) and a drive's administrative share (`\\host\C$\`) read as the drive's path; any other
+# network path is odd: no folder can be compared with it. A segment holding `*`, `?`, `[...]` or `{...}` is a
+# wildcard, matched against a data folder's names, `**` any number of them.
+# Get-DataPathReach <text> <base> <folders> <open>: { data (the data folder reached, or $null); open (the
+# open folder it names only, or $null); how (`in`: the folder or under it; `holds`: a folder holding it;
+# `pattern`: a wildcard that can reach it); through (by a junction); odd (why it cannot be compared) }. A path
+# or a pattern whose fixed part is under an open folder of the data folder it reaches, written with no `..`,
+# names that open folder only. Only a path that reaches no data folder as written is resolved on the disk:
+# its fixed part's real place, every junction and link on its way followed (Get-DataRealPath).
+function Get-DataHomeDir {
+    if ($env:USERPROFILE) { return $env:USERPROFILE.TrimEnd('\') }
+    return [Environment]::GetFolderPath('UserProfile')
+}
+function Test-DataWildSeg([string] $S) {
+    if (-not $S) { return $false }
+    return ($S.IndexOfAny([char[]]'*?') -ge 0) -or ($S -match '\[[^\]]*\]') -or ($S -match '\{[^}]*\}')
+}
+# One name of a path as Windows reads it, or '' when it names nothing.
+function ConvertTo-DataName([string] $N) {
+    $c = $N.IndexOf(':')
+    if ($c -ge 0) { $N = $N.Substring(0, $c) }
+    $N = $N.TrimEnd('.', ' ')
+    if ($N -match '^([^~]{1,6})~\d+(\.[^.]{0,3})?$') { $N = $Matches[1] + '*' }
+    return $N
+}
+function ConvertTo-DataSegments([string] $Text, [string] $Base) {
+    $out = [pscustomobject]@{ segs = $null; odd = ''; dotdot = $false }
+    $t = ([string] $Text).Trim()
+    if (-not $t -or $t.IndexOfAny([IO.Path]::GetInvalidPathChars()) -ge 0) { return $out }
+    if ($t -match '^/([A-Za-z])(/.*)?$') { $t = $Matches[1] + ':' + $(if ($Matches[2]) { $Matches[2] } else { '/' }) }
+    if ($t -match '^~(?=[\\/]|$)') { $t = (Get-DataHomeDir) + $t.Substring(1) }
+    $t = $t.Replace('/', '\')
+    if ($t -match '^\\\\[?.]\\(.*)$') {
+        $t = $Matches[1]
+        if ($t -match '^(?i)UNC\\(.*)$') { $t = '\\' + $Matches[1] }
+        elseif ($t -notmatch '^[A-Za-z]:') { $out.odd = 'a device path'; return $out }
+    }
+    if ($t -match '^\\\\[^\\]+\\([A-Za-z])\$(\\.*)?$') { $t = $Matches[1] + ':' + $(if ($Matches[2]) { $Matches[2] } else { '\' }) }
+    if ($t.StartsWith('\\')) { $out.odd = 'a network path'; return $out }
+    $segs = New-Object System.Collections.ArrayList
+    if ($t -match '^([A-Za-z]):(.*)$') {
+        [void] $segs.Add($Matches[1].ToUpperInvariant() + ':')
+        $rest = $Matches[2]
+    }
+    else {
+        if (-not $Base) { return $out }
+        $b = ConvertTo-DataSegments $Base ''
+        if (-not $b.segs) { return $out }
+        if ($t.StartsWith('\')) { [void] $segs.Add($b.segs[0]) }
+        else { foreach ($x in @($b.segs)) { [void] $segs.Add($x) } }
+        $rest = $t
+    }
+    foreach ($piece in ($rest -split '\\')) {
+        if (-not $piece -or $piece -eq '.') { continue }
+        if ($piece -eq '..') { $out.dotdot = $true; if ($segs.Count -gt 1) { $segs.RemoveAt($segs.Count - 1) }; continue }
+        $n = ConvertTo-DataName $piece
+        if ($n) { [void] $segs.Add($n) }
+    }
+    $out.segs = @($segs)
+    return $out
+}
+function Split-DataSegs([string] $Full) { return @($Full.TrimEnd('\') -split '\\' | Where-Object { $_ }) }
+function Join-DataSegs($Segs) {
+    $s = @($Segs)
+    if ($s.Count -le 1) { return ([string] $s[0]) + '\' }
+    return ($s -join '\')
+}
+# One name against one segment of a pattern: equal, or matched as a wildcard (a bracket class any letter, a
+# brace group any text), capitals ignored.
+function Test-DataSegLike([string] $Pat, [string] $Name) {
+    if ($Pat.Equals($Name, [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    if (-not (Test-DataWildSeg $Pat)) { return $false }
+    $rx = New-Object System.Text.StringBuilder '^'
+    $i = 0
+    while ($i -lt $Pat.Length) {
+        $c = $Pat[$i]
+        if ($c -eq '*') { [void] $rx.Append('.*') }
+        elseif ($c -eq '?') { [void] $rx.Append('.') }
+        elseif ($c -eq '[') { $k = $Pat.IndexOf(']', $i + 1); if ($k -gt $i + 1) { [void] $rx.Append('.'); $i = $k } else { [void] $rx.Append('\[') } }
+        elseif ($c -eq '{') { $k = $Pat.IndexOf('}', $i + 1); if ($k -gt $i) { [void] $rx.Append('.*'); $i = $k } else { [void] $rx.Append('\{') } }
+        else { [void] $rx.Append([regex]::Escape([string] $c)) }
+        $i++
+    }
+    [void] $rx.Append('$')
+    return [regex]::IsMatch($Name, $rx.ToString(), 'IgnoreCase')
+}
+# True when the segments can name the data folder's, a path under it, or a folder holding it.
+function Test-DataSegsReach($PatSegs, $DirSegs, [int] $At = 0, [int] $In = 0) {
+    $pat = @($PatSegs); $dir = @($DirSegs)
+    while ($true) {
+        if ($In -ge $dir.Count -or $At -ge $pat.Count) { return $true }
+        if ($pat[$At] -eq '**') {
+            if (Test-DataSegsReach $pat $dir ($At + 1) $In) { return $true }
+            $In++; continue
+        }
+        if (-not (Test-DataSegLike ([string] $pat[$At]) ([string] $dir[$In]))) { return $false }
+        $At++; $In++
+    }
+}
+function Get-DataPathReach([string] $Text, [string] $Base, $Folders, $Open, [switch] $NoReal) {
+    $r = [pscustomobject]@{ data = $null; open = $null; how = ''; through = $false; odd = '' }
+    if (-not $Folders -or -not @($Folders).Count) { return $r }
+    $s = ConvertTo-DataSegments $Text $Base
+    if ($s.odd) { $r.odd = $s.odd; return $r }
+    if (-not $s.segs) { return $r }
+    # PowerShell's names ignore capitals: every name below is its own.
+    $pSegs = @($s.segs)
+    $fixed = $pSegs.Count
+    for ($i = 0; $i -lt $pSegs.Count; $i++) { if (Test-DataWildSeg $pSegs[$i]) { $fixed = $i; break } }
+    foreach ($folder in @($Folders)) {
+        if (-not $folder) { continue }
+        $dSegs = @(Split-DataSegs $folder)
+        if (-not (Test-DataSegsReach $pSegs $dSegs)) { continue }
+        $hit = $null
+        if (-not $s.dotdot) {
+            foreach ($one in @($Open)) {
+                if (-not $one -or -not ([string] $one.data).Equals($folder, [StringComparison]::OrdinalIgnoreCase)) { continue }
+                $oSegs = @(Split-DataSegs $one.path)
+                if ($fixed -lt $oSegs.Count) { continue }
+                $same = $true
+                for ($k = 0; $k -lt $oSegs.Count; $k++) { if (-not ([string] $pSegs[$k]).Equals([string] $oSegs[$k], [StringComparison]::OrdinalIgnoreCase)) { $same = $false; break } }
+                if ($same) { $hit = $one; break }
+            }
+        }
+        if ($hit) { if (-not $r.open) { $r.open = $hit }; continue }
+        $r.data = $folder
+        $r.how = if ($fixed -lt $pSegs.Count) { 'pattern' } elseif ($pSegs.Count -lt $dSegs.Count) { 'holds' } else { 'in' }
+        return $r
+    }
+    if ($r.open -or $NoReal -or $fixed -lt 1) { return $r }
+    # Written outside every data folder: the real place of its fixed part, every junction and link followed.
+    $fixedText = Join-DataSegs @($pSegs[0..($fixed - 1)])
+    $real = Get-DataRealPath $fixedText
+    if ($real -and -not $real.TrimEnd('\').Equals($fixedText.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
+        $tail = if ($fixed -lt $pSegs.Count) { '\' + (@($pSegs[$fixed..($pSegs.Count - 1)]) -join '\') } else { '' }
+        $r2 = Get-DataPathReach ($real.TrimEnd('\') + $tail) '' $Folders $Open -NoReal
+        if ($r2.data) { $r.data = $r2.data; $r.how = $r2.how; $r.through = $true }
+        elseif ($r2.open) { $r.open = $r2.open; $r.through = $true }
+    }
+    return $r
+}
+# The paths a reading tool's call reads (C-7.1): Read's file_path; Grep's path, else the call's folder, and its
+# glob when it holds an absolute path; Glob's path, else the call's folder, and its pattern from there (an
+# absolute pattern as it is). $null when the tool needs a path and the call gives none.
+function Test-DataAbsolute([string] $T) { return [bool] ($T -and ($T.Trim() -match '^([A-Za-z]:|[\\/]|~)')) }
+function Get-DataReadTargets([string] $Tool, $In, [string] $Base) {
+    $get = {
+        param($n)
+        if ($In -and $In.PSObject.Properties.Name -contains $n -and $null -ne $In.$n) { return [string] $In.$n }
+        return ''
+    }
+    switch ($Tool) {
+        'Read' {
+            $p = & $get 'file_path'
+            if (-not $p.Trim()) { return $null }
+            return , @($p)
+        }
+        'Grep' {
+            $p = & $get 'path'
+            $t = @($(if ($p.Trim()) { $p } else { $Base }))
+            $g = & $get 'glob'
+            if (Test-DataAbsolute $g) { $t += $g }
+            return , $t
+        }
+        'Glob' {
+            $pat = & $get 'pattern'
+            if (-not $pat.Trim()) { return $null }
+            $p = & $get 'path'
+            $root = if ($p.Trim()) { $p } else { $Base }
+            $full = if (Test-DataAbsolute $pat) { $pat } else { $root.TrimEnd('\', '/') + '\' + $pat }
+            return , @($root, $full)
+        }
+    }
+    return $null
+}
+# What a reading tool's call reaches: { data; open; how; through; odd; path (the path that reached); none (the
+# tool needs a path and the call gives none) }. The call's folder is its cwd, else this process's.
+function Get-DataReadReach([string] $Tool, $In, [string] $Cwd, $Folders, $Open) {
+    $res = [pscustomobject]@{ data = $null; open = $null; how = ''; through = $false; odd = ''; path = ''; none = $false }
+    $base = if ($Cwd) { $Cwd } else { [Environment]::CurrentDirectory }
+    $targets = Get-DataReadTargets $Tool $In $base
+    if ($null -eq $targets) { $res.none = $true; return $res }
+    foreach ($t in @($targets)) {
+        $r = Get-DataPathReach $t $base $Folders $Open
+        if ($r.odd -and -not $res.odd) { $res.odd = $r.odd; $res.path = $t }
+        if ($r.data) { $res.data = $r.data; $res.how = $r.how; $res.through = $r.through; $res.path = $t; return $res }
+        if ($r.open -and -not $res.open) { $res.open = $r.open; if (-not $res.path) { $res.path = $t } }
+    }
+    return $res
+}
+
 # -- The scripts the lists let run without asking (hooks CONTRACT C-4.8, C-6.12) ------------------
 # The files an allow rule of the lists names: in every `Bash(...)` or `PowerShell(...)` rule of
 # `permissions.allow`, each word ending with a script's extension, and the rule's program when it is
@@ -485,7 +681,7 @@ function Test-ListedScript([string] $Full, $Listed) {
 # -- Whose call it is (hooks CONTRACT C-5.11, C-4.10, C-6.19) ---------------------------------------
 # Test-BuilderCall <call>: true when what Claude Code sends with the call (its JSON, read) names the agent
 # that made it as `builder` (`agent_type`), or its permission mode as `dontAsk` (`permission_mode`),
-# capitals ignored; a field absent or empty: false. The three hooks use this one function: where a prompt
+# capitals ignored; a field absent or empty: false. The four hooks use this one function: where a prompt
 # is about to happen for such a call, it is refused instead, with $BuilderSentence.
 $BuilderSentence = 'This call is not part of your pass: do not try it again, and do not reach the same end by another command, tool or path; carry on with the rest of the pass, and give this call word for word in your report under "left for the agent".'
 function Test-BuilderCall($Call) {

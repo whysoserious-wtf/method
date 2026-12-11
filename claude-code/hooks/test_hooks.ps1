@@ -30,7 +30,7 @@ $box = Join-Path $env:TEMP ('hooks-test-' + [guid]::NewGuid().ToString('N'))
 $home_ = Join-Path $box 'agent-home'
 $hooksDir = Join-Path $home_ 'claude-code\hooks'
 New-Item -ItemType Directory -Force -Path $hooksDir, (Join-Path $home_ 'claude-code\lists'), (Join-Path $home_ 'method'), (Join-Path $home_ 'local') | Out-Null
-$hookFiles = @('one_command.ps1', 'guard_edits.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1', 'data_folders.ps1')
+$hookFiles = @('one_command.ps1', 'guard_edits.ps1', 'guard_reads.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1', 'data_folders.ps1')
 foreach ($f in $hookFiles) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $hooksDir }
 $own = Join-Path $box 'own'
 $other = Join-Path $box 'other'
@@ -165,7 +165,8 @@ Want 'C-6.7 redirect to stream' 'pass' 'cargo test -p store 2>&1'
 Want 'C-6.7 2>&1, PowerShell'   'silent' 'cargo build 2>&1' 'PowerShell'
 Want 'C-6.7 &>/dev/null, Bash'  'silent' 'cargo build &>/dev/null'
 Want 'C-6.7 variables, PowerShell' 'silent' 'Write-Output $env:PATH $x ${x}' 'PowerShell'
-Want 'C-6.7 variables, Bash'    'silent' 'echo $x ${x} $HOME'
+# $HOME is the home folder, which holds the made-up data folder under %TEMP%: asked by C-7.2, never refused.
+Want 'C-6.7 variables, Bash'    'ask' 'echo $x ${x} $HOME'
 Want 'C-6.7 escaped signs, Bash' 'silent' 'echo \$\(x\) \&'
 Want 'C-6.7 a call operator on a written path' 'allow' '& "C:/Program Files/Git/bin/git.exe" status' 'PowerShell'
 
@@ -1307,7 +1308,7 @@ Want 'C-5.15 near-miss: a path leaving the open folder by ..' 'ask' ('git -C ' +
 Want 'C-5.15 near-miss: the folder given by a path leaving the open folder' 'ask' ('git -C ' + $n_ + '/../../other add .') 'PowerShell'
 Want 'C-5.15 near-miss: the data folder''s name alone in the call' 'ask' ('git -C ' + $n_ + ' commit -m "records" -- .') 'PowerShell'
 Want 'C-5.15 near-miss: git pull there' 'ask' ('git -C ' + $n_ + ' pull --ff-only') 'PowerShell'
-Want 'C-5.15 git status in the open folder: a read, let through' 'allow' ('git -C ' + $n_ + ' status') 'PowerShell'
+Want 'C-5.15 git status in the open folder: a data folder''s call, asked (C-7.2)' 'ask' ('git -C ' + $n_ + ' status') 'PowerShell'
 Want 'C-5.15 git add at the data folder''s root asks' 'ask' ('git -C ' + $d + ' add -A .') 'PowerShell'
 Want 'C-5.15 git add run from the data folder''s root asks' 'ask' 'git add -A .' 'Bash' $data
 Want 'C-5.15 a value naming the data folder itself opens nothing' 'ask' ('git -C ' + $d + ' commit -m x -- .') 'PowerShell'
@@ -1316,7 +1317,7 @@ Want 'C-5.15 a value naming a folder outside: an ordinary folder' 'allow' 'git -
 Want 'C-4.12 git through a junction to the open folder: judged by the path written' 'allow' ('git -C ' + $nl_ + ' add .') 'PowerShell'
 Want 'C-4.12 git through a junction to another folder of the data folder asks' 'ask' ('git -C ' + $sl_ + ' add .') 'PowerShell'
 Want 'C-4.12 a path through that junction named in an add asks' 'ask' ('git -C ' + $o + ' add ' + $sl_ + '/b.md') 'PowerShell'
-Want-As 'C-4.12 a builder''s git through the junction to the open folder: let through' 'allow' 'PowerShell' ('git -C ' + $nl_ + ' add .') $asBuilder
+Want-As 'C-4.12 a builder''s git through the junction to the open folder: refused, its real place under a data folder (C-7.5)' 'deny' 'PowerShell' ('git -C ' + $nl_ + ' add .') $asBuilder $sentence
 Want-As 'C-4.12 a builder''s git through the other junction: refused with the sentence' 'deny' 'PowerShell' ('git -C ' + $sl_ + ' add .') $asBuilder $sentence
 Want-As 'C-5.15 a builder''s git add at the data folder''s root: refused with the sentence' 'deny' 'PowerShell' ('git -C ' + $d + ' add -A .') $asBuilder $sentence
 # The edit guard: a junction hides nothing; a builder never writes where a data folder really is.
@@ -1363,6 +1364,246 @@ Test-Refused 'C-5.15 the grant refuses a kind naming the open folder by its path
 [IO.Directory]::Delete($notesLink, $false)
 [IO.Directory]::Delete($shelfLink, $false)
 # The lists as every case above had them, no open folder named.
+Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $homeLists -Encoding UTF8
+$script:HookDataRead = $false
+$script:HookOpen = @()
+
+# -- A data folder read: C-7.1 to C-7.6 ----------------------------------------------------------------
+# The data folder `records` (in the made-up folder), its open folder dev/notes, its other/ folder; own/free holds
+# three junctions: r-notes-link to the open folder, r-shelf-link to records/other, r-box-link to the made-up
+# folder that holds the data folder. The read hook is run through its real entry, the call as UTF-8 bytes.
+Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $openLists -Encoding UTF8
+$script:HookDataRead = $false
+$readHook = Join-Path $hooksDir 'guard_reads.ps1'
+$rNotesLink = Join-Path $own 'free\r-notes-link'
+$rShelfLink = Join-Path $own 'free\r-shelf-link'
+$rBoxLink = Join-Path $own 'free\r-box-link'
+New-Item -ItemType Junction -Path $rNotesLink -Target $notes | Out-Null
+New-Item -ItemType Junction -Path $rShelfLink -Target $shelf | Out-Null
+New-Item -ItemType Junction -Path $rBoxLink -Target $box | Out-Null
+$bx = $box.Replace('\', '/')
+$rn_ = $rNotesLink.Replace('\', '/')
+$rs_ = $rShelfLink.Replace('\', '/')
+$rb_ = $rBoxLink.Replace('\', '/')
+$sidR = $sid + '-read'
+function Send-Read([string]$tool, $inp, $who = $null, [string]$cwd = $own, [string]$script = $readHook) {
+    return Send-Bytes (New-CallJson $sidR $cwd $tool $inp $who) $script
+}
+function Get-Got($r) {
+    if ($r.code -ne 0) { return ('exit ' + $r.code) }
+    if ($r.text -match '"permissionDecision":"(\w+)"') { return $Matches[1] }
+    return 'silent'
+}
+function Want-Read([string]$id, [string]$want, [string]$tool, $inp, $who = $null, [string]$cwd = $own, [string]$says = '', [string]$script = $readHook) {
+    $r = Send-Read $tool $inp $who $cwd $script
+    $got = Get-Got $r
+    $ok = ($got -eq $want) -and (-not $says -or $r.text -match $says)
+    Check $id $ok ('wanted {0} {1}, got {2}: {3} {4} (the hook said: {5})' -f $want, $says, $got, $tool, (($inp | ConvertTo-Json -Compress) -replace '\s+', ' '), ($r.text -replace '\s+', ' '))
+    return $r
+}
+function Want-Both([string]$id, [string]$want, [string]$ps, [string]$bash, [string]$cwd = $own) {
+    Want ($id + ', PowerShell') $want $ps 'PowerShell' $cwd
+    Want ($id + ', Bash') $want $bash 'Bash' $cwd
+}
+function Want-ShellAs([string]$id, [string]$want, [string]$tool, [string]$cmd, $who, [string]$cwd = $own, [string]$says = '') {
+    $r = Send-ShellAs $tool $cmd $who $cwd
+    $got = Get-Got $r
+    Check $id (($got -eq $want) -and (-not $says -or $r.text -match $says)) ('wanted {0} {1}, got {2}: {3} (the hook said: {4})' -f $want, $says, $got, $cmd, ($r.text -replace '\s+', ' '))
+}
+
+# C-7.1: a reading tool's path: the data folder, under it, a folder holding it, a pattern reaching it; else silent.
+$null = Want-Read 'C-7.1 Read of a file under the data folder: asks, naming it' 'ask' 'Read' @{ file_path = ($data + '\notes.md') } -says 'records'
+$null = Want-Read 'C-7.1 Read of the data folder itself' 'ask' 'Read' @{ file_path = $data }
+$null = Want-Read 'C-7.1 Read of a folder under it' 'ask' 'Read' @{ file_path = $shelf }
+$null = Want-Read 'C-7.1 Read of a folder that holds it' 'ask' 'Read' @{ file_path = $box } -says 'holds'
+$null = Want-Read 'C-7.1 Read elsewhere: silent' 'silent' 'Read' @{ file_path = ($own + '\docs\notes.md') }
+$null = Want-Read 'C-7.1 Read of a folder whose name holds the data folder''s: silent, a path is compared' 'silent' 'Read' @{ file_path = 'C:\elsewhere\records-of-another\x.md' }
+$null = Want-Read 'C-7.1 Read of a sibling folder of the data folder: silent' 'silent' 'Read' @{ file_path = ($box + '\records-old\x.md') }
+$null = Want-Read 'C-7.1 Read by forward slashes' 'ask' 'Read' @{ file_path = ($d + '/notes.md') }
+$null = Want-Read 'C-7.1 Read in capitals' 'ask' 'Read' @{ file_path = ($data.ToUpperInvariant() + '\NOTES.md') }
+$null = Want-Read 'C-7.1 Read by .. from another folder' 'ask' 'Read' @{ file_path = ($own + '\..\records\notes.md') }
+$bashData = '/' + $d.Substring(0, 1).ToLowerInvariant() + $d.Substring(2)
+$null = Want-Read 'C-7.1 Read by the Git Bash form' 'ask' 'Read' @{ file_path = ($bashData + '/notes.md') }
+$null = Want-Read 'C-7.1 Read by a relative path from the call''s folder' 'ask' 'Read' @{ file_path = '..\records\notes.md' }
+$null = Want-Read 'C-7.1 Read by an 8.3 short name' 'ask' 'Read' @{ file_path = ($box + '\RECORD~1\notes.md') }
+$null = Want-Read 'C-7.1 Read of a stream of a file under it' 'ask' 'Read' @{ file_path = ($data + '\notes.md:Zone.Identifier') }
+$null = Want-Read 'C-7.1 Read of the folder by a stream suffix' 'ask' 'Read' @{ file_path = ($data + '::$INDEX_ALLOCATION\notes.md') }
+$null = Want-Read 'C-7.1 Read by a trailing dot on the folder' 'ask' 'Read' @{ file_path = ($box + '\records.\notes.md') }
+$null = Want-Read 'C-7.1 Read by a device path' 'ask' 'Read' @{ file_path = ('\\?\' + $data + '\notes.md') }
+$null = Want-Read 'C-7.1 Read by the drive''s administrative share' 'ask' 'Read' @{ file_path = ('\\localhost\' + $data.Substring(0, 1) + '$' + $data.Substring(2) + '\notes.md') }
+$null = Want-Read 'C-7.1 Read of a network path: no folder compared, asked' 'ask' 'Read' @{ file_path = '\\server.invalid\share\notes.md' }
+$null = Want-Read 'C-7.1 Read of a file with square brackets under it' 'ask' 'Read' @{ file_path = ($data + '\notes[1].md') }
+$null = Want-Read 'C-7.1 Grep in the data folder' 'ask' 'Grep' @{ pattern = 'x'; path = $data }
+$null = Want-Read 'C-7.1 Grep with no path, run in the data folder' 'ask' 'Grep' @{ pattern = 'x' } -cwd $data
+$null = Want-Read 'C-7.1 Grep with no path, run in a folder that holds it' 'ask' 'Grep' @{ pattern = 'x' } -cwd $box
+$null = Want-Read 'C-7.1 Grep with no path, run elsewhere: silent' 'silent' 'Grep' @{ pattern = 'x' }
+$null = Want-Read 'C-7.1 Grep elsewhere, its glob an absolute path under the data folder' 'ask' 'Grep' @{ pattern = 'x'; path = $own; glob = ($d + '/**/*.md') }
+$null = Want-Read 'C-7.1 Grep elsewhere, a relative glob: silent' 'silent' 'Grep' @{ pattern = 'x'; path = $own; glob = '*.md' }
+$null = Want-Read 'C-7.1 Glob, an absolute pattern reaching the data folder by a wildcard' 'ask' 'Glob' @{ pattern = ($bx + '/rec*/**/*.md') } -says 'pattern'
+$null = Want-Read 'C-7.1 Glob, a pattern whose wildcard folder can be the data folder' 'ask' 'Glob' @{ pattern = ($bx + '/*/notes.md') }
+$null = Want-Read 'C-7.1 Glob, ** from a folder that holds it' 'ask' 'Glob' @{ pattern = ($bx + '/**/notes.md') }
+$null = Want-Read 'C-7.1 Glob, a bracket class reaching it' 'ask' 'Glob' @{ pattern = ($bx + '/[r]ecords/*.md') }
+$null = Want-Read 'C-7.1 Glob, a brace group reaching it' 'ask' 'Glob' @{ pattern = ($bx + '/{own,records}/*.md') }
+$null = Want-Read 'C-7.1 Glob, a pattern leaving its path by ..' 'ask' 'Glob' @{ pattern = '../records/*.md'; path = $own }
+$null = Want-Read 'C-7.1 Glob with no path, run in the data folder' 'ask' 'Glob' @{ pattern = '*.md' } -cwd $data
+$null = Want-Read 'C-7.1 Glob, its path the data folder' 'ask' 'Glob' @{ pattern = '*.md'; path = $data }
+$null = Want-Read 'C-7.1 Glob, a pattern that cannot reach it: silent' 'silent' 'Glob' @{ pattern = ($bx + '/*.md') }
+$null = Want-Read 'C-7.1 Glob, ** elsewhere: silent' 'silent' 'Glob' @{ pattern = '**/*.md'; path = $own }
+# The paths of every day never fail: a file not there, a space, an accent, square brackets, a drive not there.
+$noDrive = @([char[]](70..90) | ForEach-Object { [string]$_ } | Where-Object { -not (Test-Path -LiteralPath ($_ + ':\')) } | Select-Object -First 1)
+$null = Want-Read 'C-7.1 a file not there: silent' 'silent' 'Read' @{ file_path = ($own + '\docs\not-there.md') }
+$null = Want-Read 'C-7.1 a path with a space: silent' 'silent' 'Read' @{ file_path = ($own + '\docs\a note.md') }
+$null = Want-Read 'C-7.1 a path with an accent: silent' 'silent' 'Read' @{ file_path = ($own + '\docs\caf' + $ea + '.md') }
+$null = Want-Read 'C-7.1 a path with square brackets: silent' 'silent' 'Read' @{ file_path = ($own + '\docs\[draft] notes.md') }
+$null = Want-Read 'C-7.1 a bracket left open: silent' 'silent' 'Glob' @{ pattern = ($o + '/docs/[a*.md') }
+if ($noDrive.Count) { $null = Want-Read 'C-7.1 a drive not there: silent' 'silent' 'Read' @{ file_path = ($noDrive[0] + ':\x\notes.md') } }
+# The asks hook: the kind the tool and the data folder's name, logged never, no yes kept; the grant refuses it.
+$out = Send-AskTool $alpha 'Read' @{ file_path = ($data + '\notes.md') }
+Check 'C-7.1 the asks hook: a Read of the data folder logged never, its kind Read records' (-not $out -and (Last-Line) -match '\| never \| alpha \| Read records \|') ('wanted never ... Read records: ' + (Last-Line))
+$out = Send-AskTool $alpha 'Grep' @{ pattern = 'x'; path = $box }
+Check 'C-7.1 the asks hook: a Grep of a folder holding it, its kind Grep records' (-not $out -and (Last-Line) -match '\| never \| alpha \| Grep records \|') ('wanted never ... Grep records: ' + (Last-Line))
+$out = Send-AskTool $alpha 'Glob' @{ pattern = ($bx + '/rec*/*.md') }
+Check 'C-7.1 the asks hook: a Glob reaching it, its kind Glob records' (-not $out -and (Last-Line) -match '\| never \| alpha \| Glob records \|') ('wanted never ... Glob records: ' + (Last-Line))
+$null = Send-AskTool $alpha 'Read' @{ file_path = ($data + '\notes.md') } -Grant
+$out = Send-AskTool $alpha 'Read' @{ file_path = ($data + '\notes.md') }
+Check 'C-7.1 the asks hook: after a yes, asked again' (-not $out -and (Last-Line) -match '\| never \| alpha \| Read records \|') ('wanted never again: ' + "$out" + ' / ' + (Last-Line))
+$out = Send-AskTool $alpha 'Read' @{ file_path = ($own + '\docs\notes.md') }
+Check 'C-7.1 the asks hook: a Read elsewhere not a never-kind' (-not $out -and (Last-Line) -match '\| ask \| alpha \| Read ') ('wanted ask: ' + (Last-Line))
+Test-Refused 'C-7.1 the grant refuses Read records' 'Read records' 'data folder'
+Test-Refused 'C-7.1 the grant refuses Grep records' 'Grep records' 'data folder'
+Test-Refused 'C-7.1 the grant refuses Glob records' 'Glob records' 'data folder'
+
+# C-7.2: the shell hook asks for a call naming a data folder by a path, or run in one, whatever the command.
+Want-Both 'C-7.2 a read of a file under it' 'ask' ('Get-Content ' + $d + '/notes.md') ('cat ' + $d + '/notes.md')
+Want-Both 'C-7.2 a listing of the folder' 'ask' ('Get-ChildItem ' + $d) ('ls ' + $d)
+Want-Both 'C-7.2 a listing of a folder that holds it' 'ask' ('Get-ChildItem ' + $bx) ('ls ' + $bx)
+Want-Both 'C-7.2 a search under it' 'ask' ('Select-String -Pattern x -Path ' + $d + '/*.md') ('grep -r x ' + $d)
+Want-Both 'C-7.2 a wildcard reaching it' 'ask' ('Get-ChildItem ' + $bx + '/rec*') ('ls ' + $bx + '/r*/notes.md')
+Want-Both 'C-7.2 a copy from it' 'ask' ('Copy-Item -LiteralPath ' + $d + '/notes.md -Destination ' + $o + '/target/n.md') ('cp ' + $d + '/notes.md ' + $o + '/target/n.md')
+Want-Both 'C-7.2 a git read of it by -C' 'ask' ('git -C ' + $d + ' log --oneline -5') ('git -C ' + $d + ' status')
+Want-Both 'C-7.2 a git read run in it' 'ask' 'git status' 'git log --oneline -3' $data
+Want-Both 'C-7.2 any call run in it' 'ask' 'Write-Output hi' 'echo hi' $data
+Want-Both 'C-7.2 a relative path from the call''s folder' 'ask' 'Get-Content ../records/notes.md' 'cat ../records/notes.md'
+Want-Both 'C-7.2 a value given to an option' 'ask' ('Get-ChildItem -Path:' + $d) ('grep --file=' + $d + '/p.txt x')
+Want-Both 'C-7.2 a listing with no path run in a folder that holds it' 'ask' 'Get-ChildItem -Recurse -Filter *.md' 'grep -r x' $box
+Want-Both 'C-7.2 near-miss: another command with no path there' 'silent' 'Write-Output hi' 'echo hi' $box
+Want-Both 'C-7.2 near-miss: the folder''s name in quoted text is no path' 'silent' 'Write-Output "records"' 'echo ''records'''
+Want-Both 'C-7.2 near-miss: a commit message naming it, judged as before (C-5.15 reads the name)' 'ask' ('git -C ' + $o + ' commit -m "records"') ('git -C ' + $o + ' commit -m ''records''')
+Want-Both 'C-7.2 near-miss: a folder whose name holds the data folder''s' 'silent' 'Get-Content C:/elsewhere/records-of-another/x.md' 'cat C:/elsewhere/records-of-another/x.md'
+Want-Both 'C-7.2 near-miss: a sibling of the data folder' 'silent' ('Get-Content ' + $bx + '/records-old/x.md') ('cat ' + $bx + '/records-old/x.md')
+Want 'C-7.2 the Git Bash form' 'ask' ('cat ' + $bashData + '/notes.md') 'Bash'
+Want 'C-7.2 inside the command cmd /c runs' 'ask' ('cmd /c type ' + $data + '\notes.md') 'PowerShell'
+Want 'C-7.2 what the hook refuses still refused: a chain' 'deny' ('Get-Content ' + $d + '/notes.md; git log') 'PowerShell'
+Want 'C-7.2 what the hook refuses still refused: a key file' 'deny' ('Get-Content ' + $d + '/anthropic_key') 'PowerShell'
+$v = Get-Decision 'PowerShell' ('git -C ' + $d + ' add -A .') $own
+Check 'C-7.2 what the hook asked for already: asked for the same reason first (C-5.15)' ($v.decision -eq 'ask' -and $v.reason -match 'C-5\.15') ('wanted the C-5.15 reason: ' + $v.reason)
+$v = Get-Decision 'PowerShell' ('Get-Content ' + $d + '/notes.md') $own
+Check 'C-7.2 the reason names the path and the data folder' ($v.reason -match [regex]::Escape($d + '/notes.md') -and $v.reason -match 'records' -and $v.reason -match 'C-7\.2') ('got: ' + $v.reason)
+Want-Real 'C-7.2 the real entry: a read under it, PowerShell' 'ask' ('Get-Content ' + $d + '/notes.md') 'PowerShell'
+Want-Real 'C-7.2 the real entry: a git read run in it, Bash' 'ask' 'git status' 'Bash' $data
+Want-Logged 'C-7.2 the asks hook: a listing of a folder holding it, never' 'never' ('Get-ChildItem ' + $bx)
+Want-Logged 'C-7.2 the asks hook: a git read of it, never' 'never' ('git -C ' + $d + ' log')
+Want-Logged 'C-7.2 the asks hook: a wildcard reaching it, never' 'never' ('Get-ChildItem ' + $bx + '/rec*')
+Want-Logged 'C-7.2 the asks hook: a call elsewhere, asked as before' 'ask' ('Get-Content ' + $o + '/docs/notes.md')
+
+# C-7.3: an open folder of the data folder: the reading tools silent, the shell judged by its other clauses.
+$null = Want-Read 'C-7.3 Read under the open folder: silent' 'silent' 'Read' @{ file_path = ($notes + '\a.md') }
+$null = Want-Read 'C-7.3 Grep in the open folder: silent' 'silent' 'Grep' @{ pattern = 'x'; path = $notes }
+$null = Want-Read 'C-7.3 Grep with no path, run in the open folder: silent' 'silent' 'Grep' @{ pattern = 'x' } -cwd $notes
+$null = Want-Read 'C-7.3 Glob under the open folder: silent' 'silent' 'Glob' @{ pattern = ($n_ + '/**/*.md') }
+$null = Want-Read 'C-7.3 near-miss: a Glob whose fixed part is above the open folder' 'ask' 'Glob' @{ pattern = ($d + '/dev/*/a.md') }
+$null = Want-Read 'C-7.3 near-miss: a folder above the open folder' 'ask' 'Read' @{ file_path = ($data + '\dev') }
+$null = Want-Read 'C-7.3 near-miss: a path through the open folder by ..' 'ask' 'Read' @{ file_path = ($notes + '\..\notes\a.md') }
+Want-Both 'C-7.3 a read under the open folder: left to the lists' 'silent' ('Get-Content ' + $n_ + '/a.md') ('cat ' + $n_ + '/a.md')
+Want-Both 'C-7.3 a call run in the open folder: left to the lists' 'silent' 'Get-Content a.md' 'cat a.md' $notes
+Want-Both 'C-7.3 near-miss: a path leaving the open folder by ..' 'ask' ('Get-Content ' + $n_ + '/../../other/b.md') ('cat ' + $n_ + '/../../other/b.md')
+Want-Logged 'C-7.3 the asks hook: a read under the open folder, asked as before' 'ask' ('Get-Content ' + $n_ + '/a.md')
+
+# C-7.4: a junction hides nothing: through it to the data folder asked; to the open folder judged as written.
+$null = Want-Read 'C-7.4 Read through a junction into the data folder' 'ask' 'Read' @{ file_path = ($rShelfLink + '\b.md') } -says 'junction'
+$null = Want-Read 'C-7.4 Read of the junction itself' 'ask' 'Read' @{ file_path = $rShelfLink }
+$null = Want-Read 'C-7.4 Read through a junction to a folder that holds it' 'ask' 'Read' @{ file_path = $rBoxLink }
+$null = Want-Read 'C-7.4 Grep through the junction' 'ask' 'Grep' @{ pattern = 'x'; path = $rShelfLink }
+$null = Want-Read 'C-7.4 Glob through the junction' 'ask' 'Glob' @{ pattern = ($rs_ + '/*.md') }
+$null = Want-Read 'C-7.4 Glob through the junction to a folder that holds it' 'ask' 'Glob' @{ pattern = ($rb_ + '/rec*/*.md') }
+$null = Want-Read 'C-7.4 Read through the junction to the open folder: judged as written, silent' 'silent' 'Read' @{ file_path = ($rNotesLink + '\a.md') }
+$null = Want-Read 'C-7.4 near-miss: a file beside the junctions: silent' 'silent' 'Read' @{ file_path = ($own + '\free\other.md') }
+Want-Both 'C-7.4 a shell read through the junction' 'ask' ('Get-Content ' + $rs_ + '/b.md') ('cat ' + $rs_ + '/b.md')
+Want-Both 'C-7.4 a listing through the junction to a folder that holds it' 'ask' ('Get-ChildItem ' + $rb_) ('ls ' + $rb_)
+Want-Both 'C-7.4 a shell read through the junction to the open folder: judged as written' 'silent' ('Get-Content ' + $rn_ + '/a.md') ('cat ' + $rn_ + '/a.md')
+$out = Send-AskTool $alpha 'Read' @{ file_path = ($rShelfLink + '\b.md') }
+Check 'C-7.4 the asks hook: a Read through the junction, Read records, never' (-not $out -and (Last-Line) -match '\| never \| alpha \| Read records \|') ('wanted never: ' + (Last-Line))
+
+# C-7.5: a builder: what this theme asks is refused; under an open folder, as written or by its real place, too.
+$null = Want-Read 'C-7.5 a builder''s Read under the data folder: refused with the sentence' 'deny' 'Read' @{ file_path = ($data + '\notes.md') } $asBuilder -says $sentence
+$null = Want-Read 'C-7.5 a builder by its permission mode' 'deny' 'Read' @{ file_path = ($data + '\notes.md') } $asDontAsk -says $sentence
+$null = Want-Read 'C-7.5 a builder''s Read under the open folder: refused' 'deny' 'Read' @{ file_path = ($notes + '\a.md') } $asBuilder -says $sentence
+$null = Want-Read 'C-7.5 a builder''s Read through the junction to the open folder: refused' 'deny' 'Read' @{ file_path = ($rNotesLink + '\a.md') } $asBuilder -says $sentence
+$null = Want-Read 'C-7.5 a builder''s Grep run in the data folder: refused' 'deny' 'Grep' @{ pattern = 'x' } $asBuilder $data $sentence
+$null = Want-Read 'C-7.5 a builder''s Glob reaching it: refused' 'deny' 'Glob' @{ pattern = ($bx + '/rec*/*.md') } $asBuilder -says $sentence
+$null = Want-Read 'C-7.5 near-miss: a builder''s Read elsewhere: silent' 'silent' 'Read' @{ file_path = ($own + '\docs\notes.md') } $asBuilder
+$null = Want-Read 'C-7.5 near-miss: anyone else''s Read under the open folder: silent' 'silent' 'Read' @{ file_path = ($notes + '\a.md') } $asOther
+Want-ShellAs 'C-7.5 a builder''s shell read under the data folder: refused' 'deny' 'PowerShell' ('Get-Content ' + $d + '/notes.md') $asBuilder $own $sentence
+Want-ShellAs 'C-7.5 a builder''s shell read under the open folder: refused' 'deny' 'Bash' ('cat ' + $n_ + '/a.md') $asBuilder $own $sentence
+Want-ShellAs 'C-7.5 a builder''s git add in the open folder: refused' 'deny' 'PowerShell' ('git -C ' + $n_ + ' add a.md') $asBuilder $own $sentence
+Want-ShellAs 'C-7.5 a builder''s call run in the open folder: refused' 'deny' 'PowerShell' 'Get-Content a.md' $asBuilder $notes $sentence
+Want-ShellAs 'C-7.5 a builder''s shell read through the junction to the open folder: refused' 'deny' 'Bash' ('cat ' + $rn_ + '/a.md') $asBuilder $own $sentence
+Want-ShellAs 'C-7.5 near-miss: a builder''s call elsewhere: silent' 'silent' 'PowerShell' ('Get-Content ' + $o + '/docs/notes.md') $asBuilder
+Want-ShellAs 'C-7.5 near-miss: anyone else''s read under the open folder: silent' 'silent' 'PowerShell' ('Get-Content ' + $n_ + '/a.md') $asOther
+
+# C-7.6: what cannot be judged refused, exit 2; the value absent or the lists unreadable: every read asked.
+$r = Send-Bytes 'not json' $readHook
+Check 'C-7.6 input not JSON: refused, exit 2, one line' ($r.code -eq 2 -and $r.text -match 'guard_reads: refused') ('got: ' + $r.text)
+$r = Send-Bytes ' ' $readHook
+Check 'C-7.6 empty input: refused, exit 2' ($r.code -eq 2) ('got: ' + $r.text)
+$null = Want-Read 'C-7.6 a Read with no file_path: refused, exit 2' 'exit 2' 'Read' @{ offset = 1 }
+$null = Want-Read 'C-7.6 a Glob with no pattern: refused, exit 2' 'exit 2' 'Glob' @{ path = $own }
+$r = Send-Bytes ('{"session_id":"t","cwd":' + (ConvertTo-JsonText $own) + ',"tool_name":"Read"}') $readHook
+Check 'C-7.6 a Read with no input: refused, exit 2' ($r.code -eq 2) ('got: ' + $r.text)
+$null = Want-Read 'C-7.6 another tool: silent' 'silent' 'Edit' @{ file_path = ($data + '\notes.md') }
+$null = Want-Read 'C-7.6 Grep with no path and no folder given: judged, never a failure' 'silent' 'Grep' @{ pattern = 'x' } -cwd ''
+Check 'C-7.6 the read hook reads no table and no rule list' (([IO.File]::ReadAllText($readHook)) -notmatch 'status\.yaml|Get-ListedScripts|permissions') 'wanted no table and no rule list read'
+# A copy of the hooks under the made-up folder: the lists without the value, unreadable, empty; no repository.
+$rCopy = Join-Path $box 'read-copy'
+New-Item -ItemType Directory -Force -Path (Join-Path $rCopy 'claude-code\hooks'), (Join-Path $rCopy 'claude-code\lists'), (Join-Path $rCopy 'method'), (Join-Path $rCopy 'local') | Out-Null
+foreach ($f in 'guard_reads.ps1', 'data_folders.ps1', 'repo_root.ps1') { Copy-Item -LiteralPath (Join-Path $hooksDir $f) -Destination (Join-Path $rCopy 'claude-code\hooks') }
+$rCopyHook = Join-Path $rCopy 'claude-code\hooks\guard_reads.ps1'
+$rCopyLists = Join-Path $rCopy 'claude-code\lists\settings.user.json'
+Set-Content -LiteralPath $rCopyLists -Value '{ "env": { "METHOD_PUSH_REPOS": "<METHOD>" } }' -Encoding UTF8
+$r = Want-Read 'C-7.6 the value absent: a read elsewhere asked' 'ask' 'Read' @{ file_path = ($own + '\docs\notes.md') } -script $rCopyHook
+Check 'C-7.6 the value absent: one line on the error stream saying why' ($r.text -match 'guard_reads: no METHOD_DATA_FOLDERS') ('got: ' + $r.text)
+$null = Want-Read 'C-7.6 the value absent: a builder''s read refused' 'deny' 'Read' @{ file_path = ($own + '\docs\notes.md') } $asBuilder -says $sentence -script $rCopyHook
+$null = Want-Read 'C-7.6 the value absent: a Read with no path still refused, exit 2' 'exit 2' 'Read' @{ offset = 1 } -script $rCopyHook
+Set-Content -LiteralPath $rCopyLists -Value '{ not json' -Encoding UTF8
+$null = Want-Read 'C-7.6 the lists unreadable: a read asked' 'ask' 'Glob' @{ pattern = '*.md' } -script $rCopyHook
+Set-Content -LiteralPath $rCopyLists -Value '{ "env": { "METHOD_DATA_FOLDERS": "" } }' -Encoding UTF8
+$null = Want-Read 'C-7.6 the value empty: every read silent' 'silent' 'Read' @{ file_path = ($data + '\notes.md') } -script $rCopyHook
+Set-Content -LiteralPath $rCopyLists -Value ('{ "env": { "METHOD_DATA_FOLDERS": "' + $d + '" } }') -Encoding UTF8
+$null = Want-Read 'C-7.6 the copy naming the data folder: asked' 'ask' 'Read' @{ file_path = ($data + '\notes.md') } -script $rCopyHook
+Set-Content -LiteralPath (Join-Path $rCopy 'local\settings.own.json') -Value '{ "env": { "METHOD_DATA_FOLDERS": "" } }' -Encoding UTF8
+$null = Want-Read 'C-7.6 the owner''s own value first (C-5.14): empty, silent' 'silent' 'Read' @{ file_path = ($data + '\notes.md') } -script $rCopyHook
+Remove-Item -LiteralPath (Join-Path $rCopy 'local\settings.own.json') -Force
+Remove-Item -LiteralPath (Join-Path $rCopy 'method') -Recurse -Force
+$savedRepoR = $env:METHOD_REPO
+$env:METHOD_REPO = ''
+$null = Want-Read 'C-7.6 no repository above the hook: every read asked' 'ask' 'Read' @{ file_path = ($own + '\docs\notes.md') } -script $rCopyHook
+$env:METHOD_REPO = $savedRepoR
+Remove-Item -LiteralPath (Join-Path $rCopy 'claude-code\hooks\data_folders.ps1') -Force
+$null = Want-Read 'C-7.6 no reader of the data folders beside the hook: refused, exit 2' 'exit 2' 'Read' @{ file_path = ($own + '\docs\notes.md') } -script $rCopyHook
+Remove-Item -LiteralPath $rCopy -Recurse -Force
+# The time the read hook takes on a read outside every data folder, twenty runs through the real entry.
+$times = @()
+for ($k = 0; $k -lt 20; $k++) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $null = Send-Read 'Read' @{ file_path = ($own + '\docs\notes.md') }
+    $sw.Stop()
+    $times += $sw.Elapsed.TotalMilliseconds
+}
+$sorted = @($times | Sort-Object)
+Write-Output ('  the read hook on a read outside every data folder, 20 runs: median {0:N0} ms, fastest {1:N0} ms, slowest {2:N0} ms' -f (($sorted[9] + $sorted[10]) / 2), $sorted[0], $sorted[19])
+[IO.Directory]::Delete($rNotesLink, $false)
+[IO.Directory]::Delete($rShelfLink, $false)
+[IO.Directory]::Delete($rBoxLink, $false)
 Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $homeLists -Encoding UTF8
 $script:HookDataRead = $false
 $script:HookOpen = @()
@@ -1571,6 +1812,7 @@ $wLists = Get-Wiring (Get-Content -LiteralPath (Join-Path $repoHere 'claude-code
 $pluginFile = Join-Path $PSScriptRoot 'hooks.json'
 $wPlugin = Get-Wiring (Get-Content -LiteralPath $pluginFile -Raw -Encoding UTF8 | ConvertFrom-Json).hooks
 Check 'C-6.8 the plugin wired as the lists' ($wLists -and $wLists -eq $wPlugin -and $wPlugin -match 'one_command\.ps1 \| timeout \d+ \| onFailure block') ('lists: {0}; plugin: {1}' -f $wLists, $wPlugin)
+Check 'C-7.6 the read hook wired before Read, Grep and Glob, blocking on its own failure, in the lists and the plugin' ($wLists -match 'PreToolUse \| Read\|Grep\|Glob \| guard_reads\.ps1 \| timeout 15 \| onFailure block' -and $wPlugin -match 'PreToolUse \| Read\|Grep\|Glob \| guard_reads\.ps1 \| timeout 15 \| onFailure block') ('lists: {0}; plugin: {1}' -f $wLists, $wPlugin)
 
 # -- C-6.17: the hooks asked by hand, nothing run ---------------------------------------------
 # The tool of this folder over its sample under this repository's target/ask-hooks/: one line of answer
@@ -1595,7 +1837,10 @@ $askLines = @(
     @('Get-Content config/anthropic_key', '^refused \| the shell hook: this call names a key or token file', 'C-6.17 a key file refused'),
     @('Copy-Item tools/tidy.ps1 elsewhere.ps1', '^let through \| the shell hook is silent; left to the lists: allowed by PowerShell\(Copy-Item \*\)$', 'C-6.17 a copy that only reads a listed script let through'),
     @('Copy-Item elsewhere.ps1 tools/tidy.ps1', '^refused \| the shell hook: copy-item names a script the lists let run without asking', 'C-6.17 the swapped copy refused'),
-    @('Get-Content ../diary/notes.md', '^asks \| the shell hook is silent; the lists ask: .* \| logged as "PowerShell get-content @ garden", never remembered', 'C-6.17 a data folder never remembered'),
+    @('Get-Content ../diary/notes.md', '^asks \| the shell hook: this call names \.\./diary/notes\.md: a path under the data folder diary.*; the lists ask: .* \| logged as "PowerShell get-content @ garden", never remembered', 'C-6.17 a data folder never remembered, the shell hook asking itself (C-7.2)'),
+    @('read ../diary/notes.md', '^asks \| the read hook: Read reads .*diary.* \| logged as "Read diary", never remembered: asked every time$', 'C-6.17 a read of the data folder asks, logged as Read diary (C-7.1)'),
+    @('read draft/notes.md', '^let through \| the read hook is silent; left to the lists: allowed by Read$', 'C-6.17 a read anywhere else let through (C-7.1)'),
+    @('read ../../../claude-code/hooks/one_command.ps1', '^not judged \| ', 'C-6.17 a read outside the sample not judged'),
     @('powershell -NoProfile -ExecutionPolicy Bypass -File grant.ps1 -Kinds x', '^asks \| the shell hook: grant\.ps1 writes the grant markers.* never remembered', 'C-6.17 the grant itself asked'),
     @('New-Item -ItemType File proof.txt', '^(let through|asks|refused) \| ', 'C-6.17 a line that would create a file: answered'),
     @('edit done/README.md', '^refused \| the edit guard: done/README\.md is locked by status\.yaml \(row done\)', 'C-6.17 an edit under the locked row refused'),
@@ -1659,6 +1904,9 @@ $pl = @($r.text -split "`r?`n")
 Check 'C-6.17 the prompt: the end of input ends it' ($r.code -eq 0 -and $pl.Count -eq 4 -and $pl[2] -match '^hooks> let through \|' -and $pl[3] -match '^hooks>\s*$') ('got: ' + ($pl -join ' // '))
 $help = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $askTool -Line '?' 2>&1 | ForEach-Object { "$_" })
 Check 'C-6.17 ? lists the forms' ($help.Count -ge 5 -and ($help -join ' ') -match 'edit <path>' -and ($help -join ' ') -match 'yes') ('got: ' + ($help -join ' // '))
+Check 'C-6.17 ? names the read form' (($help -join ' ') -match 'read <path>') ('got: ' + ($help -join ' // '))
+$once = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $askTool -Line 'read ../diary/notes.md' 'yes' 'read ../diary/notes.md' 2>&1 | ForEach-Object { "$_" })
+Check 'C-6.17 a read of the data folder: a yes keeps nothing, asked again (C-7.1)' ($once.Count -eq 3 -and $once[0] -match '^asks \|' -and $once[1] -match 'keeps no yes' -and $once[2] -match '^asks \|.*never remembered') ('got: ' + ($once -join ' // '))
 
 # -- Clean up ---------------------------------------------------------------------------------
 foreach ($sub in 'asks', 'pending') {

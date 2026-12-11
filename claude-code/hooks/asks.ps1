@@ -36,7 +36,11 @@
     value absent from the lists, or the lists unreadable: no prompt is ever granted (every one
     logged `never`, the note `no METHOD_DATA_FOLDERS`), and one line on the error stream says so;
     the value empty: no data folder. A path written outside every data folder whose real place, junctions
-    followed, is under one is a data folder's too (C-4.12). An open folder of a data folder
+    followed, is under one is a data folder's too (C-4.12). A read by Read, Grep or Glob reaching a data
+    folder (C-7.1, Get-DataReadReach of data_folders.ps1: the folder, under it, a folder holding it, a
+    pattern reaching it) is never granted, its kind the tool and the data folder's name (`Read records`);
+    so is a shell call naming a data folder by a path or run in one (C-7.2, the shell hook's
+    Get-DataShellReach). An open folder of a data folder
     (`env.METHOD_DATA_OPEN`, C-5.15): a call naming the data folder only by its path, or by a file under
     it, is judged as any other, its kind naming it by its path from the folder holding the data folder
     (`PowerShell git commit @ records/dev/notes`, `Edit records/dev/notes`); a git call there only as
@@ -387,6 +391,28 @@ if ($dataCall -and $dataCall.open) {
     if ($tool -match '^(Bash|PowerShell)$') { $kind = ('{0} @ {1}' -f (($kind -split ' @ ')[0]), $dataCall.open.label) }
     elseif ($tool -match '^(Edit|Write|MultiEdit|NotebookEdit|Read)$') { $kind = ('{0} {1}' -f $tool, $dataCall.open.label) }
 }
+# C-7.1: a read by Read, Grep or Glob reaching a data folder (data_folders.ps1's Get-DataReadReach): never
+# granted, its kind the tool and the data folder's name (`Read records`). C-7.2: a shell call naming a data
+# folder by a path, or run in one (the shell hook's Get-DataShellReach): never granted. Either reader failing:
+# never.
+$readData = $false
+if ($null -ne $dataFolders -and @($dataFolders).Count) {
+    $openNow = @()
+    try { $openNow = @(Get-DataOpen $repo $dataFolders) } catch { $openNow = @() }
+    if ($tool -match '^(Read|Grep|Glob)$') {
+        try {
+            $rr = Get-DataReadReach $tool $in ([string]$call.cwd) $dataFolders $openNow
+            if ($rr.data) { $kind = ('{0} {1}' -f $tool, (Split-Path -Leaf $rr.data)); $readData = $true }
+            elseif ($rr.odd) { $readData = $true }
+        } catch { $readData = $true }
+    }
+    elseif ($tool -match '^(Bash|PowerShell)$' -and $reader) {
+        try {
+            $sr = Get-DataShellReach $tool ([string]$in.command) ([string]$call.cwd)
+            if ($sr -and $sr.data) { $readData = $true }
+        } catch { $readData = $true }
+    }
+}
 # The never list reads the call and its kind without the repository, as before the `@` part.
 $baseKind = ($kind -split ' @ ')[0]
 # The marker's name: the kind made a file name (cut at 80), then the start of the kind's SHA-256, so two
@@ -416,6 +442,7 @@ if ($noData) {
 }
 elseif ($dataCall) { if ($dataCall.data) { $fixed = $true } }
 elseif (Test-DataFolder $text $dataFolders) { $fixed = $true }
+if ($readData) { $fixed = $true }
 # C-5.13: a call that deletes, moves or renames a file is asked every time; its yes covers that call only.
 $once = ''
 if (-not $fixed -and $tool -match '^(Bash|PowerShell)$') {

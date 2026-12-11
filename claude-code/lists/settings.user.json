@@ -56,6 +56,17 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File <METHOD>/claude-code/hooks/guard_reads.ps1",
+            "timeout": 15,
+            "onFailure": "block"
+          }
+        ]
       }
     ],
     "PermissionRequest": [

@@ -15,9 +15,9 @@
     cmake --build, code --install-extension: ask rules on both shells, the check tried first on
     rules made for it); every .ps1 an allow rule names exists (under the user-level skills folder, in the
     repository's skill folder when it is a skill of this repository, else where it stands);
-    the three hooks are wired (the asks hook on PermissionRequest and with -Grant on PostToolUse,
-    the shell hook and the edit guard on PreToolUse, each blocking on its own failure) and each
-    hook file exists; the kinds the asks hook never grants are each in its list and named in the
+    the four hooks are wired (the asks hook on PermissionRequest and with -Grant on PostToolUse,
+    the shell hook, the edit guard and the read guard on PreToolUse, the three blocking on their own
+    failure) and each hook file exists; the kinds the asks hook never grants are each in its list and named in the
     ask, deny or hard_deny lists (a git call given a configuration aside: the shell hook asks for it
     itself), the data folders named once in env.METHOD_DATA_FOLDERS, read by the hook, each named
     in deny or hard_deny too, and each open folder of env.METHOD_DATA_OPEN inside one (no deny rule of
@@ -293,6 +293,7 @@ $wired = @(
     @{ event = 'PostToolUse';       file = 'asks.ps1';        grant = $true;  match = '' }
     @{ event = 'PreToolUse';        file = 'one_command.ps1'; grant = $false; match = 'Bash,PowerShell' }
     @{ event = 'PreToolUse';        file = 'guard_edits.ps1'; grant = $false; match = 'Edit,Write' }
+    @{ event = 'PreToolUse';        file = 'guard_reads.ps1'; grant = $false; match = 'Read,Grep,Glob' }
 )
 foreach ($w in $wired) {
     $checks++
@@ -453,9 +454,31 @@ else {
     # here either, so the lint is the same on any machine).
     function Get-OwnEnvValue([string] $Repo, [string] $Name) { return $null }
     function Get-OwnRuleWords([string] $Repo) { return , @() }
+    # The made-up data folder and open folder the list names (`data | <path>`, `open | <path>`): the shell hook
+    # judges the everyday calls with them, whatever the lists' own value (the lists ship with none). Folders of
+    # text only: nothing is made on the disk.
+    $evData = @(); $evOpen = @()
+    foreach ($line in Get-Content -LiteralPath $everyday -Encoding UTF8) {
+        if ($line -match '^\s*(data|open)\s+\|\s+(.+?)\s*$') {
+            $p = ConvertTo-LintFull (Expand-ListsLine $Matches[2] $Folder $Skills)
+            if (-not $p) { $findings += ('everyday: a {0} line naming no folder: {1}' -f $Matches[1], $line); continue }
+            if ($Matches[1] -eq 'data') { $evData += $p } else { $evOpen += $p }
+        }
+    }
+    if ($evData.Count) {
+        $script:HookDataRead = $true
+        $script:HookFolders = $evData
+        $script:HookOpen = @()
+        foreach ($p in $evOpen) {
+            $home_ = $null
+            foreach ($d in $evData) { if ($p.StartsWith($d.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { $home_ = $d } }
+            if (-not $home_) { $findings += ('everyday: the open folder {0} lies in no data folder of the list' -f $p); continue }
+            $script:HookOpen += [pscustomobject]@{ path = $p; data = $home_; label = (Split-Path -Leaf $home_) + '/' + $p.Substring($home_.Length + 1).Replace('\', '/') }
+        }
+    }
     $n = 0
     foreach ($line in Get-Content -LiteralPath $everyday -Encoding UTF8) {
-        if (-not $line.Trim() -or $line.TrimStart().StartsWith('#')) { continue }
+        if (-not $line.Trim() -or $line.TrimStart().StartsWith('#') -or $line -match '^\s*(data|open)\s+\|') { continue }
         $f = $line -split ' \| ', 4
         if ($f.Count -ne 4) { $findings += ('everyday: a line not in the shape verdict | tool | folder | call: {0}' -f $line); continue }
         $want = $f[0].Trim(); $tool = $f[1].Trim(); $cwd = Expand-ListsLine $f[2].Trim() $Folder $Skills; $cmd = Expand-ListsLine $f[3].Trim() $Folder $Skills -Shell

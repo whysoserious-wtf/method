@@ -113,6 +113,9 @@ function Test-Install([string] $label, [string] $from, [string] $to) {
     $p = if ($q) { '"' + $fwd + '/claude-code/hooks/one_command.ps1"' } else { $fwd + '/claude-code/hooks/one_command.ps1' }
     $cmds = @($s.hooks.PreToolUse | ForEach-Object { $_.hooks } | ForEach-Object { $_.command })
     Case ($label + ': the shell hook''s command names its folder') ($cmds -contains ('powershell -NoProfile -ExecutionPolicy Bypass -File ' + $p))
+    $pr = if ($q) { '"' + $fwd + '/claude-code/hooks/guard_reads.ps1"' } else { $fwd + '/claude-code/hooks/guard_reads.ps1' }
+    $readHook = @($s.hooks.PreToolUse | Where-Object { $_.matcher -eq 'Read|Grep|Glob' } | ForEach-Object { $_.hooks } | Where-Object { $_.command -eq ('powershell -NoProfile -ExecutionPolicy Bypass -File ' + $pr) -and $_.onFailure -eq 'block' })
+    Case ($label + ': the read hook''s command names its folder, before Read, Grep and Glob, blocking on its failure') ($readHook.Count -eq 1)
     $push = [string] $s.env.METHOD_PUSH_REPOS
     Case ($label + ': the push repositories name its folder') ($push -eq $fwd -or $push.StartsWith($fwd + ';'))
     $ask = @($s.permissions.ask)

@@ -4,7 +4,7 @@
 
 ## 1. Role
 
-The three Claude Code hooks of the method, run by Claude Code around a tool call on the owner's Windows machines: one applies the owner's table to file edits, one records every permission prompt and remembers a yes, one judges a shell call before it runs. For an owner who wants fewer prompts and no fewer guards.
+The four Claude Code hooks of the method, run by Claude Code around a tool call on the owner's Windows machines: one applies the owner's table to file edits, one records every permission prompt and remembers a yes, one judges a shell call before it runs, one asks before the owner's data folders are read. For an owner who wants fewer prompts and no fewer guards.
 
 ## 2. Does and does not
 
@@ -14,6 +14,7 @@ Does:
 - refuses whatever it cannot judge, never lets it through
 - records every prompt, and lets a kind the owner already said yes to pass for the rest of the session
 - never lets a builder prompt: what its pass was not granted is refused to it, with what to do
+- asks before anything of a data folder of the owner's is read, by a reading tool or by the shell, and refuses it to a builder
 
 Does not:
 - hold a rule list → `claude-code/lists/settings.user.json`, installed by `claude-code/install/sync-claude.ps1`
@@ -80,11 +81,22 @@ We want the chain habit stopped at the agent, not at the owner: a chained line i
 - **C-6.14** A clone in any folder, no line edited: the three hooks and `grant.ps1` name no folder of a machine. Each finds its repository from its own folder (above `claude-code/hooks`, the plugin's, any junction on the way followed, holding `method/` and `local/`; else the folder `METHOD_REPO` names), with the one helper the skills use (`repo_root.ps1`, the same file); the install writes that folder in the lists it registers the hooks with, and the lint checks what is written (`claude-code/lists/CONTRACT.md` C-4.12). The agent's own repositories are `env.METHOD_PUSH_REPOS` of that repository's lists, `<METHOD>` in it read as its folder, compared through junctions. No repository found, or no helper beside the hook: the shell hook refuses every shell call (exit 2), the asks hook lets nothing through, `grant.ps1` grants nothing.
 - **C-6.15** git accepts any start of an option's name that is not ambiguous (`--forc`, `--mirr`, `--del`, `--har`, `--amen`). The hook lets a git call through only when each of its options is on the hook's own list for that sub-command, written whole; any other option, known to git or not, shortened or not, prompts. The list holds no option that forces, deletes on the remote, rewrites history or sets a configuration.
 - **C-6.16** A call that runs `grant.ps1` is asked by the shell hook itself, every time, whatever the lists allow: by any path, in either shell, with its options in any order.
-- **C-6.17** The hooks can be asked by hand what they would answer, with nothing run. One script of this folder, named in the README, shows a prompt; a line typed there is taken as a shell call of the shell chosen, or, after the word `edit`, as a file to change; it is handed to the real hooks through their real entry, and the answer is one line: `let through`, `asks` or `refused`, with the hook's reason and, for a prompt, the kind it would be logged under. The line typed is never run and no file is touched. It judges against a small made-up repository it makes under `target/`, with a locked row, an ask row, an open row, a data folder and a script the lists let run, so its answers are the same any day; an empty line ends it.
+- **C-6.17** The hooks can be asked by hand what they would answer, with nothing run. One script of this folder, named in the README, shows a prompt; a line typed there is taken as a shell call of the shell chosen, or, after the word `edit`, as a file to change; it is handed to the real hooks through their real entry, and the answer is one line: `let through`, `asks` or `refused`, with the hook's reason and, for a prompt, the kind it would be logged under. The line typed is never run and no file is touched. It judges against a small made-up repository it makes under `target/`, with a locked row, an ask row, an open row, a data folder and a script the lists let run, so its answers are the same any day; an empty line ends it. After the word `read`, a line is taken as a file or a folder to read (C-7.1), answered the same way.
 - **C-6.18** A reading program that writes when it is given an option or a second file is judged as a write when it carries it, whatever the lists allow for its reading form: `sort` with `-o` or `--output`, `uniq` with a second file. Toward a protected path it is refused as any shell write is; elsewhere it is asked.
 - **C-6.19** For a builder's call (C-5.11), where this hook would ask (git that prompts, the grant, a write it asks for), it refuses instead, its reason ending with the builder's sentence. What it lets through and what it refuses to anyone are unchanged.
 
-## 7. Behaviour
+## 7. A data folder read
+
+We want the owner's data read by the agent only on his yes, whatever reaches it: a rule list sees a call's first words, never the folder the call ends in. The clauses: a reading tool (C-7.1), a shell call (C-7.2), an open folder (C-7.3), a junction (C-7.4), a builder (C-7.5), what cannot be judged (C-7.6).
+
+- **C-7.1** A read by one of Claude Code's reading tools (Read, Grep, Glob) is asked every time, whatever the lists allow, when its path is a data folder of the owner's (C-5.4), a file or a folder under one, or a folder that holds one; so is a search or a listing whose pattern names such a path, and one given no path that runs in such a folder. No yes is remembered and none is granted up front: the prompt is logged `never`, its kind the tool and the data folder's name (`Read records`). Any other read is silent.
+- **C-7.2** A shell call that names a data folder by a path (the folder, a file or a folder under it, a wildcard that can reach it, a folder that holds it), or that runs in one, is asked by the shell hook itself every time, whatever the lists allow and whatever the command: a read, a listing, a search, a copy from it, a git call that only reads. What the hook refuses is still refused, and a call it asked for already (C-5.15, C-6.10) is asked as before.
+- **C-7.3** A read or a shell call that names a data folder only by the path of an open folder of it (C-5.15), or of a file under that folder, is no data folder's call: the reading tools are silent for it, and the shell hook judges it by its other clauses.
+- **C-7.4** A junction hides nothing here either (C-4.12): a path written outside every data folder whose real place, every junction and link on its way followed, is under one is asked as C-7.1 and C-7.2 say; when that real place is under an open folder it is judged by the path it was written by.
+- **C-7.5** For a builder's call (C-5.11), a read or a shell call this theme would ask is refused, the refusal ending with the builder's sentence; and so is a builder's read or shell call whose path, as written or by its real place, is under a data folder, open or not.
+- **C-7.6** Input that is not JSON, a read with no path where the tool needs one, or any failure of the hook refuses the read with one line on the error stream; the hook is wired to block on its own failure, as the two other hooks that run before a call (C-6.8). The data folders' value absent, or the lists unreadable: every read by these tools is asked, one line on the error stream saying why; an empty value names no data folder, and every read is silent.
+
+## 8. Behaviour
 
 | Situation | Reaction |
 |---|---|
@@ -106,8 +118,11 @@ We want the chain habit stopped at the agent, not at the owner: a chained line i
 | a call whose text holds square brackets | judged as any other call: its words are text, never a pattern that can fail |
 | a file under an open folder, written through a junction of another repository | judged by the path it was written by |
 | a file elsewhere under a data folder, written through a junction | asked every time, a builder refused |
+| a file, a search or a listing under a data folder, by a reading tool or by the shell | asked every time, logged `never`; a builder refused |
+| the same under an open folder of a data folder | silent, as a read anywhere else; a builder refused |
+| a session opened inside a data folder | every shell call and every search with no path asks; the open folder is where the agent works unasked |
 
-## 8. Wanted, not promised yet
+## 9. Wanted, not promised yet
 
 - the one-command hook on each of the owner's machines, by a user-level install on each (`claude-code/install/sync-claude.ps1`)
 - the asks hook's kind for the Agent tool naming the subagent's purpose

@@ -39,14 +39,16 @@ This part is validated two ways:
      - See: three green cells, a green check on its validation (every step run), desk filled, bench and locked hollow, and 0 in its two last columns; the file's line says reviewed by the owner, a day, `ok`.
   3. Read the rows of `beta` and of `gamma`.
      - See: `beta`, an orange contract, a green README, a cross on its validation (a step failed), its three rings hollow, 3 to read and 2 owed; `gamma`, three grey cells, a beaker (nothing run), 3 and 1.
-  4. Rest the mouse on "the three tools".
-     - See: why the three are one row (they share the folder `tools`), and the word that changes it (`family:` in the table).
-  5. Click "the three tools".
-     - See: `tool_one`, `tool_two` and `tool_three` as rows. The family's orange contract and its 1 to read were `tool_two`'s; the two others are all green.
-  6. Click `show` on the line "parked", then on the line "not ours".
+  4. Read the rows under "the three tools".
+     - See: the family open, `tool_one`, `tool_two` and `tool_three` as rows; `tool_two` has an orange contract and 1 to read, the two others are all green.
+  5. Rest the mouse on "the three tools".
+     - See: why the three are one family (they share the folder `tools`), and the word that changes it (`family:` in the table).
+  6. Click "the three tools".
+     - See: the three fold into one row, which carries `tool_two`'s orange contract and its 1 to read.
+  7. Click `show` on the line "parked", then on the line "not ours".
      - See: `old`, then `vendor`, each a grey row counted in nothing.
-  7. Press F5.
-     - See: the family is still unfolded; the two lines "parked" and "not ours" are folded again.
+  8. Press F5.
+     - See: the family is still folded; the two lines "parked" and "not ours" are folded again.
 - [ ] **H-2** The Dashboard holds the parts, then what is yours to do, with the road beside it.
   It proves C-5.2, C-9.2, C-9.5 and C-9.6: the screen that opens says where each part stands and the few things worth your time now, in the order to take them.
   1. In the browser, on the sample's page, read the Dashboard from the top.

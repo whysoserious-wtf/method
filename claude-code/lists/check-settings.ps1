@@ -20,7 +20,8 @@
     hook file exists; the kinds the asks hook never grants are each in its list and named in the
     ask, deny or hard_deny lists (a git call given a configuration aside: the shell hook asks for it
     itself), the data folders named once in env.METHOD_DATA_FOLDERS, read by the hook, each named
-    in deny or hard_deny too; the layer's own files are under `ask` rows of status.yaml; and every line
+    in deny or hard_deny too, and each open folder of env.METHOD_DATA_OPEN inside one (no deny rule of
+    its own needed); the layer's own files are under `ask` rows of status.yaml; and every line
     of claude-code/lists/everyday_calls.txt gets the verdict it expects from the rules, matched as Claude Code
     matches them, and the shell hook together. Prints one line per finding and exits 1; or
     "settings: N checks green" and exits 0. Run by claude-code/install/sync-claude.ps1, which installs nothing
@@ -346,6 +347,31 @@ if ($hasData) {
         if ($denyText.IndexOf($d, [StringComparison]::OrdinalIgnoreCase) -lt 0 -and $denyText.IndexOf($leaf, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $findings += ('never: the data folder {0} is not named in deny or hard_deny' -f $d) }
     }
 }
+# The open folders of a data folder, in env.METHOD_DATA_OPEN (hooks CONTRACT C-5.15): an open folder needs no deny
+# rule and no sentence of its own; one that lies in no data folder (outside every one, or a data folder itself)
+# opens nothing: a finding naming it.
+function ConvertTo-LintFull([string] $One) {
+    $one = $One.Trim().Trim('"', "'")
+    if ($one -match '^/([A-Za-z])(/.*)?$') { $one = $Matches[1] + ':' + $(if ($Matches[2]) { $Matches[2] } else { '/' }) }
+    try {
+        if ($one -notmatch '^[A-Za-z]:[\\/]' -or $one.IndexOfAny([char[]]'*?') -ge 0) { return $null }
+        $full = [IO.Path]::GetFullPath($one.Replace('/', '\'))
+        if ($full.Length -gt 3) { $full = $full.TrimEnd('\') }
+        return $full
+    } catch { return $null }
+}
+if ($s.env -and ($s.env.PSObject.Properties.Name -contains 'METHOD_DATA_OPEN')) {
+    $dataFull = @()
+    if ($hasData) { foreach ($d in @(([string] $s.env.METHOD_DATA_FOLDERS) -split ';' | Where-Object { $_.Trim() })) { $f = ConvertTo-LintFull $d; if ($f) { $dataFull += $f } } }
+    foreach ($o in @(([string] $s.env.METHOD_DATA_OPEN) -split ';' | Where-Object { $_.Trim() })) {
+        $checks++
+        $shown = $o.Trim().Replace('\', '/').TrimEnd('/')
+        $full = ConvertTo-LintFull $o
+        $inside = $false
+        if ($full) { foreach ($d in $dataFull) { if ($full.StartsWith($d.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { $inside = $true } } }
+        if (-not $inside) { $findings += ('never: the open folder {0} lies in no data folder of env.METHOD_DATA_FOLDERS: it opens nothing' -f $shown) }
+    }
+}
 
 # The layer protects itself: the hooks, the lists and the table are under `ask` (or `locked`)
 # rows, so an edit of them prompts and a shell write into them is refused.
@@ -481,6 +507,7 @@ if ($ownTexts.Count -or $ownEnv.Count) {
         if ($line.StartsWith('everyday: ')) { $line }
         elseif ($hit.Count) { $line + $ownMark }
         elseif ($ownEnv.ContainsKey('METHOD_DATA_FOLDERS') -and $line.StartsWith('never: the data folder ')) { $line + ' (a data folder of the owner''s own METHOD_DATA_FOLDERS, local/settings.own.json)' }
+        elseif ($ownEnv.ContainsKey('METHOD_DATA_OPEN') -and $line.StartsWith('never: the open folder ')) { $line + ' (an open folder of the owner''s own METHOD_DATA_OPEN, local/settings.own.json)' }
         else { $line }
     })
 }

@@ -19,7 +19,8 @@
     or renames a file, or runs the disk skill's prune.ps1 (C-5.13, Get-OnceReason of the same reader); a never-kind (the list
     `$never` of asks.ps1, read from that file, and a kind naming a data folder of the lists'
     `env.METHOD_DATA_FOLDERS`, the owner's own file's value first (C-5.14), data_folders.ps1 beside it; the value absent: nothing granted, one
-    line, exit 1), WebFetch, and an edit kind (Edit, Write, MultiEdit,
+    line, exit 1), a kind naming an open folder of a data folder (`env.METHOD_DATA_OPEN`, by its
+    label `records/dev/notes` or its path, C-5.15), WebFetch, and an edit kind (Edit, Write, MultiEdit,
     NotebookEdit) of a row whose `edits` is `locked`, or of a repository whose table is
     not found (the repository is looked for by its name beside this one, or as a worktree of
     one); any refusal -> exit 1. An edit kind of a row whose `edits` is `ask` is granted (C-5.12):
@@ -90,6 +91,9 @@ if ($null -eq $dataFolders) {
     Write-Output 'grant: no METHOD_DATA_FOLDERS in the lists (an empty value names no data folder); nothing granted'
     exit 1
 }
+# The open folders of a data folder (C-5.15): a kind naming one is refused, as a data folder's is.
+$dataOpen = @()
+try { if (Get-Command Get-DataOpen -ErrorAction SilentlyContinue) { $dataOpen = @(Get-DataOpen $repo $dataFolders) } } catch { $dataOpen = @() }
 # The shell hook's reader of the never-kinds, loaded without running it; missing, nothing is granted.
 $reader = $false
 try { . (Join-Path $PSScriptRoot 'one_command.ps1') -Lib; $reader = [bool](Get-Command Get-NeverReason -ErrorAction SilentlyContinue) } catch { $reader = $false }
@@ -211,6 +215,7 @@ foreach ($kind in $list) {
     $neverWhy = Get-KindNever $kind
     if ($kind -match $never) { $why = 'a never-kind, prompted every time' }
     elseif ($neverWhy) { $why = ('a never-kind ({0}), prompted every time' -f $neverWhy) }
+    elseif ((Get-Command Test-DataOpenKind -ErrorAction SilentlyContinue) -and (Test-DataOpenKind $kind $dataOpen)) { $why = 'an open folder of a data folder: its calls are judged as they come, never granted up front' }
     elseif (Test-DataFolder $kind $dataFolders) { $why = 'a data folder, a never-kind, prompted every time' }
     elseif ($onceWhy = Get-KindOnce $kind) { $why = ('{0}: asked every time, the owner''s yes covers that call only, none granted up front' -f $onceWhy) }
     elseif ($kind -match '^WebFetch\b') { $why = 'a fetch of the network, prompted every time' }

@@ -1257,6 +1257,116 @@ Want-As 'C-6.19 a builder''s call the hook leaves to the lists: silent' 'silent'
 Want-As 'C-6.19 anyone else: git config asks as before' 'ask' 'PowerShell' ('git -C ' + $o + ' config user.name x') $asOther
 Want-As 'C-6.19 anyone else: the grant asks as before' 'ask' 'PowerShell' $grantLine $asOther
 
+# -- One folder of a data folder open, a junction seen through: C-5.15, C-4.12 ------------------------
+# The data folder `records` holds dev/notes (the open folder), other/ and confidential/x; own/free (an open row)
+# holds two junctions: notes-link to the open folder, shelf-link to records/other (a name holding no data folder's).
+# The open folders' value names one folder that opens (records/dev/notes) and three that open nothing: the data
+# folder itself, a folder holding `confidential` on its path, a folder outside every data folder. Every case above
+# ran with no such value in the lists; the lists hold it for this section only, then are put back as they were.
+$dataOpenValue = (@(($data + '\dev\notes'), $data, ($data + '\confidential\x'), 'C:\elsewhere\outside-folder') | ForEach-Object { $_.Replace('\', '/') }) -join ';'
+$openLists = '{ "env": { "METHOD_PUSH_REPOS": "' + $own.Replace('\', '/') + '", "METHOD_DATA_FOLDERS": "' + $data.Replace('\', '/') + '", "METHOD_DATA_OPEN": "' + $dataOpenValue + '" }, "permissions": { "allow": [ "' + ($allowRules -join '", "') + '" ] } }'
+Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $openLists -Encoding UTF8
+# The shell hook loaded with -Lib reads the data folders once: read again with the value there.
+$script:HookDataRead = $false
+$notes = Join-Path $data 'dev\notes'
+$shelf = Join-Path $data 'other'
+New-Item -ItemType Directory -Force -Path $notes, $shelf, (Join-Path $data 'confidential\x') | Out-Null
+Set-Content -LiteralPath (Join-Path $notes 'a.md') -Value 'x' -Encoding UTF8
+Set-Content -LiteralPath (Join-Path $shelf 'b.md') -Value 'x' -Encoding UTF8
+$notesLink = Join-Path $own 'free\notes-link'
+$shelfLink = Join-Path $own 'free\shelf-link'
+New-Item -ItemType Directory -Force -Path (Join-Path $own 'free') | Out-Null
+New-Item -ItemType Junction -Path $notesLink -Target $notes | Out-Null
+New-Item -ItemType Junction -Path $shelfLink -Target $shelf | Out-Null
+$n_ = $notes.Replace('\', '/')
+$nl_ = $notesLink.Replace('\', '/')
+$sl_ = $shelfLink.Replace('\', '/')
+# The value read: one folder opens; the data folder itself, a confidential one, one outside open nothing.
+$opened = @(Get-DataOpen $home_ (Get-DataFolders $home_))
+Check 'C-5.15 the value read: the one folder under a data folder opens, labelled from the folder holding it' ($opened.Count -eq 1 -and $opened[0].label -eq 'records/dev/notes' -and $opened[0].path -eq $notes) ('got: ' + (@($opened | ForEach-Object { $_.label }) -join ', '))
+$emptyRepo = Join-Path $box 'empty-open'
+New-Item -ItemType Directory -Force -Path (Join-Path $emptyRepo 'claude-code\lists') | Out-Null
+Set-Content -LiteralPath (Join-Path $emptyRepo 'claude-code\lists\settings.user.json') -Value ('{ "env": { "METHOD_DATA_FOLDERS": "' + $d + '", "METHOD_DATA_OPEN": "" } }') -Encoding UTF8
+Check 'C-5.15 the value empty opens nothing' (@(Get-DataOpen $emptyRepo (Get-DataFolders $emptyRepo)).Count -eq 0) 'wanted no open folder'
+Set-Content -LiteralPath (Join-Path $emptyRepo 'claude-code\lists\settings.user.json') -Value ('{ "env": { "METHOD_DATA_FOLDERS": "' + $d + '" } }') -Encoding UTF8
+Check 'C-5.15 the value absent opens nothing' (@(Get-DataOpen $emptyRepo (Get-DataFolders $emptyRepo)).Count -eq 0) 'wanted no open folder'
+Set-Content -LiteralPath (Join-Path $emptyRepo 'claude-code\lists\settings.user.json') -Value ('{ "env": { "METHOD_DATA_FOLDERS": "' + $d + '", "METHOD_DATA_OPEN": "' + $d + '/dev/notes;' + $d + '/other" } }') -Encoding UTF8
+$two = @(Get-DataOpen $emptyRepo (Get-DataFolders $emptyRepo))
+Check 'C-5.15 two open folders: both open, each by its own label' ($two.Count -eq 2 -and $two[0].label -eq 'records/dev/notes' -and $two[1].label -eq 'records/other') ('got: ' + (@($two | ForEach-Object { $_.label }) -join ', '))
+# The shell hook: add and commit in the open folder with a path inside it let through; anything else there asks.
+Want 'C-5.15 git add in the open folder, a path inside: let through' 'allow' ('git -C ' + $n_ + ' add -A .') 'PowerShell'
+Want 'C-5.15 git commit in the open folder, -- and a path inside: let through' 'allow' ('git -C ' + $n_ + ' commit -m "memory" -- .') 'PowerShell'
+Want 'C-5.15 git commit in the open folder, a file under it: let through' 'allow' ('git -C ' + $n_ + ' commit -m x a.md')
+Want 'C-5.15 git add run from the open folder itself: let through' 'allow' 'git add a.md' 'Bash' $notes
+Want 'C-5.15 near-miss: git add with no path asks' 'ask' ('git -C ' + $n_ + ' add -A') 'PowerShell'
+Want 'C-5.15 near-miss: git commit -a asks' 'ask' ('git -C ' + $n_ + ' commit -a -m x') 'PowerShell'
+Want 'C-5.15 near-miss: git commit -am asks' 'ask' ('git -C ' + $n_ + ' commit -am x -- .')
+Want 'C-5.15 near-miss: git commit with no path asks' 'ask' ('git -C ' + $n_ + ' commit -m x') 'PowerShell'
+Want 'C-5.15 near-miss: the data folder''s root named too' 'ask' ('git -C ' + $n_ + ' add . ' + $d + '/other/b.md') 'PowerShell'
+Want 'C-5.15 near-miss: a path leaving the open folder by ..' 'ask' ('git -C ' + $n_ + ' add ../../other/b.md') 'PowerShell'
+Want 'C-5.15 near-miss: the folder given by a path leaving the open folder' 'ask' ('git -C ' + $n_ + '/../../other add .') 'PowerShell'
+Want 'C-5.15 near-miss: the data folder''s name alone in the call' 'ask' ('git -C ' + $n_ + ' commit -m "records" -- .') 'PowerShell'
+Want 'C-5.15 near-miss: git pull there' 'ask' ('git -C ' + $n_ + ' pull --ff-only') 'PowerShell'
+Want 'C-5.15 git status in the open folder: a read, let through' 'allow' ('git -C ' + $n_ + ' status') 'PowerShell'
+Want 'C-5.15 git add at the data folder''s root asks' 'ask' ('git -C ' + $d + ' add -A .') 'PowerShell'
+Want 'C-5.15 git add run from the data folder''s root asks' 'ask' 'git add -A .' 'Bash' $data
+Want 'C-5.15 a value naming the data folder itself opens nothing' 'ask' ('git -C ' + $d + ' commit -m x -- .') 'PowerShell'
+Want 'C-5.15 a value naming confidential opens nothing' 'ask' ('git -C ' + $d + '/confidential/x add .') 'PowerShell'
+Want 'C-5.15 a value naming a folder outside: an ordinary folder' 'allow' 'git -C C:/elsewhere/outside-folder add .' 'PowerShell'
+Want 'C-4.12 git through a junction to the open folder: judged by the path written' 'allow' ('git -C ' + $nl_ + ' add .') 'PowerShell'
+Want 'C-4.12 git through a junction to another folder of the data folder asks' 'ask' ('git -C ' + $sl_ + ' add .') 'PowerShell'
+Want 'C-4.12 a path through that junction named in an add asks' 'ask' ('git -C ' + $o + ' add ' + $sl_ + '/b.md') 'PowerShell'
+Want-As 'C-4.12 a builder''s git through the junction to the open folder: let through' 'allow' 'PowerShell' ('git -C ' + $nl_ + ' add .') $asBuilder
+Want-As 'C-4.12 a builder''s git through the other junction: refused with the sentence' 'deny' 'PowerShell' ('git -C ' + $sl_ + ' add .') $asBuilder $sentence
+Want-As 'C-5.15 a builder''s git add at the data folder''s root: refused with the sentence' 'deny' 'PowerShell' ('git -C ' + $d + ' add -A .') $asBuilder $sentence
+# The edit guard: a junction hides nothing; a builder never writes where a data folder really is.
+$sidJ = $sid + '-junction'
+$null = Guard-Want 'C-4.12 an edit through the junction to the open folder: judged by the path written (an open row)' 'silent' (Edit-CallAs ($notesLink + '\a.md') $sidJ $null)
+$r = Guard-Want 'C-4.12 an edit through the junction to another folder of the data folder: asks' 'ask' (Edit-CallAs ($shelfLink + '\b.md') $sidJ $null)
+Check 'C-4.12 the ask names the real place and its data folder' ($r.text -match 'real place' -and $r.text -match 'records' -and $r.text -match 'never kept') ('wanted the reason: ' + $r.text)
+$null = Send (Edit-CallAs ($shelfLink + '\b.md') $sidJ $null) $guard -Grant
+$null = Guard-Want 'C-4.12 after a yes: asked again, no yes kept' 'ask' (Edit-CallAs ($shelfLink + '\b.md') $sidJ $null)
+$null = Guard-Want 'C-4.12 after that yes: the open row still silent elsewhere' 'silent' (Edit-CallAs (Join-Path $own 'free\other.md') $sidJ $null)
+$null = Guard-Want 'C-4.12 an edit in the open folder by its own path: silent' 'silent' (Edit-CallAs ($notes + '\a.md') $sidJ $null)
+$r = Guard-Want 'C-4.12 a builder through the junction to the open folder: refused' 'deny' (Edit-CallAs ($notesLink + '\a.md') $sidJ $asBuilder)
+Check 'C-4.12 the builder''s refusal ends with the sentence' ($r.text -match 'data folder' -and $r.text -match $sentence) ('wanted the sentence: ' + $r.text)
+$null = Guard-Want 'C-4.12 a builder through the other junction: refused' 'deny' (Edit-CallAs ($shelfLink + '\b.md') $sidJ $asBuilder)
+$null = Guard-Want 'C-4.12 a builder in the open folder by its own path: refused' 'deny' (Edit-CallAs ($notes + '\a.md') $sidJ $asBuilder)
+$null = Guard-Want 'C-4.12 a builder by its permission mode in the data folder: refused' 'deny' (Edit-CallAs ($shelf + '\b.md') $sidJ $asDontAsk)
+$null = Guard-Want 'C-4.12 near-miss: a builder''s edit under the open row elsewhere: silent' 'silent' (Edit-CallAs (Join-Path $own 'free\other.md') $sidJ $asBuilder)
+# The asks hook: an open folder's call judged as any other, its kind naming the open folder; the rest never.
+$out = Send-Ask $alpha ('git -C ' + $n_ + ' commit -m x -- .')
+Check 'C-5.15 the asks hook: an open folder''s commit prompts, its kind naming the open folder' (-not $out -and (Last-Line) -match '\| ask \| alpha \| PowerShell git commit @ records/dev/notes \|') ('wanted ask ... @ records/dev/notes: ' + (Last-Line))
+$null = Send-Ask $alpha ('git -C ' + $n_ + ' commit -m x -- .') -Grant
+$out = Send-Ask $alpha ('git -C ' + $n_ + ' commit -m y -- a.md')
+Check 'C-5.15 the asks hook: after a yes, the open folder''s commit let through' ($out -match '"behavior":"allow"') ('wanted allow: ' + (Last-Line))
+$out = Send-Ask $alpha ('git -C ' + $d + ' commit -m x -- .')
+Check 'C-5.15 the asks hook: that yes never covers the data folder''s root' (-not $out -and (Last-Line) -match '\| never \|') ('wanted never: ' + (Last-Line))
+Want-Logged 'C-5.15 the asks hook: git status in the open folder is a data folder''s call' 'never' ('git -C ' + $n_ + ' status')
+Want-Logged 'C-5.15 the asks hook: add with no path there' 'never' ('git -C ' + $n_ + ' add -A')
+Want-Logged 'C-5.15 the asks hook: the root named too' 'never' ('Get-Content ' + $n_ + '/a.md ' + $d + '/other/b.md')
+Want-Logged 'C-5.15 the asks hook: a path leaving the open folder by ..' 'never' ('Get-Content ' + $n_ + '/../../other/b.md')
+Want-Logged 'C-5.15 the asks hook: a read of a file of the open folder' 'ask' ('Get-Content ' + $n_ + '/a.md')
+$out = Send-AskTool $alpha 'Edit' @{ file_path = ($notes + '\a.md') }
+Check 'C-5.15 the asks hook: an edit in the open folder, its kind naming it' (-not $out -and (Last-Line) -match '\| ask \| alpha \| Edit records/dev/notes \|') ('wanted Edit records/dev/notes: ' + (Last-Line))
+$out = Send-AskTool $alpha 'Edit' @{ file_path = ($shelfLink + '\b.md') }
+Check 'C-4.12 the asks hook: an edit through the junction to another folder: never' (-not $out -and (Last-Line) -match '\| never \|') ('wanted never: ' + (Last-Line))
+$out = Send-AskTool $alpha 'Edit' @{ file_path = ($notesLink + '\a.md') }
+Check 'C-4.12 the asks hook: an edit through the junction to the open folder, judged by its path' (-not $out -and (Last-Line) -match '\| ask \| alpha \| Edit own/free \|') ('wanted Edit own/free: ' + (Last-Line))
+Want-Logged 'C-4.12 the asks hook: a shell read through the other junction: never' 'never' ('Get-Content ' + $sl_ + '/b.md')
+$out = Send-AskAs $alpha ('git -C ' + $n_ + ' commit -m z -- .') $asBuilder ($sid + '-openb')
+Check 'C-5.15 a builder''s open folder call that would prompt: refused, the sentence' ("$out" -match '"behavior":"deny"' -and "$out" -match $sentence) ('wanted refused: ' + "$out")
+# The grant: a kind naming an open folder refused, as a data folder's.
+Test-Refused 'C-5.15 the grant refuses a kind naming an open folder' 'PowerShell git add @ records/dev/notes' 'open folder'
+Test-Refused 'C-5.15 the grant refuses an edit kind naming an open folder' 'Edit records/dev/notes' 'open folder'
+Test-Refused 'C-5.15 the grant refuses a kind naming the open folder by its path' ('PowerShell git add @ ' + $n_) 'open folder'
+[IO.Directory]::Delete($notesLink, $false)
+[IO.Directory]::Delete($shelfLink, $false)
+# The lists as every case above had them, no open folder named.
+Set-Content -LiteralPath (Join-Path $home_ 'claude-code\lists\settings.user.json') -Value $homeLists -Encoding UTF8
+$script:HookDataRead = $false
+$script:HookOpen = @()
+
 # -- No fixed folder, C-6.14: a copy of the repository in a folder with a space -----
 # Under this repository's target/hooks-copy/: `another folder/method` (claude-code/hooks with the hooks,
 # claude-code/lists naming `<METHOD>` as the agent's own, method/, a table with the layer's rows under ask, local/,

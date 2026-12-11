@@ -49,7 +49,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.1 | the gate's lists walk step: 2 cases · output (the `not-json` copy's own lint: exit 1, the one line `settings: not valid JSON: …`, nothing else red) | H-2 |
 | C-4.2 | the gate's lists walk step: 3 cases · output (the `one-shell` copy: both rules in the lists it was made from; its own lint exits 1; the one line `ask: Bash(node *) has no twin PowerShell(node *)`, nothing else red) | H-3 |
 | C-4.3 | the gate's settings lint step (the wired lines count among the checks) | H-1 |
-| C-4.4 | the gate's settings lint step; the gate's install step (the data folders' value cut, then a data folder named in no deny list, in a copy: the install fails, the lint names it; a data folder of the owner's own file named in no deny rule and no sentence, red; named in a hard-deny sentence of his own file, no finding) | H-1 |
+| C-4.4 | the gate's settings lint step; the gate's install step (the data folders' value cut, then a data folder named in no deny list, in a copy: the install fails, the lint names it; a data folder of the owner's own file named in no deny rule and no sentence, red; named in a hard-deny sentence of his own file, no finding; an open folder in no data folder of the lists, in a copy: the install fails, the lint names it; an open folder of his own file inside his data folder, with no deny rule of its own, no finding, installed with it; one of his in no data folder, red, named as his) | H-1 |
 | C-4.5 | the gate's settings lint step | H-1, H-2 |
 | C-4.6 | the gate's settings lint step | H-1 |
 | C-4.7 | the gate's settings lint step (one check per shell rule of the allow and ask lists) | H-1, H-5 |

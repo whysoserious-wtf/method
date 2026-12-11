@@ -20,7 +20,8 @@
                                     the lists' text (its placeholders written) with the owner's entries merged:
                                     each allow, ask and deny entry, then each sentence of the auto mode, added
                                     after the lists' own, one never twice; each env name added;
-                                    METHOD_DATA_FOLDERS, METHOD_PUSH_REPOS and METHOD_DOC_HOSTS his value in place
+                                    METHOD_DATA_FOLDERS, METHOD_DATA_OPEN, METHOD_PUSH_REPOS and METHOD_DOC_HOSTS
+                                    his value in place
                                     of the lists'; another env name the lists hold keeps the lists' value. His
                                     entries' placeholders written as the lists' are.
                                     { text; added: { list; text } in order (a sentence's list `autoMode.<name>`);
@@ -42,7 +43,7 @@ $OwnLists = @('allow', 'ask', 'deny')
 # The auto mode's lists of sentences the own file may hold, added after the lists' own.
 $OwnAutoLists = @('allow', 'soft_deny', 'hard_deny')
 # The env names whose value the owner's own file sets in place of the lists' (the hooks read them there too).
-$OwnEnvNames = @('METHOD_DATA_FOLDERS', 'METHOD_PUSH_REPOS', 'METHOD_DOC_HOSTS')
+$OwnEnvNames = @('METHOD_DATA_FOLDERS', 'METHOD_DATA_OPEN', 'METHOD_PUSH_REPOS', 'METHOD_DOC_HOSTS')
 $OwnJsonString = New-Object regex '\G"(?:[^"\\]|\\.)*"'
 
 # --- reading ---------------------------------------------------------------------------------------------
@@ -93,7 +94,7 @@ function Get-OwnEntries($Obj) {
         elseif ($p.Name -ceq 'env') {
             if ($p.Value -isnot [System.Management.Automation.PSCustomObject]) { $left += 'env: not an object; none of it is read'; continue }
             foreach ($q in @($p.Value.PSObject.Properties)) {
-                # The three names the hooks read, in any capitals, written as the lists write them (the hooks read them so).
+                # The four names the hooks read, in any capitals, written as the lists write them (the hooks read them so).
                 $name = $q.Name
                 foreach ($known in $OwnEnvNames) { if ($name -eq $known) { $name = $known } }
                 if ($q.Value -is [string]) { $values += @{ name = $name; value = [string] $q.Value } }

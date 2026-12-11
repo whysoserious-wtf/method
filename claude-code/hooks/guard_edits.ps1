@@ -36,6 +36,12 @@
     is refused, and so is a file in the grant markers' folder. Input that is not JSON, a call
     with no file, an unreadable table or any error of the hook: refused with one line on the
     error stream and exit 2 (a block whatever the rule lists say).
+    A junction hides nothing (C-4.12): a file written by a path outside every data folder of the lists
+    whose real place (junctions and links followed, Resolve-RealPath) is under one is asked every time,
+    whatever its row but a lock, and -Grant keeps no marker for it; under an open folder of a data folder
+    (`env.METHOD_DATA_OPEN`) it is judged by the path it was written by. A builder's call for a file whose
+    real place is under a data folder, open or not, is refused with the builder's sentence. The data
+    folders' value absent or the lists unreadable: a file whose real place is not its path asks every time.
     A builder's call (C-4.10; Test-BuilderCall of data_folders.ps1: its agent `builder`, or the
     permission mode `dontAsk`): wherever the guard would ask (an ask row with no marker, a listed
     script with no marker, an addition under a lock with no marker), it refuses instead, the same
@@ -307,6 +313,38 @@ try {
         }
     }
 
+    # C-4.12: a junction hides nothing. A file written by a path outside every data folder whose real place
+    # (junctions and links followed) is under one, an open folder aside, is asked every time, whatever its row
+    # but a lock, and no yes is kept; a builder's call for a file whose real place is under a data folder,
+    # open or not, is refused. The lists unreadable or the data folders' value absent: a file whose real
+    # place is not the path it was written by is asked every time.
+    $through = ''
+    if (Get-Command Get-DataFolders -ErrorAction SilentlyContinue) {
+        $folders = if ($HookRepo) { Get-DataFolders $HookRepo } else { $null }
+        $open = @()
+        if ($null -ne $folders) { try { $open = @(Get-DataOpen $HookRepo $folders) } catch { $open = @() } }
+        $written = if ($null -ne $folders) { Find-DataHome $full $folders } else { $null }
+        $real = $full
+        if (-not $written) { $real = Get-DataRealPath $full }
+        $moved = -not $real.Equals($full, [StringComparison]::OrdinalIgnoreCase)
+        if ($null -eq $folders) {
+            if ($moved) { $through = ('{0}: its real place is {1}, and the lists name no data folders to compare it with (METHOD_DATA_FOLDERS absent or the lists unreadable): asked every time, a yes never kept' -f $full, $real) }
+        }
+        else {
+            $home_ = if ($written) { $written } elseif ($moved) { Find-DataHome $real $folders } else { $null }
+            if ($home_ -and $IsBuilder) {
+                if ($Grant) { exit 0 }
+                $sentence = if ($BuilderSentence) { $BuilderSentence } else { 'This call is not part of your pass.' }
+                Write-Decision 'deny' ('{0}: its real place {1} is under the data folder {2}, the owner''s own; a builder never writes there. {3}' -f $full, $real, $home_, $sentence)
+                exit 0
+            }
+            if ($home_ -and -not $written -and -not (Find-DataOpenFull $real $open)) {
+                $through = ('{0}: written through a junction or a link, its real place {1} is under the data folder {2}: asked every time, a yes never kept' -f $full, $real, $home_)
+            }
+        }
+    }
+    if ($through -and $Grant) { exit 0 }
+
     # C-4.4: every table above the file, each by its own rows; the strictest answer wins (locked over
     # ask over open), the nearest table on a tie, so a table written deeper only tightens.
     $found = @()
@@ -340,7 +378,7 @@ try {
         exit 0
     }
 
-    if (-not $best -and -not $isScript) { exit 0 }
+    if (-not $best -and -not $isScript -and -not $through) { exit 0 }
     $rel = $full
     $grants = $marker = $addGrants = $addMarker = ''
     if ($best) {
@@ -377,6 +415,8 @@ try {
         }
         exit 0
     }
+    # C-4.12: through a junction into a data folder, asked every time (a lock still refuses).
+    if ($through -and $state -ne 'locked') { Write-Ask $through; exit 0 }
     switch ($state) {
         'locked' {
             $refusal = "{0} is locked by status.yaml (row {1}); only the owner unlocks it" -f $rel, $best.Name

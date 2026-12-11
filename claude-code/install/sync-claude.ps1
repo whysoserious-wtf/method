@@ -17,7 +17,7 @@
       sync-claude.ps1 -Preview         -> each write it would make, printed; nothing written
       sync-claude.ps1 -FailAfter <n>   -> the cases' switch: a failure forced after the n-th write
       sync-claude.ps1 -Adopt           -> the rules and the auto mode's sentences of the settings found that the
-                                          lists do not hold, and the values of METHOD_DATA_FOLDERS,
+                                          lists do not hold, and the values of METHOD_DATA_FOLDERS, METHOD_DATA_OPEN,
                                           METHOD_PUSH_REPOS, METHOD_DOC_HOSTS that differ from the lists', written
                                           into the owner's own file, each named; no settings changed (with
                                           -Preview, nothing written)
@@ -25,7 +25,7 @@
                                           local/settings.own.json: the cases' and the walk's, under target/
     The owner's own rules: local/settings.own.json of the clone (git never tracks it), merged into the lists
     before the lint (claude-code/lists/own.ps1): his allow, ask and deny entries, and his sentences of the auto
-    mode's allow, soft_deny and hard_deny, after the lists' own, one never twice; his env values, the three names
+    mode's allow, soft_deny and hard_deny, after the lists' own, one never twice; his env values, the four names
     above his in place of the lists'. Each entry carried is named
     `own -> ...`, each left out `own, left out -> ...`; no own file, one line says so and the lists install alone.
     Everything is checked before the first write; a failure after it puts every file and junction back.

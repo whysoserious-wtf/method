@@ -41,7 +41,7 @@ We want one command that puts the repository's settings in place, and nothing in
 - **C-4.12** Run on a project that already holds one of these files, the command keeps it and names it.
 - **C-4.13** The owner's own rules live in one file of the clone that git never tracks, `local/settings.own.json`. The install merges them into the lists before the lint and writes the whole; the preview names each entry it carries.
 - **C-4.14** A rule of the owner's own is held to the lint as a rule of the lists is: a finding names the rule, and nothing is installed.
-- **C-4.15** Asked to adopt, the install writes into that file every rule of the settings found that the lists do not hold, and his data folders, push repositories and documentation hosts, each named; it changes no settings.
+- **C-4.15** Asked to adopt, the install writes into that file every rule of the settings found that the lists do not hold, and his data folders, `METHOD_DATA_OPEN`, push repositories and documentation hosts, each named; it changes no settings.
 - **C-4.16** The owner's own sentences for the auto mode are carried as his rules are: added after the lists', named in the preview, adopted on the same word.
 
 ## 5. Behaviour

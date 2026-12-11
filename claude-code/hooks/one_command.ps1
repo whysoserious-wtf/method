@@ -45,7 +45,11 @@
          a read-only filter asks. An allow stands only when the whole line is that one git call:
          the git decision checks the line again itself (Get-GitDecision), and only when every
          option after the verb is on the hook's list for that verb, written whole ($GitOptionSpecs:
-         git takes a shortened option name, so `--forc` or `--amen` ask).
+         git takes a shortened option name, so `--forc` or `--amen` ask). A git call that is no
+         read, run in a data folder of the lists or naming one (data_folders.ps1's Get-DataCall,
+         junctions followed), asks, so the asks hook sees it and never grants it; in an open folder
+         of a data folder (`env.METHOD_DATA_OPEN`), `add` and `commit` carrying a path inside it
+         are let through as anywhere else (C-5.15, C-4.12).
     A builder's call (C-6.19; Test-BuilderCall of data_folders.ps1: its agent `builder`, or the
     permission mode `dontAsk`): wherever the hook would ask (git that prompts, the grant, a write it
     asks for), it refuses instead, its reason followed by the builder's sentence.
@@ -1213,7 +1217,38 @@ function Get-GitDecision([string]$line, [string]$tool, [string]$cwd) {
     for ($k = 1; $k -lt $segs.Count; $k++) {
         if ((Get-Program $segs[$k].args) -notin $Filters) { return Ask ('piped into {0}, not a read-only filter' -f (Get-Program $segs[$k].args)) }
     }
+    $dv = Get-GitDataVerdict $segs $line $cwd
+    if ($dv) { return $dv }
     return $v
+}
+
+# C-5.15, C-4.12: a git call that changes something in a data folder (data_folders.ps1, the lists' data folders and
+# open folders, the owner's own file's values first) asks, so the asks hook sees it and never grants it; in an open
+# folder of one, `add` and `commit` carrying a path inside it are let through as anywhere else. The reads stay let
+# through. The data folders' value absent: as before (the asks hook grants nothing then).
+$script:HookDataRead = $false
+$script:HookFolders = $null
+$script:HookOpen = @()
+function Get-GitDataVerdict($segs, [string]$line, [string]$cwd) {
+    if (-not (Get-Command Get-DataCall -ErrorAction SilentlyContinue)) { return $null }
+    if (-not $script:HookDataRead) {
+        $script:HookDataRead = $true
+        if ($HookRepo) {
+            $script:HookFolders = Get-DataFolders $HookRepo
+            if ($null -ne $script:HookFolders) { $script:HookOpen = @(Get-DataOpen $HookRepo $script:HookFolders) }
+        }
+    }
+    if (-not $script:HookFolders -or -not @($script:HookFolders).Count) { return $null }
+    try {
+        $base = Get-Base $cwd
+        $git = Get-DataGitCall @(Get-Rest $segs[0].args) $base
+        if (-not $git -or -not $git.verb -or $git.verb -cin $GitReads) { return $null }
+        $words = @()
+        foreach ($g in @($segs)) { $words += @($g.args) }
+        $dc = Get-DataCall $line $words $base $script:HookFolders $script:HookOpen $git
+    } catch { return Ask 'the data folders could not be judged for this call' }
+    if ($dc.data) { return Ask ('{0} in a data folder: asked every time, never remembered (hooks C-5.15); an open folder of it takes add and commit with a path inside it' -f $git.verb) }
+    return $null
 }
 
 # The verb's decision (Get-GitVerbBare), and an allow kept only when every option after the verb is on

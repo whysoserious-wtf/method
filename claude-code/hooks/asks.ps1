@@ -35,7 +35,12 @@
     the repository's folder), by their name or their path (data_folders.ps1 beside this hook). The
     value absent from the lists, or the lists unreadable: no prompt is ever granted (every one
     logged `never`, the note `no METHOD_DATA_FOLDERS`), and one line on the error stream says so;
-    the value empty: no data folder.
+    the value empty: no data folder. A path written outside every data folder whose real place, junctions
+    followed, is under one is a data folder's too (C-4.12). An open folder of a data folder
+    (`env.METHOD_DATA_OPEN`, C-5.15): a call naming the data folder only by its path, or by a file under
+    it, is judged as any other, its kind naming it by its path from the folder holding the data folder
+    (`PowerShell git commit @ records/dev/notes`, `Edit records/dev/notes`); a git call there only as
+    `add` or `commit` carrying a path inside it (Get-DataCall, data_folders.ps1).
     Asked every time, its yes covering that call only (C-5.13, logged `ask` with the kind followed by
     `once`): a call that deletes, moves or renames a file (rm, del, erase, rd, rmdir, ri, Remove-Item, mv,
     move, mi, Move-Item, ren, rename, rni, Rename-Item, unlink, robocopy moving or deleting, git rm, git mv,
@@ -350,7 +355,38 @@ function Test-DocHost([string]$url, $hosts) {
     return (@($hosts) -contains $u.Host.ToLowerInvariant())
 }
 
+# C-5.15, C-4.12: what the call names of the data folders (data_folders.ps1): a data folder's call, an open
+# folder's, or a path written outside them whose real place is under one. A shell call's words as the shell
+# hook reads them, its git folder and verb; an edit's file alone.
+$dataCall = $null
+if ($null -ne $dataFolders -and (Get-Command Get-DataCall -ErrorAction SilentlyContinue)) {
+    try {
+        $dataOpen = @(Get-DataOpen $repo $dataFolders)
+        $cwd0 = [string]$call.cwd
+        $words = @()
+        $git = $null
+        $base0 = if ($reader) { Get-Base $cwd0 } elseif ($cwd0) { $cwd0 } else { '' }
+        if ($tool -match '^(Bash|PowerShell)$') {
+            if ($reader) {
+                $segs0 = @(Split-Pipeline ([string]$in.command) $tool)
+                foreach ($g in $segs0) { $words += @($g.args) }
+                if ($segs0.Count -and (Get-Program $segs0[0].args) -eq 'git') { $git = Get-DataGitCall @(Get-Rest $segs0[0].args) $base0 }
+            } else { $words = @($text -split '\s+') }
+        }
+        elseif ($tool -match '^(Edit|Write|MultiEdit|NotebookEdit|Read)$') {
+            $p0 = if ($in.file_path) { [string]$in.file_path } elseif ($in.notebook_path) { [string]$in.notebook_path } else { '' }
+            if ($p0) { $words = @($p0) }
+        }
+        $dataCall = Get-DataCall $text $words $base0 $dataFolders $dataOpen $git
+    } catch { $dataCall = [pscustomobject]@{ data = (Test-DataFolder $text $dataFolders); open = $null; through = $false } }
+}
 $kind = Kind $tool $in ([string]$call.cwd)
+# An open folder's call names the open folder by its path from the folder that holds the data folder, so a
+# yes there never covers the rest of the data folder (C-5.15).
+if ($dataCall -and $dataCall.open) {
+    if ($tool -match '^(Bash|PowerShell)$') { $kind = ('{0} @ {1}' -f (($kind -split ' @ ')[0]), $dataCall.open.label) }
+    elseif ($tool -match '^(Edit|Write|MultiEdit|NotebookEdit|Read)$') { $kind = ('{0} {1}' -f $tool, $dataCall.open.label) }
+}
 # The never list reads the call and its kind without the repository, as before the `@` part.
 $baseKind = ($kind -split ' @ ')[0]
 # The marker's name: the kind made a file name (cut at 80), then the start of the kind's SHA-256, so two
@@ -378,6 +414,7 @@ if ($noData) {
     [Console]::Error.WriteLine('asks: no METHOD_DATA_FOLDERS in the lists: no prompt is granted until the value is there (an empty value names no data folder)')
     $fixed = $true
 }
+elseif ($dataCall) { if ($dataCall.data) { $fixed = $true } }
 elseif (Test-DataFolder $text $dataFolders) { $fixed = $true }
 # C-5.13: a call that deletes, moves or renames a file is asked every time; its yes covers that call only.
 $once = ''

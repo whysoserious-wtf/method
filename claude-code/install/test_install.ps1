@@ -22,7 +22,8 @@
          lists alone to the byte; an own file previewed, installed, refused by the lint as his, not parsing;
          -Adopt from someone's settings, previewed, run, run again, then installed once mended; a skill of his own
          under the user skills folder, its script there, then not (home-q); a data folder of his named nowhere,
-         then in a sentence of his auto mode; his sentences adopted, again, then installed (home-r); the walk's sample
+         then in a sentence of his auto mode; an open folder of his inside it, then in no data folder; an open
+         folder adopted from someone's settings, previewed, run, then previewed by the install (home-s); his sentences adopted, again, then installed (home-r); the walk's sample
          adopted into the file -Own names and installed with it. Run from this repository, every install is given
          an own file that is never there (-Own), so a clone's own rules never change a case
       6. add-to-project.ps1 on projects start/new-project.ps1 makes (project k, l, m): the files written and
@@ -178,6 +179,7 @@ foreach ($c in $twinCases) {
 $dataCases = @(
     @{ label = 'the data folders'' value cut'; from = ',\s*"METHOD_DATA_FOLDERS":\s*"[^"]*"'; to = ''; want = 'never: a data folder: env.METHOD_DATA_FOLDERS is absent' }
     @{ label = 'a data folder named in no deny list'; from = '"METHOD_DATA_FOLDERS":\s*"'; to = '"METHOD_DATA_FOLDERS": "C:/x/unnamed-data;'; want = 'never: the data folder C:/x/unnamed-data is not named in deny or hard_deny' }
+    @{ label = 'an open folder in no data folder'; from = '"METHOD_DATA_FOLDERS":\s*"[^"]*"'; to = '"METHOD_DATA_FOLDERS": "", "METHOD_DATA_OPEN": "C:/x/loose-open"'; want = 'never: the open folder C:/x/loose-open lies in no data folder' }
 )
 foreach ($c in $dataCases) {
     [IO.File]::WriteAllText($tLists, [regex]::Replace($tGood, $c.from, $c.to), (New-Object System.Text.UTF8Encoding $false))
@@ -572,6 +574,36 @@ $r = Install $twins $homeQ @('-Own', $qOwn)
 $sQ = $null
 try { $sQ = [IO.File]::ReadAllText((Join-Path $homeQ 'settings.json')) | ConvertFrom-Json } catch { }
 Case 'his skill''s script there, his data folder in his sentence: the lint green, both in the settings written' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and $sQ -and @($sQ.permissions.allow)[-1] -ceq $mineWritten -and @($sQ.autoMode.hard_deny)[-1] -ceq $hisSentence -and $sQ.env.METHOD_DATA_FOLDERS -ceq 'C:/x/his-data')
+# An open folder of his (env.METHOD_DATA_OPEN, hooks C-5.15): inside his data folder, no deny rule and no sentence of
+# its own, green and carried; in no data folder, red, named as his, nothing changed.
+[IO.File]::WriteAllText($qOwn, ('{ "permissions": { "allow": [ "' + $mineRule + '" ] }, "env": { "METHOD_DATA_FOLDERS": "C:/x/his-data", "METHOD_DATA_OPEN": "C:/x/his-data/notes" }, "autoMode": { "hard_deny": [ "' + $hisSentence + '" ] } }'), $enc)
+$r = Install $twins $homeQ @('-Own', $qOwn)
+$sQ = $null
+try { $sQ = [IO.File]::ReadAllText((Join-Path $homeQ 'settings.json')) | ConvertFrom-Json } catch { }
+Case 'an open folder of his inside his data folder, no rule of its own: no finding, named, carried into the settings' ($r.code -eq 0 -and (Last $r).StartsWith('installed -> ') -and -not (Has $r 'never: the open folder') -and (Has $r 'own -> env: METHOD_DATA_OPEN = C:/x/his-data/notes') -and $sQ -and $sQ.env.METHOD_DATA_OPEN -ceq 'C:/x/his-data/notes')
+$hashQ = Hash (Join-Path $homeQ 'settings.json')
+[IO.File]::WriteAllText($qOwn, ('{ "permissions": { "allow": [ "' + $mineRule + '" ] }, "env": { "METHOD_DATA_FOLDERS": "C:/x/his-data", "METHOD_DATA_OPEN": "C:/x/elsewhere/notes" }, "autoMode": { "hard_deny": [ "' + $hisSentence + '" ] } }'), $enc)
+$r = Install $twins $homeQ @('-Own', $qOwn)
+Show 'his open folder in no data folder' $r 'never: the open folder'
+Case 'an open folder of his in no data folder: the lint red naming it as his, nothing changed' ($r.code -ne 0 -and @($r.lines | Where-Object { $_.StartsWith('never: the open folder C:/x/elsewhere/notes lies in no data folder') -and $_.EndsWith('(an open folder of the owner''s own METHOD_DATA_OPEN, local/settings.own.json)') }).Count -eq 1 -and (Last $r).StartsWith('nothing changed: ') -and (Hash (Join-Path $homeQ 'settings.json')) -eq $hashQ)
+
+# Adopting an open folder from someone's settings (C-4.15): the preview names it, the run writes it into the own
+# file beside his data folder, the install's preview names it carried.
+$homeS = Join-Path $base 'home-s'
+$sOwn = Join-Path $homeS 'settings.own.json'
+New-Item -ItemType Directory -Force -Path $homeS | Out-Null
+$foundS = '{ "env": { "METHOD_DATA_FOLDERS": "C:/x/s-data", "METHOD_DATA_OPEN": "C:/x/s-data/notes" }, "autoMode": { "hard_deny": [ "Writing, moving or deleting anything under C:/x/s-data from an agent" ] } }'
+[IO.File]::WriteAllText((Join-Path $homeS 'settings.json'), $foundS, $enc)
+$hashS = Hash (Join-Path $homeS 'settings.json')
+$r = Install $twins $homeS @('-Own', $sOwn, '-Adopt', '-Preview')
+Show 'adopt an open folder, the preview' $r 'would adopt'
+Case 'adopt an open folder, the preview: named, nothing written' ($r.code -eq 0 -and (Has $r 'would adopt -> env: METHOD_DATA_OPEN = C:/x/s-data/notes') -and (Has $r 'would adopt -> env: METHOD_DATA_FOLDERS = C:/x/s-data') -and -not (Test-Path -LiteralPath $sOwn) -and (Last $r).StartsWith('nothing changed (preview)'))
+$r = Install $twins $homeS @('-Own', $sOwn, '-Adopt')
+$oS = $null
+try { $oS = [IO.File]::ReadAllText($sOwn) | ConvertFrom-Json } catch { }
+Case 'adopt an open folder: written into the own file, the settings unchanged' ($r.code -eq 0 -and (Has $r 'adopted -> env: METHOD_DATA_OPEN = C:/x/s-data/notes') -and $oS -and $oS.env.METHOD_DATA_OPEN -ceq 'C:/x/s-data/notes' -and $oS.env.METHOD_DATA_FOLDERS -ceq 'C:/x/s-data' -and (Hash (Join-Path $homeS 'settings.json')) -eq $hashS)
+$r = Install $twins $homeS @('-Own', $sOwn, '-Preview')
+Case 'adopt an open folder, then the install''s preview: named carried, the lint green' ((Has $r 'own -> env: METHOD_DATA_OPEN = C:/x/s-data/notes') -and (Has $r 'settings: ') -and -not (Has $r 'never: the open folder') -and (Hash (Join-Path $homeS 'settings.json')) -eq $hashS)
 
 # His sentences adopted from someone's settings: the preview names each with its list and writes nothing; the run
 # writes them into the own file in their lists and changes no settings; a second run adopts nothing twice; then installed.

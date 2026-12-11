@@ -49,7 +49,7 @@ method/
 ├── page/            the project page, drawn from the table, the gate and git
 ├── practices/       ways of working that are not the method: a screen reviewed on a canvas, an app's feedback key
 ├── start/           where to start: the entry page, an example project, the command that starts a project
-├── .gitignore       what git leaves out: the build folder, target/
+├── .gitignore       what git leaves out: the build folder, target/, and the worktrees of the passes
 ├── LICENSE          MIT
 ├── README.md        this page
 └── status.yaml      the table of this repository's own parts

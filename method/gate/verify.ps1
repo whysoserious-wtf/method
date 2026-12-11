@@ -120,7 +120,7 @@ if ($List) {
     $allSteps = @($listSteps)
 } else {
     # The new project's cases in slices (start/test_new_project.ps1): each slice its own folder.
-    $npReads = @('start/', 'method/README.md', 'method/contract_spec.md', 'method/review_line.md', 'method/status_header.yaml', 'method/checks/')
+    $npReads = @('start/new-project.ps1', 'start/project/', 'start/test_new_project.ps1', 'method/README.md', 'method/contract_spec.md', 'method/review_line.md', 'method/status_header.yaml', 'method/checks/')
     $npPattern = '^new project: ALL GREEN \((\d+) cases\)'
     # The method's own checks, in their order.
     $methodSteps = @(

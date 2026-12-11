@@ -45,7 +45,7 @@
 # script, the rules naming scripts of both halves by their paths.
 $linted = @('claude-code/', 'status.yaml', 'local/', '**/*.ps1')
 # The install's cases also make projects with start/new-project.ps1, which reads the method's templates and checks.
-$installed = $linted + @('start/', 'method/README.md', 'method/contract_spec.md', 'method/review_line.md', 'method/status_header.yaml', 'method/checks/')
+$installed = $linted + @('start/new-project.ps1', 'start/project/', 'method/README.md', 'method/contract_spec.md', 'method/review_line.md', 'method/status_header.yaml', 'method/checks/')
 $toolSteps = @(
     (New-Step 'hooks (test_hooks.ps1)' 'claude-code\hooks\test_hooks.ps1' @() 'hooks' '^hooks: ALL GREEN \((\d+) cases\)' 'cases' -reads @('claude-code/hooks/', 'claude-code/lists/settings.user.json', 'claude-code/skills/', 'status.yaml') -writes @('target/ask-hooks', 'target/hooks-copy', '%LOCALAPPDATA%/method-grants', '%TEMP%/hooks-test-*'))
     (New-Step 'settings lint (check-settings.ps1)' 'claude-code\lists\check-settings.ps1' @() 'settings' '^settings: (\d+) checks green' 'checks' -reads $linted -writes @())

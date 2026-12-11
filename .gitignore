@@ -1,4 +1,5 @@
 target/
+.claude/worktrees/
 local/*
 !local/README.md
 !local/logs/

@@ -35,9 +35,10 @@
     Given the owner's own file (-Own, or its text by -OwnText: the install's), the lint reads the lists with
     his entries merged as the install merges them (claude-code/lists/own.ps1), his sentences for the auto mode
     among them: every check holds on the whole as it will land (a data folder named in a hard_deny sentence of his
-    is named as in one of the lists'), and a finding that names a rule of his says it is his; the shell hook's own values (the
-    repositories he may push, his data folders, his documentation hosts) are read from it too. Without it,
-    the lists alone, and the hook's values from the lists. Last, no file under local/ is tracked by git but
+    is named as in one of the lists'), and a finding that names a rule of his says it is his. The everyday calls
+    alone are judged on the lists as the repository holds them, his file not merged in, the shell hook's own values
+    (the repositories he may push, his data folders, his documentation hosts) the lists' too: a rule or a value of
+    his is his choice, held by the other checks. Without it, the lists alone everywhere. Last, no file under local/ is tracked by git but
     local/README.md and local/logs/.gitkeep (git not there, or the folder in no repository: nothing to check).
 
 .PARAMETER Folder
@@ -76,9 +77,11 @@ $raw = Get-Content -LiteralPath $source -Raw -Encoding UTF8
 try { $s = (Expand-ListsJson $raw $Folder $Skills) | ConvertFrom-Json }
 catch { $m = ($_.Exception.Message -split "`r?`n")[0]; if ($m.Length -gt 200) { $m = $m.Substring(0, 200) + $ellipsis }; Write-Output ("settings: not valid JSON: {0}" -f $m); exit 1 }
 $checks++
+# The lists alone, as the repository holds them with the placeholders written: the everyday calls are judged on them.
+$listsAlone = $s
 
 # The owner's own file, when given, merged as the install merges it (claude-code/lists/own.ps1): every check
-# below reads the whole as it will land, and a finding naming a rule of his says it is his.
+# below but the everyday calls reads the whole as it will land, and a finding naming a rule of his says it is his.
 $ownTexts = @()
 $ownEnv = @{}
 $ownMark = ' (a rule of the owner''s own, local/settings.own.json)'
@@ -386,7 +389,9 @@ foreach ($p in 'claude-code/hooks', 'claude-code/lists', 'status.yaml') {
 
 # The everyday calls: the rules as Claude Code matches them (deny, then ask, then allow; a pipe's
 # every segment for an allow, any segment for a deny or an ask; a rule's star any text, a trailing
-# ` *` the bare command too; PowerShell without case), with the shell hook's decision.
+# ` *` the bare command too; PowerShell without case), with the shell hook's decision. They are judged on the lists
+# alone ($listsAlone), the owner's own file never merged in: a rule or a value of his is his choice, held by the
+# checks above, and the list is there to catch a change of the lists that flips a call of every day.
 function ConvertTo-RuleRegex([string]$inner) {
     if ($inner.EndsWith(' *')) { return '^' + [regex]::Escape($inner.Substring(0, $inner.Length - 2)).Replace('\*', '.*') + '( .*)?$' }
     return '^' + [regex]::Escape($inner).Replace('\*', '.*') + '$'
@@ -395,7 +400,7 @@ function Get-Rules($list, [string]$tool) {
     return @(@($list) | Where-Object { $_ -match ('^{0}\((.*)\)$' -f $tool) } | ForEach-Object { $null = $_ -match '^[A-Za-z]+\((.*)\)$'; ConvertTo-RuleRegex $Matches[1] })
 }
 $ruleSets = @{}
-foreach ($tool in 'Bash', 'PowerShell') { $ruleSets[$tool] = @{ deny = (Get-Rules $deny $tool); ask = (Get-Rules $ask $tool); allow = (Get-Rules $allow $tool) } }
+foreach ($tool in 'Bash', 'PowerShell') { $ruleSets[$tool] = @{ deny = (Get-Rules @($listsAlone.permissions.deny) $tool); ask = (Get-Rules @($listsAlone.permissions.ask) $tool); allow = (Get-Rules @($listsAlone.permissions.allow) $tool) } }
 function Test-AnyRule([string[]]$rules, [string]$seg, [string]$tool) {
     $opt = if ($tool -eq 'PowerShell') { 'IgnoreCase' } else { 'None' }
     foreach ($r in $rules) { if ([regex]::IsMatch($seg, $r, $opt)) { return $true } }
@@ -444,9 +449,9 @@ if (-not (Test-Path -LiteralPath $shellHook)) { $findings += ('everyday: {0} not
 elseif (-not (Test-Path -LiteralPath $everyday)) { $findings += ('everyday: {0} not found' -f $everyday) }
 else {
     . $shellHook -Lib
-    # The hook's own values as the hooks will read them: the owner's file given, his values of the three
-    # names; else the lists' (the machine's own file never read here, so the lint is the same on any machine).
-    function Get-OwnEnvValue([string] $Repo, [string] $Name) { if ($ownEnv.ContainsKey($Name)) { return [pscustomobject] @{ value = [string] $ownEnv[$Name] } }; return $null }
+    # The hook's own values from the lists alone, the owner's file given or not (the machine's own file never read
+    # here either, so the lint is the same on any machine).
+    function Get-OwnEnvValue([string] $Repo, [string] $Name) { return $null }
     function Get-OwnRuleWords([string] $Repo) { return , @() }
     $n = 0
     foreach ($line in Get-Content -LiteralPath $everyday -Encoding UTF8) {
@@ -465,17 +470,7 @@ else {
         elseif ($h.decision -eq 'ask') { $got = 'ask' }
         elseif ($h.decision -eq 'allow') { $got = 'allow' }
         elseif (@($segs | Where-Object { -not (Test-AnyRule $rs.allow $_ $tool) }).Count -eq 0) { $got = 'allow' }
-        if ($got -ne $want) {
-            # A verdict a rule of the owner's own moved: those of his that match the call named.
-            $his = @($ownTexts | Where-Object { $_ -match ('^{0}\((.*)\)$' -f $tool) } | Where-Object {
-                $rx = ConvertTo-RuleRegex ($_ -replace '^[A-Za-z]+\((.*)\)$', '$1')
-                @($segs | Where-Object { Test-AnyRule @($rx) $_ $tool }).Count -gt 0
-            })
-            $by = ''
-            if ($his.Count) { $by = ' (moved by a rule of the owner''s own, local/settings.own.json: ' + ($his -join ', ') + ')' }
-            elseif ($ownEnv.ContainsKey('METHOD_PUSH_REPOS') -and $cmd -match '\bpush\b') { $by = ' (the owner''s own METHOD_PUSH_REPOS, local/settings.own.json)' }
-            $findings += ('everyday: wanted {0}, got {1}: {2} {3}{4}' -f $want, $got, $tool, $cmd, $by)
-        }
+        if ($got -ne $want) { $findings += ('everyday: wanted {0}, got {1}: {2} {3}' -f $want, $got, $tool, $cmd) }
     }
     if ($n -lt 60) { $findings += ('everyday: {0} calls, fewer than the 60 the lint needs' -f $n) }
 }

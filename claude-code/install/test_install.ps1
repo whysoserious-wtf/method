@@ -19,7 +19,9 @@
          forced after the first write, after some, after the last (-FailAfter), and in an empty folder (home h,
          home h2); the preview (home i); a file an earlier install wrote (home j); each compared to the byte
       5b. the owner's own rules, local/settings.own.json of the second copy (home-o, home-p): none, one line and the
-         lists alone to the byte; an own file previewed, installed, refused by the lint as his, not parsing;
+         lists alone to the byte; an own file previewed, installed, refused by the lint as his, not parsing; his
+         push repositories leaving the clone out and a deny rule of his on an everyday call, installed (the everyday
+         calls judged on the lists alone), then a rule cut from the lists themselves, red on the call it flips;
          -Adopt from someone's settings, previewed, run, run again, then installed once mended; a skill of his own
          under the user skills folder, its script there, then not (home-q); a data folder of his named nowhere,
          then in a sentence of his auto mode; an open folder of his inside it, then in no data folder; an open
@@ -494,6 +496,25 @@ Case 'own, a rule the lint refuses: named as his, nothing installed' ($r.code -n
 $r = Install $twins $homeO
 Show 'own, not JSON' $r 'own:'
 Case 'own, a file that does not parse: one line naming it, nothing installed' ($r.code -ne 0 -and @($r.lines | Where-Object { $_.StartsWith('own: ' + $ownFile + ' is not valid JSON') }).Count -eq 1 -and (Last $r).StartsWith('nothing changed: ') -and -not (Has $r 'settings: ') -and (Snapshot $homeO) -eq $beforeO)
+# His choices against the everyday calls (lists C-4.11): his push repositories leave the clone out, a deny rule of his
+# refuses an everyday call. The everyday calls are judged on the lists alone: the lint green, installed, his values written.
+$hisDeny = 'PowerShell(cargo check *)'
+[IO.File]::WriteAllText($ownFile, ('{ "permissions": { "deny": [ "' + $hisDeny + '" ] }, "env": { "METHOD_PUSH_REPOS": "C:/x/other-repo" } }'), $enc)
+$r = Install $twins $homeO
+Show 'own, his choices against the everyday calls' $r 'everyday:'
+$sH = $null
+try { $sH = [IO.File]::ReadAllText((Join-Path $homeO 'settings.json')) | ConvertFrom-Json } catch { }
+Case 'own, his push repositories leaving the clone out and a deny rule of his on an everyday call: the lint green, installed, his values written' ($r.code -eq 0 -and -not (Has $r 'everyday:') -and (Has $r 'settings: ') -and (Last $r).StartsWith('installed -> ') -and $sH -and $sH.env.METHOD_PUSH_REPOS -ceq 'C:/x/other-repo' -and @($sH.permissions.deny)[-1] -ceq $hisDeny)
+# The regression the everyday list is for, his file given all the same: a rule cut from the lists themselves flips an
+# everyday call, red, the call named, nothing installed.
+$hashH = Hash (Join-Path $homeO 'settings.json')
+$cutBuild = ',\s*"' + [regex]::Escape('Bash(cargo build *)') + '"'
+Case 'own, a rule cut from the lists: the rule is in the source to cut' ([regex]::IsMatch($tGood, $cutBuild))
+[IO.File]::WriteAllText($tLists, [regex]::Replace($tGood, $cutBuild, ''), $enc)
+$r = Install $twins $homeO
+Show 'own, a rule cut from the lists' $r 'everyday:'
+Case 'own, a rule cut from the lists: the everyday call it flips named, red, nothing installed' ($r.code -ne 0 -and @($r.lines | Where-Object { $_ -ceq 'everyday: wanted allow, got ask: Bash cargo build' }).Count -eq 1 -and (Last $r).StartsWith('nothing changed: ') -and (Hash (Join-Path $homeO 'settings.json')) -eq $hashH)
+[IO.File]::WriteAllText($tLists, $tGood, $enc)
 Remove-Item -LiteralPath $ownFile -Force
 
 # Adopting what a machine has: someone's own settings; the preview names and writes nothing; the run writes the own

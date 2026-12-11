@@ -16,14 +16,16 @@
     or `refused`, the hook's own reason, and for a prompt the kind the asks hook logged it under and
     whether a yes is ever remembered for it. The line is handed to the hooks through their real entry
     (the script run as a process, the call as UTF-8 JSON on stdin), in the order Claude Code calls
-    them: the shell hook or the edit guard before the call, then, when a prompt is about to happen,
+    them: the shell hook, the edit guard or the read hook before the call, then, when a prompt is about to happen,
     the asks hook. Where no hook speaks, the sample's lists are read as the lint reads them (deny,
     then ask, then allow; a pipe's every segment for an allow, any for a deny or an ask): "left to
     the lists". The line is never run; an edit, a write, a log, a wish or a tick changes no file of
     the sample: the hooks judge the file as it would be.
     Forms: a plain line is a shell call (PowerShell at the start); `bash` or `powershell` alone
     switches the shell; `cd <folder>` the folder of the sample the next calls run from (garden at
-    the start); `edit <path>` an Edit, `write <path>` a Write, a path from garden's root; `log` a new
+    the start); `edit <path>` an Edit, `write <path>` a Write, `read <path>` a Read (handed to the read
+    hook, then left to the lists: their Read rules, the bare `Read` covering every read), a path from
+    garden's root; `log` a new
     run-log row and `wish` a new wish in done/ (the two additions a lock lets through), `tick` a
     step's box ticked there; `yes` the owner's yes to the last thing that asked; `?` the forms; an
     empty line ends.
@@ -134,7 +136,7 @@ Write-AhFile 'orchard\status.yaml' @('parts:')
 Write-AhFile 'orchard\README.md' @('# orchard', '', 'Another repository of the sample.')
 Write-AhFile 'diary\notes.md' @('# diary', '', 'A data folder of the sample: the owner''s own data, never code.')
 Write-AhFile 'hooks-home\local\README.md' @('The hooks'' copies of the sample log here.')
-foreach ($f in 'one_command.ps1', 'guard_edits.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1', 'data_folders.ps1') {
+foreach ($f in 'one_command.ps1', 'guard_edits.ps1', 'guard_reads.ps1', 'asks.ps1', 'grant.ps1', 'repo_root.ps1', 'data_folders.ps1') {
     Copy-Item -LiteralPath (Join-Path $AhHooks $f) -Destination (Join-Path $AhHome 'claude-code\hooks')
 }
 $g = $AhGarden.Replace('\', '/')
@@ -144,7 +146,7 @@ $AhListsObj = [ordered]@{
         allow = @('PowerShell(Get-Content *)', 'PowerShell(Get-ChildItem *)', 'PowerShell(Copy-Item *)',
             'Bash(cat *)', 'Bash(head *)', 'Bash(ls *)', 'Bash(sort *)', 'Bash(uniq *)',
             ('PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File ' + $g + '/tools/tidy.ps1 *)'),
-            ('Edit(' + $g + '/**)'), ('Write(' + $g + '/**)'))
+            ('Edit(' + $g + '/**)'), ('Write(' + $g + '/**)'), 'Read', 'Grep', 'Glob')
         ask   = @('PowerShell(Get-Content *diary*)', 'Bash(cat *diary*)')
         deny  = @('PowerShell(Stop-Computer *)', 'Bash(shutdown *)')
     }
@@ -266,6 +268,15 @@ function Get-AhListsEdit([string]$tool, [string]$full) {
     }
     return [pscustomobject]@{ v = ''; rule = '' }
 }
+# A Read rule: `Read(<glob>)` read as an Edit rule is; the bare name `Read` in a list covers every read.
+function Get-AhListsRead([string]$full) {
+    $r = Get-AhListsEdit 'Read' $full
+    if ($r.v) { return $r }
+    foreach ($which in 'deny', 'ask', 'allow') {
+        if (@($AhLists.permissions.$which) -contains 'Read') { return [pscustomobject]@{ v = $which; rule = 'Read' } }
+    }
+    return [pscustomobject]@{ v = ''; rule = '' }
+}
 
 # -- The judgment of one call ---------------------------------------------------------------------
 $script:AhCwd = $AhGarden
@@ -352,6 +363,14 @@ function Get-AhFileAnswer([string]$tool, [string]$path, [string]$typed) {
     if (-not $last) { return (Get-AhEditAnswer 'Edit' $full '(the file is empty or not there)' $AhTyped $typed) }
     return (Get-AhEditAnswer 'Edit' $full $last ($last + "`n" + $AhTyped) $typed)
 }
+# A Read of a file or a folder of the sample, a path from garden's root: the read hook, then the lists.
+function Get-AhReadAnswer([string]$path) {
+    $full = Resolve-AhPath $path
+    if (-not $full) { return ('not judged | {0} is not a file or a folder of the sample: give a path from garden''s root' -f $path.Trim()) }
+    $inJson = '{"file_path":' + (ConvertTo-AhJson $full) + '}'
+    $r = Invoke-AhHook 'guard_reads.ps1' (Get-AhCall 'PreToolUse' 'Read' $inJson)
+    return (Get-AhVerdict 'the read hook' $r (Get-AhListsRead $full) 'Read' $inJson ('read ' + $path.Trim()))
+}
 function Get-AhDoneAnswer([string]$what) {
     $val = Join-Path $AhGarden 'done\VALIDATION.md'
     $con = Join-Path $AhGarden 'done\CONTRACT.md'
@@ -399,6 +418,7 @@ $AhHelp = @(
     'bash, powershell  the shell the next lines are read as',
     'cd <folder>     the folder of the sample the next calls run from (garden at the start)',
     'edit <path>     an Edit of a file of the sample, a path from garden''s root; write <path> a Write',
+    'read <path>     a Read of a file or a folder of the sample, a path from garden''s root',
     'log, wish       a run-log row, a wish: the two additions the locked row done lets through; tick a step''s box',
     'yes             your yes to the last thing that asked; type that line again to see what a session does next',
     'an empty line   ends; nothing typed is ever run, no file of the sample changes')
@@ -412,6 +432,7 @@ function Get-AhAnswer([string]$typed) {
         if ($t -in @('log', 'wish', 'tick')) { return (Get-AhDoneAnswer $t.ToLowerInvariant()) }
         if ($t -match '^(?i:edit)\s+(.+)$') { return (Get-AhFileAnswer 'Edit' $Matches[1] $t) }
         if ($t -match '^(?i:write)\s+(.+)$') { return (Get-AhFileAnswer 'Write' $Matches[1] $t) }
+        if ($t -match '^(?i:read)\s+(.+)$') { return (Get-AhReadAnswer $Matches[1]) }
         if ($t -match '^(?i:cd)\s+(.+)$') { return (Get-AhCdAnswer $Matches[1]) }
         return (Get-AhShellAnswer $typed.TrimEnd())
     } catch {

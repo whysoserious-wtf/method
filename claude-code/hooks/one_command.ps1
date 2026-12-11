@@ -49,10 +49,18 @@
          read, run in a data folder of the lists or naming one (data_folders.ps1's Get-DataCall,
          junctions followed), asks, so the asks hook sees it and never grants it; in an open folder
          of a data folder (`env.METHOD_DATA_OPEN`), `add` and `commit` carrying a path inside it
-         are let through as anywhere else (C-5.15, C-4.12).
+         are let through as anywhere else (C-5.15, C-4.12);
+      7. then, for a call not refused nor asked above: a call naming a data folder by a path (the
+         folder, a file or a folder under it, a folder that holds it, a wildcard that can reach it,
+         a path written elsewhere whose real place is one of those), or run in one, or a listing or
+         a search with no path run in a folder that holds one: ask, whatever the command, a git read
+         among them (C-7.2, Get-DataShellReach). A path under an open folder of a data folder, and
+         a call run there, are judged by the clauses above (C-7.3), git there as `add` or `commit`
+         with a path inside it only (C-5.15).
     A builder's call (C-6.19; Test-BuilderCall of data_folders.ps1: its agent `builder`, or the
     permission mode `dontAsk`): wherever the hook would ask (git that prompts, the grant, a write it
-    asks for), it refuses instead, its reason followed by the builder's sentence.
+    asks for, a data folder), it refuses instead, its reason followed by the builder's sentence; a
+    call naming an open folder of a data folder, or run in one, is refused too (C-7.5).
     Anything else: silent, the rule lists decide. Another tool: silent. Input that is not JSON,
     empty input, a shell call with no command, or any error of the hook: refused with one line on
     the error stream and exit 2 (a block whatever the rule lists say).
@@ -1229,15 +1237,18 @@ function Get-GitDecision([string]$line, [string]$tool, [string]$cwd) {
 $script:HookDataRead = $false
 $script:HookFolders = $null
 $script:HookOpen = @()
+# The data folders and their open folders, read once (data_folders.ps1, the owner's own file's values first).
+function Get-HookData {
+    if ($script:HookDataRead) { return }
+    $script:HookDataRead = $true
+    if ($HookRepo -and (Get-Command Get-DataFolders -ErrorAction SilentlyContinue)) {
+        $script:HookFolders = Get-DataFolders $HookRepo
+        if ($null -ne $script:HookFolders) { $script:HookOpen = @(Get-DataOpen $HookRepo $script:HookFolders) }
+    }
+}
 function Get-GitDataVerdict($segs, [string]$line, [string]$cwd) {
     if (-not (Get-Command Get-DataCall -ErrorAction SilentlyContinue)) { return $null }
-    if (-not $script:HookDataRead) {
-        $script:HookDataRead = $true
-        if ($HookRepo) {
-            $script:HookFolders = Get-DataFolders $HookRepo
-            if ($null -ne $script:HookFolders) { $script:HookOpen = @(Get-DataOpen $HookRepo $script:HookFolders) }
-        }
-    }
+    Get-HookData
     if (-not $script:HookFolders -or -not @($script:HookFolders).Count) { return $null }
     try {
         $base = Get-Base $cwd
@@ -1583,7 +1594,119 @@ function Get-OnceReason([string]$cmd, [string]$tool = 'Bash', [int]$depth = 0) {
     return ''
 }
 
+# C-7.2: a shell call that names a data folder by a path, or runs in one, asks, whatever the command. A word
+# of the call is a path when it resolves, from the call's folder, to the folder, to something under it, to a
+# folder that holds it, or is a wildcard that can reach it (data_folders.ps1's Get-DataPathReach: as text,
+# junctions followed only for a path written outside every data folder); a value given to an option
+# (`-Path:x`, `--file=x`) or to a name (`X=x`) is read as its own word; a quoted word with no slash, no drive
+# and no `.`, `..` or `~` is text, never a path (a commit message naming the folder); a word holding a
+# variable the hook does not resolve (it resolves `~`, `$HOME`, `$PWD`, `$env:USERPROFILE`, `$env:TEMP`,
+# `$env:LOCALAPPDATA`), a URL, or a character no path can hold names no path. A listing or a search with no
+# path given (ls, dir, Get-ChildItem, tree, find, grep, rg, findstr, Select-String, du) reads the call's folder:
+# when that folder holds a data folder, it asks. The command another shell is handed is read the same way.
+# Gives { data (the data folder, or $null); open (an open folder named, or $null); why }, or $null when the lists
+# name no data folder.
+$DataListers = @('ls', 'dir', 'gci', 'get-childitem', 'tree', 'find', 'rg', 'grep', 'egrep', 'fgrep', 'findstr', 'select-string', 'sls', 'du')
+function Get-DataWordForms([string]$w, [string]$raw, [bool]$head, [string]$tool) {
+    $w = $w.TrimStart('<')
+    if (-not $w) { return @() }
+    if ($w -match '^-{1,2}[A-Za-z][\w-]*[:=](.+)$') { $w = $Matches[1] }
+    elseif ($w.StartsWith('-')) { return @() }
+    elseif ($w -match '^[A-Za-z_][\w.-]*=(.+)$') { $w = $Matches[1] }
+    $pathy = ($w -match '[\\/]') -or ($w -match '^[A-Za-z]:') -or ($w -in @('.', '..', '~'))
+    if ($head -and -not $pathy) { return @() }
+    if (-not $pathy -and $raw -match '^@?[''"]') { return @() }
+    # In PowerShell `/c` is no drive, as Git Bash reads it: the folder `\c` of the current drive (cmd's `/c`, a switch).
+    if ($tool -eq 'PowerShell' -and $w -match '^/[A-Za-z](/|$)') { $w = '\' + $w.Substring(1) }
+    $forms = @($w)
+    if ($w.IndexOf('`') -ge 0) { $forms += $w.Replace('`', '') }
+    if ($tool -eq 'Bash' -and $w -match '\\[^\\/]') { $forms += [regex]::Replace($w, '\\([^\\/])', '$1') }
+    return @($forms | Select-Object -Unique)
+}
+function Get-DataShellReach([string]$tool, [string]$cmd, [string]$cwd, [int]$depth = 0) {
+    Get-HookData
+    $folders = $script:HookFolders
+    if (-not $folders -or -not @($folders).Count) { return $null }
+    if (-not (Get-Command Get-DataPathReach -ErrorAction SilentlyContinue)) { return $null }
+    $open = @($script:HookOpen)
+    $base = Get-Base $cwd
+    $res = [pscustomobject]@{ data = $null; open = $null; why = '' }
+    $b = Get-DataPathReach $base '' $folders $open
+    $baseHolds = $false
+    if ($b.data) {
+        if ($b.how -eq 'holds') { $baseHolds = $true }
+        else { $res.data = $b.data; $res.why = ('this call runs in {0}, under the data folder {1}' -f $base, (Split-Path -Leaf $b.data)) }
+    }
+    elseif ($b.open) { $res.open = $b.open }
+    foreach ($g in @(Split-Pipeline $cmd $tool)) {
+        $a = @($g.args)
+        if (-not $a.Count) { continue }
+        $raws = @($g.raws)
+        $h = Get-HeadIndex $a
+        $explicit = $false
+        # C-5.15: git in an open folder is that folder's only as add or commit with a path inside it; any other
+        # git call there reads the data folder's repository.
+        if ((Get-Program $a $tool) -eq 'git' -and (Get-Command Get-DataGitCall -ErrorAction SilentlyContinue)) {
+            $gc = Get-DataGitCall @(Get-Rest $a) $base
+            if ($gc) {
+                $go = Find-DataOpenFull $gc.dir $open
+                if ($go -and -not (Test-DataGitPaths $gc $go)) {
+                    $res.data = $go.data; $res.why = ('this call runs git {0} in {1}, an open folder of the data folder {2}: only add and commit with a path inside it are that folder''s' -f $gc.verb, $go.label, (Split-Path -Leaf $go.data)); break
+                }
+            }
+        }
+        for ($k = 0; $k -lt $a.Count -and -not $res.data; $k++) {
+            $raw = if ($k -lt $raws.Count) { [string]$raws[$k] } else { [string]$a[$k] }
+            foreach ($f in @(Get-DataWordForms ([string]$a[$k]) $raw ($k -le $h) $tool)) {
+                if ($f -match '://' -or -not (Test-PathWord $f)) { continue }
+                $t = ConvertTo-WinPath $f
+                $t = [regex]::Replace($t, '(?i)^(\$PWD|\$\{PWD\}|\$env:PWD)(?=[\\/]|$)', $base.Replace('$', '$$'))
+                if ($t.IndexOf('$') -ge 0) { continue }
+                if (($t -match '[\\/]') -or ($t -match '^[A-Za-z]:') -or ($t -in @('.', '..', '~'))) { $explicit = $true }
+                $r = Get-DataPathReach $t $base $folders $open
+                if ($r.data) {
+                    $how = switch ($r.how) { 'holds' { 'a folder that holds' } 'pattern' { 'a wildcard that can reach' } default { 'a path under' } }
+                    if ($r.through) { $how = 'through a junction or a link, ' + $how }
+                    $res.data = $r.data; $res.why = ('this call names {0}: {1} the data folder {2}' -f $f, $how, (Split-Path -Leaf $r.data)); break
+                }
+                if ($r.odd) { $res.data = '?'; $res.why = ('this call names {0}: {1}, which no data folder can be compared with' -f $f, $r.odd); break }
+                if ($r.open -and -not $res.open) { $res.open = $r.open }
+            }
+        }
+        if ($res.data) { break }
+        if ($baseHolds -and -not $explicit -and @(Get-ProgramForms $a | Where-Object { $_ -in $DataListers }).Count) {
+            $res.data = $b.data; $res.why = ('this call lists or searches {0}, the folder it runs in, which holds the data folder {1}' -f $base, (Split-Path -Leaf $b.data)); break
+        }
+        $inner = Get-InnerCommand $g
+        if ($inner -and $depth -lt 3) {
+            $ir = Get-DataShellReach $inner.tool $inner.text $cwd ($depth + 1)
+            if ($ir -and $ir.data) { $res.data = $ir.data; $res.why = ('inside the command {0} runs: {1}' -f (Get-Program $a), $ir.why); break }
+            if ($ir -and $ir.open -and -not $res.open) { $res.open = $ir.open }
+        }
+    }
+    return $res
+}
+
+# The decision, then C-7.2 and C-7.5: what the hook refuses or asks for stays, for its own reason first; a call
+# it would let through or leave to the lists asks when it names a data folder by a path or runs in one. A
+# builder's call naming an open folder of a data folder carries `builder`, the reason it is refused to a builder.
 function Get-Decision([string]$tool, [string]$cmd, [string]$cwd, [int]$depth = 0) {
+    $v = Get-DecisionCore $tool $cmd $cwd $depth
+    if ($depth -gt 0 -or $v.decision -eq 'deny') { return $v }
+    $reach = $null
+    try { $reach = Get-DataShellReach $tool $cmd $cwd }
+    catch { $reach = [pscustomobject]@{ data = '?'; open = $null; why = 'the data folders could not be judged for this call' } }
+    if (-not $reach) { return $v }
+    $why = ''
+    if ($reach.data) {
+        $why = ('{0}: the owner''s data, read only on his yes, asked every time and never remembered (hooks C-7.2)' -f $reach.why)
+        if ($v.decision -ne 'ask') { $v = Get-Verdict 'ask' $why }
+    }
+    elseif ($reach.open) { $why = ('this call names {0}, an open folder of a data folder: a builder never reads or writes there (hooks C-7.5)' -f $reach.open.label) }
+    if ($why) { $v | Add-Member -NotePropertyName builder -NotePropertyValue $why -Force }
+    return $v
+}
+function Get-DecisionCore([string]$tool, [string]$cmd, [string]$cwd, [int]$depth = 0) {
     if (-not $HookRepo) { return Get-Verdict 'deny' 'the shell hook found no repository of its own (no method/ and local/ above its folder, none named by METHOD_REPO): every shell call is refused until it is found' }
     $found = Find-OneCommand $cmd $tool
     if ($found) {
@@ -1624,10 +1747,13 @@ function Get-Decision([string]$tool, [string]$cmd, [string]$cwd, [int]$depth = 0
 
 # C-6.19: for a builder's call (C-5.11), where the hook would ask it refuses instead, its reason followed by
 # the builder's sentence (data_folders.ps1). What it lets through and what it refuses to anyone: unchanged.
+# C-7.5: a builder's call naming an open folder of a data folder (`builder` on the verdict) is refused as well.
 function Get-BuilderVerdict($v, [bool]$builder) {
-    if (-not $builder -or $v.decision -ne 'ask') { return $v }
+    if (-not $builder -or $v.decision -eq 'deny') { return $v }
     $sentence = if ($BuilderSentence) { $BuilderSentence } else { 'This call is not part of your pass.' }
-    return Get-Verdict 'deny' ('{0}. {1}' -f ([string]$v.reason).TrimEnd('.'), $sentence)
+    if ($v.decision -eq 'ask') { return Get-Verdict 'deny' ('{0}. {1}' -f ([string]$v.reason).TrimEnd('.'), $sentence) }
+    if ($v.PSObject.Properties.Name -contains 'builder' -and $v.builder) { return Get-Verdict 'deny' ('{0}. {1}' -f ([string]$v.builder).TrimEnd('.'), $sentence) }
+    return $v
 }
 function Write-Decision($v) {
     if (-not $v.decision) { return }

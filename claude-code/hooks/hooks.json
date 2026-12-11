@@ -1,11 +1,13 @@
 {
-  "description": "The three hooks of the method: one command per shell call, the edit guard (the edits column of status.yaml), the asks log",
+  "description": "The four hooks of the method: one command per shell call, the edit guard (the edits column of status.yaml), the read guard (the data folders), the asks log",
   "hooks": {
     "PreToolUse": [
       { "matcher": "Bash|PowerShell",
         "hooks": [ { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/one_command.ps1\"", "timeout": 15, "onFailure": "block" } ] },
       { "matcher": "Edit|Write|MultiEdit|NotebookEdit",
-        "hooks": [ { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/guard_edits.ps1\"", "timeout": 15, "onFailure": "block" } ] }
+        "hooks": [ { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/guard_edits.ps1\"", "timeout": 15, "onFailure": "block" } ] },
+      { "matcher": "Read|Grep|Glob",
+        "hooks": [ { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/guard_reads.ps1\"", "timeout": 15, "onFailure": "block" } ] }
     ],
     "PermissionRequest": [
       { "hooks": [ { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/asks.ps1\"", "timeout": 10 } ] }

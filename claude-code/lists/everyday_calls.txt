@@ -6,7 +6,8 @@
 # anywhere, so its own table decides), `<USER_SKILLS>` the user-level skills folder, both written as
 # claude-code/lists/placeholder.ps1 writes them in the lists. The lint (check-settings.ps1) runs every line
 # through the rules as Claude Code matches them (deny, then ask, then allow, each segment of a pipe)
-# and through the shell hook, and reports a difference.
+# and through the shell hook, and reports a difference. A line `data | <path>` or `open | <path>` names a
+# made-up data folder or an open folder of it, which the shell hook judges every call with.
 
 # git by -C, in this repository, in a worktree, in the code repository
 allow | PowerShell | <METHOD> | git -C <METHOD> status
@@ -150,3 +151,17 @@ refuse | PowerShell | <METHOD> | git status; git log
 refuse | PowerShell | <METHOD> | Get-ChildItem | ForEach-Object { $_.Name }
 ask    | Bash       | <METHOD> | node x.js
 ask    | Bash       | <METHOD> | python -c "print(1)"
+# a data folder of the owner's and an open folder of it, folders of text only (`data | <path>`, `open | <path>`:
+# the shell hook judges every call of this list with them; nothing is made on the disk). Outside <METHOD>, so
+# no call naming the repository holds it: a read there asks whatever the command, a git read among them, and
+# so does a listing of the folder that holds it; the open folder reads as any other folder
+data | C:/made-up/everyday/records
+open | C:/made-up/everyday/records/dev/notes
+ask    | PowerShell | <METHOD> | Get-Content C:/made-up/everyday/records/diary.md
+ask    | Bash       | <METHOD> | cat /c/made-up/everyday/records/diary.md
+allow  | PowerShell | <METHOD> | Get-Content C:/made-up/everyday/records/dev/notes/today.md
+allow  | Bash       | C:/made-up/everyday/records/dev/notes | cat today.md
+ask    | PowerShell | <METHOD> | Get-ChildItem C:/made-up/everyday
+ask    | Bash       | <METHOD> | ls C:/made-up/everyday/rec*
+ask    | PowerShell | C:/made-up/everyday/records | git status
+ask    | PowerShell | <METHOD> | git -C C:/made-up/everyday/records log --oneline -5

@@ -7,7 +7,7 @@ The method asks an agent to work under rules it cannot bend; this folder is thos
 ## The words
 
 - **the lists**: the rules of what runs with no word, what asks and what is refused, installed as the user's Claude Code settings.
-- **the hooks**: three scripts Claude Code runs around a call, which see what a rule cannot: a chained line, a file's row in the table, a prompt's kind.
+- **the hooks**: four scripts Claude Code runs around a call, which see what a rule cannot: a chained line, a file's row in the table, a read reaching a data folder, a prompt's kind.
 - **the table**: a project's `status.yaml`, whose `edits` column (`open`, `auto`, `ask`, `locked`) says what an agent may change in each part.
 - **a skill**: a page the agent follows when the owner types `/<name>`: `/method`, `/feedback`, `/notes`, `/asks`, `/disk`.
 - **a grant**: the owner's yes to a kind of call, held for the rest of the session; a few kinds are never granted.
@@ -16,7 +16,7 @@ The method asks an agent to work under rules it cannot bend; this folder is thos
 ## What is in it
 
 - `lists/`: the user-level lists and their lint.
-- `hooks/`: the shell hook, the edit guard, the asks hook, and the grant of a pass's asks up front.
+- `hooks/`: the shell hook, the edit guard, the read hook, the asks hook, and the grant of a pass's asks up front.
 - `install/`: the install on a machine, and the step that adds Claude Code to a project of the method.
 - `skills/`: the five skills, each with its three pages; `skills/README.md` walks through them.
 - `tokens/`: the token counter and the spend record the project page shows.

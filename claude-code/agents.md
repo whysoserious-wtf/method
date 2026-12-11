@@ -16,7 +16,7 @@ Nothing runs on its own today: no scheduler, no background task, no network call
 
 ## What stops a prompt, and what forces one
 
-The layers, each with its contract: the user-level lists and their lint (`claude-code/lists/`), the table's `edits` column enforced by the edit guard, and one command per shell call (both hooks in `claude-code/hooks/`). What each allows, asks or refuses is written in `claude-code/lists/CONTRACT.md` and `claude-code/hooks/CONTRACT.md`; this page only says the layers exist. Every thread and every subagent runs under the same user-level lists; a pass in a worktree is also under that project's own `.claude/settings.json`.
+The layers, each with its contract: the user-level lists and their lint (`claude-code/lists/`), the table's `edits` column enforced by the edit guard, one command per shell call, and the owner's data folders read only on his yes (the hooks in `claude-code/hooks/`). What each allows, asks or refuses is written in `claude-code/lists/CONTRACT.md` and `claude-code/hooks/CONTRACT.md`; this page only says the layers exist. Every thread and every subagent runs under the same user-level lists; a pass in a worktree is also under that project's own `.claude/settings.json`.
 
 ## To see it live
 

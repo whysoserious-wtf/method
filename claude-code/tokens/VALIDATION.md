@@ -14,7 +14,7 @@ This part is validated two ways:
 ## Before you start
 
 1. In a terminal at the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`.
-   - See: its last line, `ALL GREEN`, in about a quarter of an hour.
+   - See: its last line, `ALL GREEN`, in a few minutes.
 2. In the terminal, run `New-Item -ItemType Directory -Force target/tokens-walk`.
    - See: the folder `tokens-walk` listed.
 3. In the terminal, run `Copy-Item -Force claude-code/tokens/rates.ps1 target/tokens-walk/rates.ps1`.

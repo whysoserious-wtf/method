@@ -9,10 +9,12 @@ rule is `method/README.md`, "A pass"; this page is how the agent applies it.
 
 A build pass runs in its own git worktree (`isolation:
 "worktree"` on the Agent call, or a `git worktree add` the brief names), fast-forwards onto
-`main` first, commits on its branch once when its gate is green (the attribution trailer), and
-the branch is `agent/<pass>` at the end. I report the branch; the owner reviews its README /
-CONTRACT / VALIDATION and merges into `main`, or sends it back. `main` moves only by his merge
-or his `/save`. A builder never pushes.
+`main` first, commits on its branch once when the checks of what it touched are green (the gate
+asked for the checks of what changed; the attribution trailer), and the branch is `agent/<pass>`
+at the end. The branch is the builder's; `main` is mine: I read the report, merge the branch or
+send it back, and run the whole gate on `main` before a push, before a release and at the start
+of a validation. The owner reviews the README / CONTRACT / VALIDATION that changed. A builder
+never pushes.
 
 A worktree always lives inside its repository, under `.claude/worktrees/<pass>`: never a folder
 beside the repository, in the folder that holds them all. When a brief names a `git worktree add`,

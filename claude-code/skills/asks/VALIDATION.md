@@ -10,7 +10,7 @@ This part is validated two ways:
 ## Before you start
 
 1. In a terminal at the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`.
-   - See: its last line, `ALL GREEN`, in about a quarter of an hour.
+   - See: its last line, `ALL GREEN`, in a few minutes.
 
 ## In a real session
 

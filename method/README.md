@@ -35,7 +35,8 @@ method/
 │   ├── check_pages.ps1 · test_pages.ps1       a page stays true: no literal count, every path there, every clause covered
 │   ├── check_scripts.ps1 · test_scripts.ps1   every script read as Windows PowerShell 5.1 reads it, on its help block, and its cases
 │   ├── pages_lib.ps1    what the page checks share: the tracked files, the paths
-│   └── verify.ps1       every check in one command
+│   ├── test_gate.ps1    the gate's own cases, over made-up lists of tiny steps
+│   └── verify.ps1       every check in one command, several at once; -Changed for the checks of what changed
 ├── contract_spec.md     how a part's README, CONTRACT and VALIDATION are written: the rules, three templates
 ├── CONTRACT.md          what the method's checks promise
 ├── README.md            this page

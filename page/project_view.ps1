@@ -318,8 +318,13 @@ $g = ReadJson 'target/gate.json'
 if ($g) {
     $steps = @()
     foreach ($s in @($g.steps)) { $steps += [ordered]@{ name = $s.name; state = $s.state; seconds = $s.seconds } }
-    $gate = [ordered]@{ state = $g.state; at = $g.at; seconds = $g.seconds; steps = $steps }
-    if ($g.quick) { $gate['note'] = 'a quick run (here it skips nothing)' }
+    # `whole` false: only the checks of what changed ran (method/CONTRACT.md C-5.3); a record without the key is whole.
+    $whole = -not ($g.PSObject.Properties['whole'] -and $g.whole -eq $false)
+    $gate = [ordered]@{ state = $g.state; at = $g.at; seconds = $g.seconds; whole = $whole; steps = $steps }
+    if (-not $whole) {
+        $ranCount = @($g.steps | Where-Object { $_.state -ne 'skipped' }).Count
+        $gate['note'] = ('not whole: {0} of {1} checks, those of what changed' -f $ranCount, @($g.steps).Count)
+    }
     if ($g.tests) {
         $gate['tests'] = [string] $g.tests
         # "hooks <n> cases, settings <n> checks": the counts by their first word.

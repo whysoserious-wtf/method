@@ -4,13 +4,13 @@
 
 This part is validated two ways:
 
-- **By the gate**: the cases of the review report (`checks/test_reviews.ps1`), of the history and the page checks (`gate/`), and the gate itself. Promise by promise, it is in the table at the end.
+- **By the gate**: the cases of the review report (`checks/test_reviews.ps1`), of the history and the page checks (`gate/`), and the gate's own cases (`gate/test_gate.ps1`, made-up lists of tiny steps run by the gate). Promise by promise, it is in the table at the end.
 - **By hand**: the steps below, in a terminal, on the sample repository the project page makes for its own walk. It is the same at each run, and no step reads or changes this repository's pages.
 
 ## Before you start
 
 1. In a terminal at the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`.
-   - See: its last line, `ALL GREEN`, in about a quarter of an hour.
+   - See: its last line, `ALL GREEN`, in a few minutes.
 2. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File page/walk_sample.ps1`.
    - See: the path of the sample's page printed. The sample is the folder `target/walk-sample`.
 
@@ -19,7 +19,7 @@ This part is validated two ways:
 - [ ] **H-1** The gate keeps the record of its run, step by step, the method's checks first.
   It proves C-5.1, C-5.2 and C-5.5: one command says the repository is green, the project page shows that run as it was, not as remembered, and a tool's checks come after the method's.
   1. In the terminal, run `Get-Content target/gate.json`.
-     - See: `"state": "green"`, the day and hour of the run you just made, each step with its state and its seconds, the method's first, `history` and `halves` among them, then the tool's half's, `hooks` the first of them, and a last line `tests` with the count of each.
+     - See: `"state": "green"`, the day and hour of the run you just made, `"whole": true`, each step with its state and its seconds, the method's first, `history` and `halves` among them, then the tool's half's, `hooks` the first of them, and a last line `tests` with the count of each.
 
 ## The review report
 
@@ -64,23 +64,25 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-4.3 | the new project's cases: 1 case · output (no method's folder on the machine, a note on the gate's line, the gate green) | H-3 |
 | C-4.4 | — | H-3 |
 | C-4.5 | — | H-3 |
-| C-5.1 | — | H-1 |
-| C-5.2 | — | H-1 |
-| C-5.4 | the gate's step 11: 7 cases · input (an operator 5.1 lacks, an accent in UTF-8 without its mark, a script opening on code, one opening on # lines) and left alone (a clean script, the accent with its mark, `&&` inside a string); then the check over every script of the repository | — |
+| C-5.1 | the gate's own cases: 5 cases · output (every step of a green list run, the last line `ALL GREEN`; two red steps and one that prints no green line among greens, every step run to its end, each red named with its exit code or why and its seconds, the last line `RED`; slices of a script running a group twice, the last slice red) | H-1 |
+| C-5.2 | the gate's own cases: 5 cases · output (the record green or red, `whole`, each step's state and why in the list's order; the counts of the green steps as printed, a sliced script's slices summed to its whole count) | H-1 |
+| C-5.3 | the gate's own cases: 7 cases · input (a clean branch, the step naming nothing run alone; a file one step reads, committed; a file read left unstaged; a file no step names, untracked; a gate script, staged; main with no `origin/main`) and output (the skipped steps in the record, `whole` false, the last line not whole with how many ran of how many) | — |
+| C-5.4 | the gate's scripts step: 7 cases · input (an operator 5.1 lacks, an accent in UTF-8 without its mark, a script opening on code, one opening on # lines) and left alone (a clean script, the accent with its mark, `&&` inside a string); then the check over every script of the repository | — |
 | C-5.5 | — | H-1 |
-| C-5.6 | the gate's step 10: 10 cases · input (a script of the method's half that loads, runs or copies a file of a tool's half, a page that runs one, one of the two places allowed copied into another file) and left alone (a page pointing at the tool's half in words, a comment, a made-up file written there, the tool's half loading the method's, the gate's list of a tool's checks, the page's token counter); then the check over the method's half | — |
-| C-5.7 | the gate's step 10: 15 cases · input (a page, a script's comment, a row of the table, a name inside a longer word, every word in capitals and in small letters, the root README's two sentences in another page, the check's list or the read page's line in another file) and left alone (a file's extension, a review line, a line pointing at the tool's half by its path or at a tool's dot folder, the root README's two sentences, the check's own list, the LICENSE, the read page's line, a file outside the method's half), a finding naming its file, line and word; then the check over the method's half | — |
-| C-6.1 | the gate's step 7: 5 cases · input (a count of cases in a quoted line, of steps in words) and left alone (a coverage kind's count, a count named right after it, a run log row and a code block); then the check over every tracked page | — |
-| C-6.2 | the gate's step 8: 4 cases · input (a path there, a path missing, one read from the page's folder) and left alone (a placeholder, a pattern, `target/`, a machine's folder, a `kit: use` line); then the check over every tracked page | — |
-| C-6.3 | the gate's step 9: 13 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows; a part cut in pages agreeing, a subject opening on `1. Role` agreeing, a page's clause with no row in its own validation, a page's sections leaving its ten, a section `4` in a subject, two pages sharing a ten, a page's step outside its hundred, a root step of 100 or over, a page with no README or no validation beside it); then the check over every tracked pair | — |
-| C-6.4 | the gate's step 9: 7 cases · input (a step cited not there, a ticked step, a step of another page; in a part cut in pages, a frame's table citing its subjects' steps and a subject citing a frame's step and another subject's, both agreeing, a step cited in the hundred of no subject, a step not where its number says); then the check over every tracked pair | — |
+| C-5.6 | the gate's halves step: 10 cases · input (a script of the method's half that loads, runs or copies a file of a tool's half, a page that runs one, one of the two places allowed copied into another file) and left alone (a page pointing at the tool's half in words, a comment, a made-up file written there, the tool's half loading the method's, the gate's list of a tool's checks, the page's token counter); then the check over the method's half | — |
+| C-5.7 | the gate's halves step: 15 cases · input (a page, a script's comment, a row of the table, a name inside a longer word, every word in capitals and in small letters, the root README's two sentences in another page, the check's list or the read page's line in another file) and left alone (a file's extension, a review line, a line pointing at the tool's half by its path or at a tool's dot folder, the root README's two sentences, the check's own list, the LICENSE, the read page's line, a file outside the method's half), a finding naming its file, line and word; then the check over the method's half | — |
+| C-5.8 | the gate's own cases: 10 cases · output (two steps writing one folder never overlapping, a step writing another folder beside one of them, a step naming no place beside none, by the start and end each wrote; a step listed second finishing first, the record and the printed blocks still in the list's order; `-Jobs 1` giving the record and the last lines the default gives, nothing overlapping) | — |
+| C-6.1 | the gate's pages counts step: 5 cases · input (a count of cases in a quoted line, of steps in words) and left alone (a coverage kind's count, a count named right after it, a run log row and a code block); then the check over every tracked page | — |
+| C-6.2 | the gate's pages paths step: 4 cases · input (a path there, a path missing, one read from the page's folder) and left alone (a placeholder, a pattern, `target/`, a machine's folder, a `kit: use` line); then the check over every tracked page | — |
+| C-6.3 | the gate's pages coverage step: 13 cases · input (a contract and its validation agreeing; a clause with no row, a row with no clause, a clause with two rows; a part cut in pages agreeing, a subject opening on `1. Role` agreeing, a page's clause with no row in its own validation, a page's sections leaving its ten, a section `4` in a subject, two pages sharing a ten, a page's step outside its hundred, a root step of 100 or over, a page with no README or no validation beside it); then the check over every tracked pair | — |
+| C-6.4 | the gate's pages coverage step: 7 cases · input (a step cited not there, a ticked step, a step of another page; in a part cut in pages, a frame's table citing its subjects' steps and a subject citing a frame's step and another subject's, both agreeing, a step cited in the hundred of no subject, a step not where its number says); then the check over every tracked pair | — |
 | C-7.1 | each project's gate | H-4 |
 | C-7.2 | each project's gate | H-4 |
 | C-8.1 | the review report (a file without it is `no line`) | H-2 |
 | C-8.2 | — | — |
 | C-8.3 | — | — |
 | C-8.4 | — | H-5 (a note of yours and its answer in a document) |
-| C-8.5 | the gate's history step (step 4): the check over every tracked page, and its cases · input (a pass number, a revision, a date, a quotation, a review line holding an update, a pass or a third date) and left alone (a review line with its two dates and the mark, a run log row, a code block) | H-1 |
+| C-8.5 | the gate's history step: the check over every tracked page, and its cases · input (a pass number, a revision, a date, a quotation, a review line holding an update, a pass or a third date) and left alone (a review line with its two dates and the mark, a run log row, a code block) | H-1 |
 | C-8.6 | the gate's history step: 1 case · output (two threads counted, the step green) | H-1 (the count in the history line) |
 | C-9.1 | 6 checks · input (which pages are listed; a part cut in pages, each page's three pages listed with their states), and the gate's review step | H-2 |
 | C-9.2 | 7 checks · output (each state, each mark, a word that is no mark) | H-2 |

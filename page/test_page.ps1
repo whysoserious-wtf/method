@@ -748,6 +748,22 @@ Check 'no name: in the road file: the name shown is the repository''s folder' ($
 Check 'no agent: in the road file: the agent''s name is the agent, one name everywhere' ($vc -and ($vc.agent -eq 'the agent') -and ($vc.by -eq 'the agent')) $(if ($vc) { '{0} {1}' -f $vc.agent, $vc.by } else { 'no view' })
 Check 'a CSV committed counts no line, in the tree and in the weeks alike' ($vc -and ($vc.tree.total -eq 2) -and (@($vc.growth)[-1].total -eq 2)) $(if ($vc) { 'tree {0}, last week {1}' -f $vc.tree.total, @($vc.growth)[-1].total } else { 'no view' })
 
+# -- the gate's run as recorded: a run that was not whole said as such (C-9.1) ---------------------------------------
+$gateSteps = '[{"name":"a","state":"green","seconds":3},{"name":"b","state":"skipped","seconds":0},{"name":"c","state":"green","seconds":1}]'
+Put (Join-Path $cv 'target/gate.json') @(('{{"state":"green","at":"2026-11-18 10:00","seconds":4,"whole":false,"steps":{0},"tests":"a 2 cases"}}' -f $gateSteps))
+$vg = ViewOf $cv
+Check 'a run that was not whole: the data says so, with how many checks ran of how many' ($vg -and ($vg.gate.whole -eq $false) -and ($vg.gate.note -eq 'not whole: 2 of 3 checks, those of what changed')) $(if ($vg) { $vg.gate | ConvertTo-Json -Compress -Depth 4 } else { 'no view' })
+Put (Join-Path $cv 'target/gate.json') @(('{{"state":"green","at":"2026-11-18 10:00","seconds":4,"whole":true,"steps":{0}}}' -f $gateSteps.Replace('skipped', 'green')))
+$vg = ViewOf $cv
+Check 'a whole run: whole, no note' ($vg -and ($vg.gate.whole -eq $true) -and -not $vg.gate.PSObject.Properties['note']) $(if ($vg) { $vg.gate | ConvertTo-Json -Compress -Depth 4 } else { 'no view' })
+Put (Join-Path $cv 'target/gate.json') @(('{{"state":"red","at":"2026-11-18 10:00","seconds":4,"steps":{0}}}' -f $gateSteps.Replace('skipped', 'red')))
+$vg = ViewOf $cv
+Check 'a record without whole, an older one: read as whole, no note' ($vg -and ($vg.gate.whole -eq $true) -and -not $vg.gate.PSObject.Properties['note'] -and $vg.gate.state -eq 'red') $(if ($vg) { $vg.gate | ConvertTo-Json -Compress -Depth 4 } else { 'no view' })
+$tplHead = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'project_page.html'), $utf8)
+$noteCode = '${g.note ? ` ' + [string] [char] 0x00B7 + ' ${g.note}` : ""}'
+$noteTimes = ($tplHead.Length - $tplHead.Replace($noteCode, '').Length) / $noteCode.Length
+Check 'the head says the note after the gate''s state, green or red' ($noteTimes -eq 2) ("$noteTimes")
+
 # -- the colour check over throwaway pages -----------------------------------------------------------------------
 $colours = Join-Path $root 'method/gate/check_colours.ps1'
 $tokens = @(':root {', '  --cb-ink: #e6f1fa;', '  --cb-soft: rgba(1, 2, 3, .4);', '}', '@media (prefers-color-scheme: light) {', '  :root:not([data-theme="dark"]) {', '    --cb-ink: #1c2733;', '  }', '}', ':root[data-theme="light"] {', '  --cb-ink: #1c2733;', '}')

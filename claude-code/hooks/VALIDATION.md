@@ -10,7 +10,7 @@ This part is validated two ways:
 ## Before you start
 
 1. In a terminal at the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`.
-   - See: its last line, `ALL GREEN`, in about a quarter of an hour.
+   - See: its last line, `ALL GREEN`, in a few minutes.
 2. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File claude-code/hooks/ask_hooks.ps1`.
    - See: a few lines saying what it is, then the prompt `hooks> `. Every step below is typed there; `?` lists what can be typed, and Enter on an empty line ends the tool.
 

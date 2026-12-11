@@ -1,10 +1,11 @@
 <#
 .SYNOPSIS
-    The new project's cases, written under target/new-project-test/ only: start/new-project.ps1 run on made-up
-    folders, the project it makes read back, and that project's own gate run.
+    The new project's cases, written under target/ only: start/new-project.ps1 run on made-up folders, the project
+    it makes read back, and that project's own gate run. Whole, or one slice of its groups.
 
 .DESCRIPTION
-    Each case runs the command in its own process, on a folder made for it under target/new-project-test/:
+    Each case runs the command in its own process, on a folder made for it. The cases come in groups, each on its
+    own folders and reading nothing another group writes, so a slice runs some groups and its cases are the same:
       a        an empty folder: every piece in its place, the copies the method's to the byte (the contract
                spec and the review line among them), the agent's reading order in AGENTS.md, no file of
                any one agent's tool; the project's own gate run right after (METHOD_REPO set to this
@@ -18,27 +19,40 @@
                one with no validation, a root step of 100 and a step cited in the hundred of no subject: its gate
                red, each named
       b        a folder with a table and a README of its own: both kept to the byte, the rest added
-      c, d     the preview: on a folder that is not there, and on one with a file of its own
-      box      a folder beside the project with a file in it, compared before and after
-      source   a copy of the pieces the command reads (method/, the command and start/project/, no
-               folder of a tool's half), its contract
-               spec's template and its revision changed: the project made from it carries both (the
+      cd       the preview: on a folder that is not there, and on one with a file of its own
+      source   a folder beside the project with a file in it, compared before and after; a copy of the pieces
+               the command reads (method/, the command and start/project/, no folder of a tool's half), its
+               contract spec's template and its revision changed: the project made from it carries both (the
                templates are read at run time), and the copy is the same after
       refused  no folder, no name, names that are no folder names: refused, nothing written
+    Whole, the folders are under target/new-project-test/; a slice's under target/new-project-test-<k>-of-<n>/. A
+    slice prints which groups it ran: `slice <k> of <n>: <groups> (of <every group>)`, the groups dealt in turn
+    (the first to slice 1, the second to slice 2, and so on), so the slices of one <n> run each group once.
     Ends on `new project: ALL GREEN (<n> cases)`, or the cases that failed and exit 1. Each clause's count is
     printed above the last line.
 
+.PARAMETER Slice
+    The slice to run, from 1 to -Of. With -Of; without both, every group runs.
+
+.PARAMETER Of
+    How many slices the groups are dealt into.
+
 .PARAMETER Keep
-    Leaves target/new-project-test/ in place at the end, to read what was written; the next run removes it.
+    Leaves the run's folder in place at the end, to read what was written; the next run removes it.
 
 .NOTES
-    Windows PowerShell 5.1. Writes under target/new-project-test/ only.
+    Windows PowerShell 5.1. Writes under its folder of target/ only.
 #>
-param([switch] $Keep)
+param([int] $Slice = 0, [int] $Of = 0, [switch] $Keep)
 $ErrorActionPreference = 'Stop'
 # The script sits in start/: the repository is one level up.
 $repo = Split-Path -Parent ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\'))
+if (($Slice -or $Of) -and -not ($Slice -ge 1 -and $Of -ge 1 -and $Slice -le $Of)) {
+    Write-Output ('new project: -Slice {0} -Of {1}: a slice is from 1 to -Of, both given; nothing run' -f $Slice, $Of)
+    exit 1
+}
 $base = Join-Path $repo 'target\new-project-test'
+if ($Of) { $base = Join-Path $repo ('target\new-project-test-{0}-of-{1}' -f $Slice, $Of) }
 $command = Join-Path $repo 'start\new-project.ps1'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 if (Test-Path -LiteralPath $base) { Remove-Item -LiteralPath $base -Recurse -Force }
@@ -96,8 +110,13 @@ $expected = @('status.yaml', 'README.md', 'CONTRACT.md', 'VALIDATION.md', 'AGENT
 $toolFiles = @('CLAUDE.md', '.claude/settings.json', 'scripts/hooks/guard_edits.ps1', 'scripts/read_feedback.ps1')
 $revision = [regex]::Match((Read-Text (Join-Path $repo 'method\README.md')), '(?m)^revision:\s*(r\d+)').Groups[1].Value
 $today = (Get-Date).ToString('yyyy-MM-dd')
+# METHOD_REPO as the caller had it: put back after each run of a project's gate.
+$was = $env:METHOD_REPO
+
+$groups = [ordered]@{}
 
 # ---- a: an empty folder ----
+$groups['a'] = {
 $a = Join-Path $base 'a'
 $r = New-Project $a 'sample'
 $fileLines = @($r.lines | Where-Object { $_ -match '^(wrote|kept) -> ' })
@@ -122,7 +141,6 @@ $notSaid = @($said | Where-Object { $guide.IndexOf($_) -lt 0 })
 Case 'C-4.1' 'the agent''s reading order in AGENTS.md: read first, the method and its revision, the review line, the notes, the gate, the passes, nothing pushed; no word of one tool' ($notSaid.Count -eq 0 -and $guide.StartsWith('# sample: ') -and $guide -notmatch '(?i)claude|\.claude')
 
 # The project's own gate, right after, the copies compared with this repository.
-$was = $env:METHOD_REPO
 $env:METHOD_REPO = $repo
 $g = Invoke-Ps (Join-Path $a 'scripts\verify.ps1') @()
 $m = Invoke-Ps (Join-Path $a 'scripts\check_method.ps1') @()
@@ -186,8 +204,10 @@ $remote = Invoke-Git $a @('remote')
 $topA = Invoke-Git $a @('rev-parse', '--show-toplevel')
 Case 'C-4.6' 'no commit, no remote' ($head.code -ne 0 -and $remote.lines.Count -eq 0)
 Case 'C-4.6' 'a folder inside another repository, not under git of its own: made its own git folder' ((Test-Path -LiteralPath (Join-Path $a '.git')) -and $topA.code -eq 0 -and ([string] $topA.lines[0]).Replace('/', '\') -ieq $a -and @($r.lines | Where-Object { $_ -match '^made a git folder -> ' }).Count -eq 1)
+}
 
 # ---- e: a part cut in pages, the project's own gate on it: green as written, then red on each fault, named ----
+$groups['e'] = {
 function Write-Page([string] $dir, [string] $rel, [string] $text) {
     $full = Join-Path $dir $rel
     [void] [IO.Directory]::CreateDirectory((Split-Path -Parent $full))
@@ -247,8 +267,10 @@ $wantRed = @(
 $notSaid = @($wantRed | Where-Object { $w = $_; @($gr.lines | Where-Object { $_.Trim() -ceq $w }).Count -ne 1 })
 Case 'C-4.2' 'a part cut in pages with its faults: the clauses red, each fault named on its line' ($gr.code -eq 1 -and (Get-Last $gr.lines) -eq 'red' -and @($gr.lines | Where-Object { $_ -match '^red\s+clauses: ' }).Count -eq 1 -and $notSaid.Count -eq 0)
 if ($notSaid.Count) { $notSaid | ForEach-Object { '    not said: ' + $_ }; $gr.lines | ForEach-Object { '    ' + $_ } }
+}
 
 # ---- b: a folder with a table and a README of its own ----
+$groups['b'] = {
 $b = Join-Path $base 'b'
 [void] [IO.Directory]::CreateDirectory($b)
 $ownTable = "# a table of its own`nparts:`n  mine: { stage: test, edits: ask, path: src }`n"
@@ -260,8 +282,10 @@ $rb = New-Project $b 'mine'
 Case 'C-4.4' 'a folder with a table and a README of its own: both kept to the byte, each named' ($rb.code -eq 0 -and (Get-FileHash -LiteralPath (Join-Path $b 'status.yaml') -Algorithm SHA256).Hash -eq $tableBefore -and (Get-FileHash -LiteralPath (Join-Path $b 'README.md') -Algorithm SHA256).Hash -eq $readmeBefore -and $rb.lines -contains 'kept -> status.yaml' -and $rb.lines -contains 'kept -> README.md')
 $added = @($expected | Where-Object { $_ -ne 'status.yaml' -and $_ -ne 'README.md' } | Where-Object { $rb.lines -contains ('wrote -> ' + $_) -and (Test-Path -LiteralPath (Join-Path $b $_)) })
 Case 'C-4.4' 'the missing pieces added' ($added.Count -eq ($expected.Count - 2))
+}
 
-# ---- c, d: the preview ----
+# ---- cd: the preview ----
+$groups['cd'] = {
 $c = Join-Path $base 'c'
 $rc = New-Project $c 'sample' @('-Preview')
 $would = @($expected | Where-Object { $rc.lines -contains ('would write -> ' + $_) })
@@ -273,8 +297,10 @@ $d = Join-Path $base 'd'
 $dBefore = Get-Snapshot $d
 $rd = New-Project $d 'sample' @('-Preview')
 Case 'C-4.5' 'the preview on a folder with a file of its own: that file kept, the others would be written, nothing written, no git folder' ($rd.code -eq 0 -and $rd.lines -contains 'kept -> AGENTS.md' -and @($rd.lines | Where-Object { $_ -match '^would write -> ' }).Count -eq ($expected.Count - 1) -and (($dBefore -join "`n") -ceq ((Get-Snapshot $d '') -join "`n")) -and -not (Test-Path -LiteralPath (Join-Path $d '.git')))
+}
 
-# ---- box and source: nothing outside the folder, the templates read at run time ----
+# ---- source: nothing outside the folder, the templates read at run time ----
+$groups['source'] = {
 $source = Join-Path $base 'source\method'
 foreach ($dir in 'method', 'start\new-project.ps1', 'start\project') {
     [void] [IO.Directory]::CreateDirectory((Split-Path -Parent (Join-Path $source $dir)))
@@ -296,8 +322,10 @@ Case 'C-4.6' 'nothing written outside the folder: the folder beside it and the s
 $fromCopy = Read-Text (Join-Path $box 'project\CONTRACT.md')
 $copyRow = Read-Text (Join-Path $box 'project\status.yaml')
 Case 'C-4.3' 'the templates and the revision read at run time: the copy''s changed template and revision are the project''s' ($fromCopy.IndexOf('## 3. Depends on, from the copy') -ge 0 -and $copyRow -match 'from-copy: \{[^\n]*method: r99' -and (Same-Bytes (Join-Path $box 'project\docs\contract_spec.md') $specCopy))
+}
 
 # ---- refused: nothing written, one sentence ----
+$groups['refused'] = {
 $refusals = [ordered]@{
     'no name'                = @((Join-Path $base 'r1'), $null)
     'a name ending on a dot' = @((Join-Path $base 'r2'), 'sample.')
@@ -313,8 +341,18 @@ foreach ($k in $refusals.Keys) {
     $nothing = ($null -eq $pair[0]) -or -not (Test-Path -LiteralPath $pair[0])
     Case 'C-4.1' ('refused, ' + $k + ': exit 1, one sentence saying what is expected, nothing written') ($rr.code -eq 1 -and $lines.Count -eq 1 -and $lines[0] -match '^refused: .*expected.*; nothing written$' -and $nothing)
 }
+}
+
+# The groups of this run: every one, or those dealt to the slice, in turn.
+$groupNames = @($groups.Keys)
+$groupsRun = @()
+for ($gi = 0; $gi -lt $groupNames.Count; $gi++) {
+    if (-not $Of -or ($gi % $Of) -eq ($Slice - 1)) { $groupsRun += $groupNames[$gi] }
+}
+foreach ($groupName in $groupsRun) { . $groups[$groupName] }
 
 foreach ($k in $script:byClause.Keys) { Write-Output ('  {0}: {1} case(s)' -f $k, $script:byClause[$k]) }
+if ($Of) { Write-Output ('slice {0} of {1}: {2} (of {3})' -f $Slice, $Of, ($groupsRun -join ', '), ($groupNames -join ', ')) }
 if (-not $Keep) { Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue }
 if ($script:failed.Count) {
     Write-Output ('new project: {0} of {1} cases failed' -f $script:failed.Count, $script:cases)

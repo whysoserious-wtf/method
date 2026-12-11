@@ -14,7 +14,7 @@ A way of working for a person who leads and an AI that builds: this folder is th
 
 - `entry_point.md`: the one path into the method, step by step; the page a newcomer follows.
 - `example-project/`: a made-up project of the method, a command-line unit converter: two parts with their three pages and their cases, a locked conventions page, its table and its gate; its `README.md` is its front page.
-- `new-project.ps1`: one command that makes a folder a project on the method, each piece taken from this repository as it stands; `test_new_project.ps1` holds its cases, on made-up folders under `target/new-project-test/`.
+- `new-project.ps1`: one command that makes a folder a project on the method, each piece taken from this repository as it stands; `test_new_project.ps1` holds its cases, on made-up folders under `target/new-project-test/`; its groups of cases share nothing, so `-Slice <k> -Of <n>` runs a slice of them under `target/new-project-test-<k>-of-<n>/`, the gate running the slices side by side and summing their counts.
 - `project/verify.ps1`: the gate a new project gets, its last line `green` or `red`, with one marked place for the project's own checks.
 
 ## Where to start

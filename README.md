@@ -15,7 +15,7 @@ The method itself is four things:
 
 - **Three pages for every part**, one for each question an owner asks: `README`, how it is built; `CONTRACT`, what it promises; `VALIDATION`, how each promise is checked. The owner reads the three, and nothing else: the code is the agent's.
 - **A table of the parts.** One row a part: where it stands, and what the agent may do there: work freely, ask first, or not touch.
-- **A gate.** One command that runs every check of the project, its tests among them, and answers with one word: green or red. It is run before anything is merged, and nothing is merged red.
+- **A gate.** One command that runs every check of the project, its tests among them, and answers with one word: green or red. A pass on its branch runs the checks of what it touched. The whole gate runs on the main branch before a push, before a release and at the start of a validation, and nothing leaves red.
 - **A pass, with its brief.** The brief names one part, what to build and how it will be checked, and it fits on one page: a job that does not fit on a page is too big to check, so it is cut in two. The agent answers with a report in a fixed order.
 
 The agent does not decide what it may touch: the table says it, and the tool the agent runs in enforces it. How one tool does that is kept apart, below.

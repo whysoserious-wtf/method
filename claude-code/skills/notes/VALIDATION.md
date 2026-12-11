@@ -10,7 +10,7 @@ This part is validated two ways:
 ## Before you start
 
 1. In a terminal at the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`.
-   - See: its last line, `ALL GREEN`, in about a quarter of an hour.
+   - See: its last line, `ALL GREEN`, in a few minutes.
 2. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File page/walk_sample.ps1`.
    - See: the path of the sample's page printed. The sample is the folder `target/walk-sample`.
 3. Open a new Claude Code session in the folder `target/walk-sample`.

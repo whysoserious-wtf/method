@@ -10,7 +10,7 @@ This part is validated two ways:
 ## Before you start
 
 1. In a terminal at the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`.
-   - See: its last line, `ALL GREEN`, in about a quarter of an hour.
+   - See: its last line, `ALL GREEN`, in a few minutes.
 2. In the terminal, run `powershell -NoProfile -ExecutionPolicy Bypass -File page/walk_sample.ps1 -Open`.
    - See: a page titled Sample opens in the browser, the agent's eye before its name. Every step below is walked on that page and on its folder, `target/walk-sample`.
 
@@ -161,7 +161,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-8.2 | the models' order, the two switches kept | 2 checks · output and template | H-7 |
 | C-8.3 | a session cut at an hour's pause, its sums, its passes, its subject from the road file or from the passes, the list | 10 checks · output and template | H-7 |
 | C-8.4 | made-up `usage.json` and `passes.json` shown as they are: each row a pass's or the thread's, this project's or not, the two layers; nothing written in the repository read; no file, no figure and the line that says so; the counter never needed | 5 checks · output and template | H-7 |
-| C-9.1 | The agent's eye in the head; the refresh icon and the link to what changed hidden without a host; the branch; the names from the road file, else the folder's and the agent | 9 checks · template and output | H-1, H-4 |
+| C-9.1 | The agent's eye in the head; the refresh icon and the link to what changed hidden without a host; the branch; the names from the road file, else the folder's and the agent; the gate's run as recorded, a run that was not whole said as such with how many checks ran of how many, a whole one and an older record without the word read as whole, the head printing it after the gate's state | 13 checks · template and output | H-1, H-4 |
 | C-9.2 | the moves read; the pick's list and its seven lines; the Dashboard's order | 6 checks · input and template | H-2 |
 | C-9.3 | the next thing: a picked page, an answer, a step to walk again, a step never run, nothing | 8 checks · output and template | H-4 |
 | C-9.4 | the ranges and the units; a chart drawn only in its tab | 3 checks · template | H-6, H-7 |

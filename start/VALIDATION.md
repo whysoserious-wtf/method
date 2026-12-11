@@ -8,13 +8,13 @@
 
 This part is validated two ways:
 
-- **By the gate**: the new project's cases (`start/test_new_project.ps1`), each on a folder made for it under `target/new-project-test/`, the new project's own gate run there. Promise by promise, it is in the table at the end.
+- **By the gate**: the new project's cases (`start/test_new_project.ps1`), each on a folder made for it under `target/`, the new project's own gate run there; the gate runs them in slices, each its own folder, their counts summed. Promise by promise, it is in the table at the end.
 - **By hand**: the step below, in a terminal at the repository root, on a folder under `target/start-walk/`, cleared before each walk.
 
 ## Before you start
 
 1. In a terminal at the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File method/gate/verify.ps1`.
-   - See: its last line, `ALL GREEN`, in about a quarter of an hour.
+   - See: its last line, `ALL GREEN`, in a few minutes.
 2. In the terminal, run `Remove-Item -Recurse -Force -ErrorAction SilentlyContinue target/start-walk`.
    - See: the prompt again: the walk's folder is cleared.
 

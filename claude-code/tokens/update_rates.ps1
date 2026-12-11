@@ -212,7 +212,12 @@ if ($newBody -eq $body) { Write-Host ("{0}: nothing to write, already the page's
 $tmp = Join-Path (Split-Path -Parent ([IO.Path]::GetFullPath($RatesFile))) ('.tmp-rates-' + [guid]::NewGuid().ToString('N'))
 try {
     [IO.File]::WriteAllText($tmp, $newBody, $enc)
-    [IO.File]::Replace($tmp, [IO.Path]::GetFullPath($RatesFile), [NullString]::Value)
+    # A file just written can be held a moment by another reader (a scanner): the replace is tried again for about
+    # two seconds before the write is refused, the file left as it was.
+    for ($try = 1; ; $try++) {
+        try { [IO.File]::Replace($tmp, [IO.Path]::GetFullPath($RatesFile), [NullString]::Value); break }
+        catch { if ($try -ge 10) { throw }; Start-Sleep -Milliseconds 200 }
+    }
 } catch {
     if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force }
     Refuse ("the file could not be replaced ({0})" -f $_.Exception.Message)

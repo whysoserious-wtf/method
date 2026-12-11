@@ -799,7 +799,7 @@ function ringMark(v, what) {
 /** The validation cell: the page's run when it has steps and a run log, else its own dot, as the side bar does. */
 const valLook = (p) => (p.validation && p.validation.look) || (p.looks && p.looks.validation) || "";
 
-// ── the head: project.name, gate {state, at, steps, tests}, branch, pushed, generated ──
+// ── the head: project.name, gate {state, at, steps, tests, note: a run that was not whole}, branch, pushed, generated ──
 function renderHead() {
   const p = D.project || {}, g = D.gate, gate = $("gate");
   document.title = p.name || "A project";
@@ -809,8 +809,8 @@ function renderHead() {
   else if (g.state === "red") {
     // red names the check that failed, and its reason when the record holds one
     const red = (g.steps || []).filter((s) => s.state === "red").map((s) => (s.why || s.note ? `${s.name}: ${s.why || s.note}` : s.name));
-    gate.textContent = `gate red · ${red.join(", ") || "a step"} failed`; gate.classList.add("is-red");
-  } else { gate.textContent = `gate ${g.state} · ${when(g.at)}`; if (g.state === "green") gate.classList.add("is-green"); }
+    gate.textContent = `gate red · ${red.join(", ") || "a step"} failed${g.note ? ` · ${g.note}` : ""}`; gate.classList.add("is-red");
+  } else { gate.textContent = `gate ${g.state} · ${when(g.at)}${g.note ? ` · ${g.note}` : ""}`; if (g.state === "green") gate.classList.add("is-green"); }
   if (g) gate.title = (g.steps || []).map((s) => `${s.name} ${s.state}${s.seconds != null ? ` ${s.seconds} s` : ""}`).concat(g.tests ? [g.tests] : []).join("\n");
   $("meta").textContent = [D.branch ? `${D.branch}${D.pushed === true ? " pushed" : D.pushed === false ? " not pushed" : ""}` : "", D.generated ? `made ${when(D.generated)}` : ""].filter(Boolean).join(" · ");
   $("foot-1").textContent = "Made with AI, read as such: the agents are the authors, the owner is the reader.";

@@ -56,4 +56,4 @@ The choices of this build, for whoever works on the code. The contract does not 
 - the pricing page: `platform.claude.com/docs/en/about-claude/pricing.md`, its first table under "Model pricing"
 - a tier "for prompts over ..." skipped, the tier "up to" kept
 - the days `usage.ps1` prints by default: 10
-- a file replaced whole: written to a `.tmp-` file beside it, then moved in its place
+- a file replaced whole: written to a `.tmp-` file beside it, then moved in its place, the move tried again for about two seconds while another reader holds the file

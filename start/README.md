@@ -12,14 +12,14 @@ A way of working for a person who leads and an AI that builds: this folder is th
 
 ## What is in it
 
-- `entry_point.md`: the first page to read: what the method is, its words, and the first steps.
-- `example-project/`: a made-up project of the method, a command-line unit converter: two parts with their three pages and their cases, a locked conventions page, its table and its gate.
+- `entry_point.md`: the one path into the method, step by step; the page a newcomer follows.
+- `example-project/`: a made-up project of the method, a command-line unit converter: two parts with their three pages and their cases, a locked conventions page, its table and its gate; its `README.md` is its front page.
 - `new-project.ps1`: one command that makes a folder a project on the method, each piece taken from this repository as it stands; `test_new_project.ps1` holds its cases, on made-up folders under `target/new-project-test/`.
 - `project/verify.ps1`: the gate a new project gets, its last line `green` or `red`, with one marked place for the project's own checks.
 
 ## Where to start
 
-1. Read `entry_point.md`: what the method is, and the first steps.
-2. Read `example-project/`, its `status.yaml` first, then one part's `README.md`, `CONTRACT.md`, `VALIDATION.md`.
-3. Start a project of your own: `powershell -NoProfile -ExecutionPolicy Bypass -File start/new-project.ps1 -Path <folder> -Name <name>`, then its gate, `powershell -NoProfile -ExecutionPolicy Bypass -File <folder>/scripts/verify.ps1`, ends on `green`.
-4. For one agent's tool, that tool's own step: for Claude Code, `../claude-code/README.md`. `METHOD_REPO`, an environment variable, names your clone for a project's copies check when the clone is not at its default place.
+1. A newcomer follows `entry_point.md`, and needs nothing else of this folder first.
+2. To work on the command: `CONTRACT.md`, what it promises, then `new-project.ps1` and its cases, `test_new_project.ps1`.
+
+`METHOD_REPO`, an environment variable, names your clone for a project's copies check when the clone is not at its default place.

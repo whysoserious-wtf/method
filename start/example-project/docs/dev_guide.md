@@ -8,6 +8,7 @@ The rules of the road for unitconv, a command-line unit converter in PowerShell.
 
 ```
 unitconv/
+├── README.md            the front page: what the project is, where to start
 ├── status.yaml          the owner's table: one row per part, what an agent may do there
 ├── agents.yaml          who builds what, and when each one stops
 ├── AGENTS.md            the reading order of an agent

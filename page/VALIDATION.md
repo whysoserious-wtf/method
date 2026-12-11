@@ -148,7 +148,7 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-6.4 | a range, a step never run, each verdict word, an unknown one | 5 checks · input | H-4 |
 | C-6.5 | a failed step and its date, a waits-on line, a step changed after its run, one unchanged | 5 checks · input | H-4 |
 | C-6.6 | a parked part and a row not ours quiet | 2 checks · output | H-3 |
-| C-6.7 | a family by folder, by the names' start, by `family:`, out of any by `none`; their order; the fold and what it says | 7 checks · output and template | H-3 |
+| C-6.7 | a family by folder, by the names' start, by `family:`, out of any by `none`; their order; the fold and what it says; open until the owner folds it, a choice stored winning | 8 checks · output and template | H-3 |
 | C-6.8 | a part cut in pages in the walk's sample: its pages in the order of their tens, each its ten, its clauses, its steps and the states of its three pages, the part's clauses and steps counting every page's; a part without the folder has none; the template's one line a page | 3 checks · output and template | H-4 |
 | C-7.1 | the kinds, the patterns, the files never counted, the weeks equal to the tree when files move | 25 checks · fixtures | H-6 |
 | C-7.2 | the paths not ours apart, a kind and a folder hidden, a bad hide key named, moved lines named where they land | 7 checks · input | H-6 |

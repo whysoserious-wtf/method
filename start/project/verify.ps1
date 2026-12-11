@@ -19,9 +19,10 @@
       4. the scripts          every .ps1 of the project is plain ASCII and opens on a help block
       5. the clauses          every clause of a part's CONTRACT.md has one row in its VALIDATION.md; a part cut
                               in pages included: each page under its specifications/ held against its
-                              own VALIDATION.md, its README.md beside it, its sections in its ten, its
-                              steps in the matching hundred, no two pages sharing a ten, the root's steps
-                              under 100
+                              own VALIDATION.md, its README.md beside it, its sections in its ten (its
+                              sections 1 to 3 left alone), its steps in the matching hundred, no two pages
+                              sharing a ten, the root's steps under 100, and each step cited by one of the
+                              part's validations found where its number says
     Then the project's own checks, at the place marked below.
 
     Nothing is downloaded. Writes under target/ only.
@@ -134,8 +135,9 @@ if (Test-Path -LiteralPath $tableFile) {
 }
 # A part cut in pages (docs/contract_spec.md, the contract's rule 15): each folder of its specifications/ holding a
 # CONTRACT.md is a page, held as a part's contract is against the VALIDATION.md beside it, with a README.md beside it
-# too; its sections stay in its ten (10 to 19 the first), its steps in the matching hundred (100 to 199), no two pages
-# share a ten, and the steps of the part as a whole, at its root, stay under 100.
+# too; past its sections 1 to 3 it stays in its ten (10 to 19 the first), its steps in the matching hundred (100 to
+# 199), no two pages share a ten, the steps of the part as a whole, at its root, stay under 100, and a step cited is
+# looked for where its number says.
 $count = 0
 $off = @()
 # Each clause of a contract and its rows in a validation: the clauses counted, the ones not on one row each.
@@ -155,26 +157,39 @@ function Get-StepNumbers([string] $file) {
     if (-not (Test-Path -LiteralPath $file)) { return @() }
     return @(Get-Content -LiteralPath $file -Encoding UTF8 | ForEach-Object { if ($_ -match '^\s*[-*]\s*\[[ xX]\]\s*\*\*([HR]-(\d+))\*\*') { [pscustomobject]@{ id = $Matches[1]; num = [int] $Matches[2] } } })
 }
-# A page's ten (1 for 10 to 19), read off its first numbered section or clause, and what leaves it.
+# A page's ten (1 for 10 to 19), read off its first section or clause numbered 10 or over, and what leaves it. Its
+# sections 1 to 3 (Role, Does and does not, Depends on) open it as any contract and are left alone.
 function Get-PageTen([string] $label, [string] $file) {
     $marks = @(); $fence = $false
     foreach ($l in Get-Content -LiteralPath $file -Encoding UTF8) {
         if ($l -match '^\s*```') { $fence = -not $fence; continue }
         if ($fence) { continue }
-        if ($l -match '^##\s+(\d+)\.') { $marks += [pscustomobject]@{ num = [int] $Matches[1]; id = ('section ' + $Matches[1]) } }
-        foreach ($m in [regex]::Matches($l, '\*\*(C-(\d+)\.\d+)\*\*')) { $marks += [pscustomobject]@{ num = [int] $m.Groups[2].Value; id = $m.Groups[1].Value } }
+        if ($l -match '^##\s+(\d+)\.') { $marks += [pscustomobject]@{ num = [int] $Matches[1]; id = ('section ' + $Matches[1]); opening = ([int] $Matches[1] -ge 1 -and [int] $Matches[1] -le 3) } }
+        foreach ($m in [regex]::Matches($l, '\*\*(C-(\d+)\.\d+)\*\*')) { $marks += [pscustomobject]@{ num = [int] $m.Groups[2].Value; id = $m.Groups[1].Value; opening = $false } }
     }
     $bad = @()
-    if (-not $marks.Count) { return [pscustomobject]@{ ten = $null; off = $bad } }
-    $ten = [int] [Math]::Floor($marks[0].num / 10)
-    if ($ten -lt 1) { return [pscustomobject]@{ ten = $null; off = @(('{0}/CONTRACT.md: a page''s sections under 10 ({1})' -f $label, $marks[0].id)) } }
+    $ten = $null
+    foreach ($k in $marks) { if ($k.num -ge 10) { $ten = [int] [Math]::Floor($k.num / 10); break } }
     $named = @{}
     foreach ($k in $marks) {
-        if ([Math]::Floor($k.num / 10) -eq $ten -or $named.ContainsKey($k.num)) { continue }
+        if ($k.opening) { continue }
+        if (($null -ne $ten -and [Math]::Floor($k.num / 10) -eq $ten) -or $named.ContainsKey($k.num)) { continue }
         $named[$k.num] = $true
-        $bad += ('{0}/CONTRACT.md: {1} outside its ten ({2} to {3})' -f $label, $k.id, ($ten * 10), ($ten * 10 + 9))
+        if ($null -eq $ten) { $bad += ('{0}/CONTRACT.md: a page''s sections under 10 ({1})' -f $label, $k.id) }
+        else { $bad += ('{0}/CONTRACT.md: {1} outside its ten ({2} to {3})' -f $label, $k.id, ($ten * 10), ($ten * 10 + 9)) }
     }
     return [pscustomobject]@{ ten = $ten; off = $bad }
+}
+# The steps a validation cites, outside a code block, a run log row and a step's own title line: each id once, in order.
+function Get-StepsCited([string] $file) {
+    if (-not (Test-Path -LiteralPath $file)) { return @() }
+    $ids = @(); $fence = $false
+    foreach ($l in Get-Content -LiteralPath $file -Encoding UTF8) {
+        if ($l -match '^\s*```') { $fence = -not $fence; continue }
+        if ($fence -or $l -match '^\|\s*20\d\d-\d\d-\d\d' -or $l -match '^>\s*(written|generated) by ' -or $l -match '^// ' -or $l -match '^\s*[-*]\s*\[[ xX]\]\s*\*\*[HR]-\d+\*\*') { continue }
+        foreach ($m in [regex]::Matches($l, '\b([HR]-\d+)\b')) { if ($ids -notcontains $m.Groups[1].Value) { $ids += $m.Groups[1].Value } }
+    }
+    return $ids
 }
 foreach ($p in $paths) {
     $dir = Join-Path $repo $p
@@ -186,6 +201,10 @@ foreach ($p in $paths) {
     if (-not (Test-Path -LiteralPath $spec -PathType Container)) { continue }
     $tens = @{}
     $pages = 0
+    $walks = @{ 0 = (Join-Path $dir 'VALIDATION.md') }
+    $walkLabel = @{ 0 = ('{0}/VALIDATION.md' -f $p) }
+    $validations = @((Join-Path $dir 'VALIDATION.md'))
+    $validationLabels = @(('{0}/VALIDATION.md' -f $p))
     foreach ($sd in @(Get-ChildItem -LiteralPath $spec -Directory | Sort-Object Name)) {
         $pageContract = Join-Path $sd.FullName 'CONTRACT.md'
         if (-not (Test-Path -LiteralPath $pageContract -PathType Leaf)) { continue }
@@ -198,9 +217,12 @@ foreach ($p in $paths) {
         $count += $got.count; $off += $got.off
         $pt = Get-PageTen $label $pageContract
         $off += $pt.off
+        $validations += $pageValidation
+        $validationLabels += ('{0}/VALIDATION.md' -f $label)
         if ($null -eq $pt.ten) { continue }
         if (-not $tens.ContainsKey($pt.ten)) { $tens[$pt.ten] = @() }
         $tens[$pt.ten] += $label
+        if (-not $walks.ContainsKey($pt.ten)) { $walks[$pt.ten] = $pageValidation; $walkLabel[$pt.ten] = ('{0}/VALIDATION.md' -f $label) }
         foreach ($s in Get-StepNumbers $pageValidation) {
             if ([Math]::Floor($s.num / 100) -ne $pt.ten) { $off += ('{0}/VALIDATION.md: {1} outside its hundred ({2} to {3})' -f $label, $s.id, ($pt.ten * 100), ($pt.ten * 100 + 99)) }
         }
@@ -209,6 +231,16 @@ foreach ($p in $paths) {
     foreach ($t in @($tens.Keys | Sort-Object)) { if ($tens[$t].Count -gt 1) { $off += ('{0}: two pages share the ten {1} to {2}' -f ($tens[$t] -join ', '), ($t * 10), ($t * 10 + 9)) } }
     foreach ($s in Get-StepNumbers (Join-Path $dir 'VALIDATION.md')) {
         if ($s.num -ge 100) { $off += ('{0}/VALIDATION.md: {1} of the part as a whole numbered 100 or over' -f $p, $s.id) }
+    }
+    # A step cited by any validation of the part is looked for where its number says: under 100 in the frame's walk,
+    # in a hundred in the walk of the page whose ten matches.
+    for ($i = 0; $i -lt $validations.Count; $i++) {
+        foreach ($sid in Get-StepsCited $validations[$i]) {
+            $hundred = [int] [Math]::Floor(([int] ($sid -replace '^[HR]-', '')) / 100)
+            if (-not $walks.ContainsKey($hundred)) { $off += ('{0}: {1} cited in the hundred of no subject ({2} to {3})' -f $validationLabels[$i], $sid, ($hundred * 100), ($hundred * 100 + 99)); continue }
+            $there = @(Get-StepNumbers $walks[$hundred] | Where-Object { $_.id -eq $sid })
+            if (-not $there.Count) { $off += ('{0}: {1} cited, not a step of {2}' -f $validationLabels[$i], $sid, $walkLabel[$hundred]) }
+        }
     }
 }
 if ($off.Count -eq 0) { Write-Check 'ok' 'clauses' ('{0} clause(s), one row each' -f $count) } else { Write-Why $off 20; Write-Check 'red' 'clauses' ('{0} clause(s), {1} off' -f $count, $off.Count) }

@@ -15,7 +15,10 @@
                 another page, cited through its backticked VALIDATION.md, is found there; a run log row is left alone;
                 a part cut in pages, each page against its own validation, is green; a page's clause with no row, a
                 page's sections leaving its ten, two pages sharing a ten, a page's step outside its hundred, a root
-                step of 100 or over, a page with no README or no validation beside it are each found
+                step of 100 or over, a page with no README or no validation beside it are each found; a page opening
+                on 1 to 3, a frame citing its pages' steps and a page citing the frame's and another page's are
+                green; a step cited in the hundred of no page, a step not where its number says and a page's
+                section 4 are each found
     Ends on `pages <kind>: ALL GREEN (<n> cases)`, then runs the check over the repository; exit 1 on a failed case
     or a red check.
 
@@ -145,6 +148,24 @@ else {
     Remove-Item -LiteralPath (Join-Path $base 'cut-alone/specifications/writing/README.md') -Force
     Remove-Item -LiteralPath (Join-Path $base 'cut-alone/specifications/reading/VALIDATION.md') -Force
     $r = RunIn 'cut-alone'; Case 'a page with no README or no validation beside it is found, each named' ($r.code -eq 1 -and $r.text -match 'writing/CONTRACT\.md:1: a page with no README\.md beside it' -and $r.text -match 'reading/CONTRACT\.md:1: no VALIDATION\.md beside it') $r
+    Cut 'cut-opening'
+    Put 'cut-opening/specifications/reading/CONTRACT.md' ($head + "## 1. Role`n`nOne subject.`n`n## 2. Does and does not`n`nDoes:`n- one thing.`n`n## 3. Depends on`n`nNothing.`n`n## 11. A theme`n`n- **C-11.1** One promise.`n- **C-11.2** Another.`n")
+    $r = RunIn 'cut-opening'; Case 'a page opening on its Role, Does and does not and Depends on, numbered 1 to 3: green' ($r.code -eq 0 -and $r.text -match 'nothing found') $r
+    Cut 'cut-frame-cites'
+    Put 'cut-frame-cites/VALIDATION.md' ($head + "- [ ] **H-001** The part as a whole.`n`n| Page | Its clauses | Its steps | Its validation |`n|---|---|---|---|`n| reading | C-11.1 - C-11.2 | H-101 | specifications/reading/VALIDATION.md |`n| writing | C-21.1 - C-21.2 | H-201 | specifications/writing/VALIDATION.md |`n")
+    $r = RunIn 'cut-frame-cites'; Case 'the frame''s table citing its pages'' steps: green' ($r.code -eq 0 -and $r.text -match 'nothing found') $r
+    Cut 'cut-cross'
+    Put 'cut-cross/specifications/writing/VALIDATION.md' ($head + "| Clause | Automated | By hand |`n|---|---|---|`n| C-21.1 | - | H-001 |`n| C-21.2 | - | H-201, H-101 |`n`n- [ ] **H-201** A step.`n")
+    $r = RunIn 'cut-cross'; Case 'a page citing a step of the frame and one of another page: green' ($r.code -eq 0 -and $r.text -match 'nothing found') $r
+    Cut 'cut-nosubject'
+    Put 'cut-nosubject/specifications/writing/VALIDATION.md' ($head + "| Clause | Automated | By hand |`n|---|---|---|`n| C-21.1 | - | H-201 |`n| C-21.2 | - | H-301 |`n`n- [ ] **H-201** A step.`n")
+    $r = RunIn 'cut-nosubject'; Case 'a step cited in the hundred of no page is found' ($r.code -eq 1 -and $r.text -match 'writing/VALIDATION\.md:\d+: a step cited in the hundred of no subject: H-301') $r
+    Cut 'cut-elsewhere'
+    Put 'cut-elsewhere/VALIDATION.md' ($head + "- [ ] **H-001** The part as a whole.`n`n| Page | Its steps |`n|---|---|`n| reading | H-102 |`n| writing | H-002 |`n")
+    $r = RunIn 'cut-elsewhere'; Case 'a step cited that is not where its number says is found, named with the validation looked in' ($r.code -eq 1 -and $r.text -match 'a step cited that is not there: H-102 of specifications/reading/VALIDATION\.md' -and $r.text -match 'a step cited that is not there: H-002 of VALIDATION\.md') $r
+    Cut 'cut-four'
+    Put 'cut-four/specifications/writing/CONTRACT.md' ($head + "## 1. Role`n`nOne subject.`n`n## 4. A theme`n`nNone.`n`n## 21. A theme`n`n- **C-21.1** One promise.`n- **C-21.2** Another.`n")
+    $r = RunIn 'cut-four'; Case 'a page''s section 4 is found' ($r.code -eq 1 -and $r.text -match 'writing/CONTRACT\.md:\d+: a section outside its page''s ten \(20 to 29\): section 4') $r
 }
 
 if ($script:failed.Count) {

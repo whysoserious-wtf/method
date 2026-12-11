@@ -21,11 +21,14 @@
               twice; no step is ticked (`- [x]`): the run log is the only status.
               A part cut in pages (method/contract_spec.md, the contract's rule 15): each page, a CONTRACT.md in a
               folder of the part's specifications/, is held as a part's contract is, against the VALIDATION.md beside
-              it, and has a README.md beside it too. Its ten is read off its first numbered section or clause (1 for
-              10 to 19): a section or a clause of another ten, a page under 10, a step of its validation outside the
+              it, and has a README.md beside it too. A page opens on its sections 1 to 3 (Role, Does and does not,
+              Depends on), left alone; its ten is read off its first section or clause numbered 10 or over (1 for
+              10 to 19): a section or a clause of another ten or under 10, a step of its validation outside the
               matching hundred (100 to 199 for the ten 10 to 19), two pages of one part sharing a ten and a step of
-              the root's validation numbered 100 or over are each found. A part with no specifications/ folder is
-              checked as before.
+              the root's validation numbered 100 or over are each found. In such a part a step cited by any of its
+              validations is looked for where its number says: under 100 in the root's validation, in a hundred in
+              the validation of the page whose ten matches; not there, or in the hundred of no page, it is found.
+              A part with no specifications/ folder is checked as before.
     One line per finding: the file, the line, the kind, what was found. Ends on `pages: <kind>: <n> files read,
     nothing found`, or the findings and exit 1.
 
@@ -92,29 +95,38 @@ function Test-PageContract([string] $file) {
     return ((Split-Path -Leaf (Split-Path -Parent (Split-Path -Parent $file))) -eq 'specifications')
 }
 
-# A page's ten (1 for the sections 10 to 19) read off its first numbered section or clause, and what leaves it: a
-# section or a clause of another ten, or a page under 10. Each section number named once.
+# A page's ten (1 for the sections 10 to 19) read off its first section or clause numbered 10 or over, and what
+# leaves it: a section or a clause of another ten, or under 10. The sections 1, 2 and 3 (Role, Does and does not,
+# Depends on) open a page as any contract and are left alone. Each section number named once.
 function Get-PageTen([string] $file) {
     $marks = @()
     foreach ($l in (Get-PageLines $file)) {
         if ($l.kind -ne 'text') { continue }
-        if ($l.text -match '^##\s+(\d+)\.') { $marks += [pscustomobject] @{ num = [int] $Matches[1]; id = ('section ' + $Matches[1]); n = $l.n; text = $l.text } }
-        foreach ($m in [regex]::Matches($l.text, '\*\*(C-(\d+)\.\d+)\*\*')) { $marks += [pscustomobject] @{ num = [int] $m.Groups[2].Value; id = $m.Groups[1].Value; n = $l.n; text = $l.text } }
+        if ($l.text -match '^##\s+(\d+)\.') { $marks += [pscustomobject] @{ num = [int] $Matches[1]; id = ('section ' + $Matches[1]); n = $l.n; text = $l.text; opening = ([int] $Matches[1] -ge 1 -and [int] $Matches[1] -le 3) } }
+        foreach ($m in [regex]::Matches($l.text, '\*\*(C-(\d+)\.\d+)\*\*')) { $marks += [pscustomobject] @{ num = [int] $m.Groups[2].Value; id = $m.Groups[1].Value; n = $l.n; text = $l.text; opening = $false } }
     }
     $off = @()
-    if (-not $marks.Count) { return [pscustomobject] @{ ten = $null; off = $off } }
-    $ten = [int] [Math]::Floor($marks[0].num / 10)
-    if ($ten -lt 1) {
-        $off += [pscustomobject] @{ n = $marks[0].n; what = ('a page''s sections under 10 (a page takes one ten, 10 to 19 the first): ' + $marks[0].id); text = $marks[0].text }
-        return [pscustomobject] @{ ten = $null; off = $off }
-    }
+    $ten = $null
+    foreach ($k in $marks) { if ($k.num -ge 10) { $ten = [int] [Math]::Floor($k.num / 10); break } }
     $named = @{}
     foreach ($k in $marks) {
-        if ([Math]::Floor($k.num / 10) -eq $ten -or $named.ContainsKey($k.num)) { continue }
+        if ($k.opening) { continue }
+        if (($null -ne $ten -and [Math]::Floor($k.num / 10) -eq $ten) -or $named.ContainsKey($k.num)) { continue }
         $named[$k.num] = $true
-        $off += [pscustomobject] @{ n = $k.n; what = ('a section outside its page''s ten (' + ($ten * 10) + ' to ' + ($ten * 10 + 9) + '): ' + $k.id); text = $k.text }
+        if ($null -eq $ten) {
+            $off += [pscustomobject] @{ n = $k.n; what = ('a page''s sections under 10 (a page opens on 1 to 3, then takes one ten, 10 to 19 the first): ' + $k.id); text = $k.text }
+        }
+        else {
+            $off += [pscustomobject] @{ n = $k.n; what = ('a section outside its page''s ten (' + ($ten * 10) + ' to ' + ($ten * 10 + 9) + '): ' + $k.id); text = $k.text }
+        }
     }
     return [pscustomobject] @{ ten = $ten; off = $off }
+}
+
+# A path relative to the repository, with forward slashes: a folder and a file in it.
+function Join-Rel([string] $dir, [string] $leaf) {
+    if ($dir) { return (($dir -replace '\\', '/').TrimEnd('/') + '/' + $leaf) }
+    return $leaf
 }
 
 # The pages of a part cut in pages: each folder of its `specifications/` holding a CONTRACT.md, with its ten.
@@ -170,6 +182,15 @@ foreach ($rel in $files) {
         # A page's steps take the hundred of its ten; the steps of a part cut in pages, at its root, stay under 100.
         $pages = @()
         if (-not $isPage) { $pages = @(Get-PartPages (Split-Path -Parent $full)) }
+        # The part this validation belongs to, when it is cut in pages: its folder, relative and full, and its pages.
+        $partRel = Split-Path -Parent $rel
+        if ($isPage) { $partRel = Split-Path -Parent (Split-Path -Parent $partRel) }
+        $partFull = $repoRoot
+        if ($partRel) { $partFull = Join-Path $repoRoot $partRel }
+        $partPages = $pages
+        if ($isPage) { $partPages = @(Get-PartPages $partFull) }
+        $cutPart = ($partPages.Count -gt 0)
+        $stepsOf = @{}
         foreach ($s in @($own.steps.Keys | Sort-Object)) {
             $num = [int] ($s -replace '^[HR]-', '')
             if ($isPage -and $null -ne $ten -and [Math]::Floor($num / 100) -ne $ten) {
@@ -198,7 +219,26 @@ foreach ($rel in $files) {
                 $rows[$id] = $l.n
                 if (-not $clauses.Contains($id)) { Hit $vrel $l.n ('a row for ' + $id + ', not a clause of the contract') $l.text }
             }
+            # A step's own title line defines it and cites nothing, in a part cut in pages.
+            if ($cutPart -and $l.text -match '^\s*[-*]\s*\[[ xX]\]\s*\*\*[HR]-\d+\*\*') { continue }
             foreach ($m in [regex]::Matches($l.text, '\b([HR]-\d+)\b')) {
+                if ($cutPart) {
+                    # A part cut in pages: a step's number says where it lives, under 100 in the frame's walk, in a
+                    # hundred in the walk of the page whose ten matches.
+                    $sid = $m.Groups[1].Value
+                    $hundred = [int] [Math]::Floor(([int] ($sid -replace '^[HR]-', '')) / 100)
+                    $wrel = $null
+                    if ($hundred -eq 0) { $wrel = Join-Rel $partRel 'VALIDATION.md' }
+                    else {
+                        $pg = @($partPages | Where-Object { $_.ten -eq $hundred } | Select-Object -First 1)
+                        if ($pg.Count) { $wrel = Join-Rel $partRel ($pg[0].rel -replace 'CONTRACT\.md$', 'VALIDATION.md') }
+                    }
+                    if (-not $wrel) { Hit $vrel $l.n ('a step cited in the hundred of no subject: ' + $sid + ' (no page of the part takes ' + ($hundred * 100) + ' to ' + ($hundred * 100 + 99) + ')') $l.text; continue }
+                    if (-not $stepsOf.ContainsKey($wrel)) { $stepsOf[$wrel] = Get-Steps (Join-Path $repoRoot $wrel) }
+                    if (-not $stepsOf[$wrel]) { Hit $vrel $l.n ('a step cited in a page not found: ' + $wrel) $l.text; continue }
+                    if (-not $stepsOf[$wrel].steps.ContainsKey($sid)) { Hit $vrel $l.n ('a step cited that is not there: ' + $sid + ' of ' + $wrel) $l.text }
+                    continue
+                }
                 # The cell before the step: a backticked VALIDATION.md there names the page it belongs to.
                 $before = $l.text.Substring(0, $m.Index)
                 $cut = [Math]::Max($before.LastIndexOf('|'), $before.LastIndexOf(';'))

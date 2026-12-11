@@ -965,12 +965,13 @@ function renderGrid() {
     if (!f) { add(p, false); continue; }
     if (seen.has(f.folder)) continue;
     seen.add(f.folder); used.add("family");
-    const open = famOpen.has(f.folder), c = famLooks(f);
+    // nothing stored on this machine: every family open until the owner folds one (C-6.7)
+    const open = famOpen === null || famOpen.has(f.folder), c = famLooks(f);
     note(c);
     // resting on the row says why it folded, and the word that changes it
     const why = `${f.why ? f.why.charAt(0).toUpperCase() + f.why.slice(1) : "These parts live together"}: one row (${f.parts.map((x) => x.name).join(", ")}). A click ${open ? "folds" : "unfolds"} them. A row's family: in status.yaml changes it: another name, or none to stay out.`;
     gridRow(tb, c, { name: `${open ? "▾" : "▸"} ${f.name}`, expanded: open, title: why,
-      onName: () => { if (famOpen.has(f.folder)) famOpen.delete(f.folder); else famOpen.add(f.folder); store("pv-fam", JSON.stringify([...famOpen])); renderGrid(); } });
+      onName: () => { if (famOpen === null) famOpen = new Set(Object.values(fam).map((x) => x.folder)); if (famOpen.has(f.folder)) famOpen.delete(f.folder); else famOpen.add(f.folder); store("pv-fam", JSON.stringify([...famOpen])); renderGrid(); } });
     if (open) for (const m of f.parts) add(m, true);
   }
   // parked parts and the rows not ours: one grey row each, counted in nothing, shown on a click
@@ -1522,7 +1523,8 @@ function load() {
   try { D = JSON.parse($("data").textContent); } catch (e) { D = { project: { name: "Cannot read the data" }, generated: "", road: [], parts: [], sources: String(e.message || e) }; }
   setAreas();
   try { const v = JSON.parse(stored("pv-off") || "[]"); offKinds = new Set(Array.isArray(v) ? v.map(String).filter((a) => AREAS.includes(a)) : []); } catch (e) { offKinds = new Set(); }
-  try { const v = JSON.parse(stored("pv-fam") || "[]"); famOpen = new Set(Array.isArray(v) ? v.map(String) : []); } catch (e) { famOpen = new Set(); }
+  // the families the owner left open; nothing stored yet (null): every family open
+  try { const sf = stored("pv-fam"); const v = sf === null ? null : JSON.parse(sf); famOpen = Array.isArray(v) ? new Set(v.map(String)) : null; } catch (e) { famOpen = null; }
   from = stored("pv-from") || "all"; if (!FROM_PICKS.some((p) => p[0] === from)) from = "all";
   // the tokens' two switches and range, kept for the project as the code's range is (C-8.2)
   const tv = stored("pv-tok-view"), tu = stored("pv-tok-unit"), tr = stored("pv-tok-range");

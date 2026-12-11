@@ -72,6 +72,7 @@ The choices of this build, for whoever works on the code. The contract does not 
 - the project's line: the first sentence of `start/README.md`'s first paragraph, when there is one
 - the tab and the part in the address after `#` (`#parts/<part>`); an old tab's address (`#road`, `#next`, `#now`) opens the Dashboard
 - what the owner switches (a kind, a range, a family unfolded) kept in the browser's local storage, keyed by the project's name; the theme under `pv-theme`
+- the families open under `pv-fam`: with nothing stored there every family is open; his first click stores every family open but the one he folded, and from then on what is stored wins
 - the refresh icon in the head shown only when the host gives the page a refresh
 - a host that carries its own copy of these files and of the review check shows a change once it copies them again
 - the time to make the page on the owner's machine: about 8 s for the generator alone, 22 s with the token counter

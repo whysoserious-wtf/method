@@ -13,7 +13,7 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 - **a kind**: what a prompt is remembered by: the tool, the program and its first sub-command, then `@` and the repository (`PowerShell git push @ method`); for an edit, the tool and the repository or the part's row.
 - **a marker**: a small file under `%LOCALAPPDATA%\method-grants\` that holds a yes or a grant for one session.
 - **a builder**: a call Claude Code sends with `agent_type` set to `builder` or `permission_mode` set to `dontAsk`; where a hook would ask, it refuses instead.
-- **the own file**: `settings.own.json` in the repository's `local/`, the owner's own rules; the hooks read his data folders, the repositories he may push and his documentation hosts there before the lists.
+- **the own file**: `settings.own.json` in the repository's `local/`, the owner's own rules; the hooks read his data folders, the folders he opens inside them (`METHOD_DATA_OPEN`), the repositories he may push and his documentation hosts there before the lists.
 
 ## The folder layout
 

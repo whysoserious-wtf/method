@@ -65,7 +65,7 @@ The choices of this build, for whoever works on the code. The contract does not 
 - a script's rule: its call with `-File` and its full forward-slash path, then ` *`, one rule on each shell; a skill's script named both in the repository's skill folder and in the user skills folder, plain and in double quotes
 - asked on both shells and allowed nowhere: `sync-claude.ps1` and `grant.ps1` in three spellings (forward slashes, backslashes, relative), the disk skill's remover `prune.ps1` in each spelling of a skill's script, and the installs `npm ci`, `cmake --build`, `code --install-extension`
 - the deny list's root deletes: the exact ones (`rm -rf /`, `rm -rf ~`, `rm -rf /c`) and those ending on a space and a star; any other spelling is the shell hook's
-- the `env` values: `METHOD_PUSH_REPOS` set to the clone, `METHOD_DATA_FOLDERS` empty, no `METHOD_DOC_HOSTS`
+- the `env` values: `METHOD_PUSH_REPOS` set to the clone, `METHOD_DATA_FOLDERS` empty, no `METHOD_DOC_HOSTS`, no `METHOD_DATA_OPEN` (a folder inside a data folder where the agent may write, named by the owner in his own file)
 - the placeholders' style: backslashes after a backslash, the Git Bash form `/c/...` after a slash, forward slashes else; a word whose folder holds a space put in double quotes
 - an everyday call's line: `verdict | tool | folder | the call`
 - the walk's copies: `green` as it is, `not-json` with a comma right after the first `{`, `one-shell` with `PowerShell(node *)` taken out, `wide-rule` with `Bash(npm run *)` first in the allow list

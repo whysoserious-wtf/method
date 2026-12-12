@@ -21,7 +21,7 @@ This part is validated two ways:
 - [ ] **H-1** A note is answered under it, and an ok carries the thread out.
   It proves C-4.1 and C-4.2: your note and its answer read as one thread, and your ok is the only thing that removes it. It is one of the two steps that need a session.
   1. Open `target/walk-sample/gamma/README.md` as text, write `// is this clear?` on a line of its own under its paragraph, save, then type `/notes` in the session.
-     - See: a `// agent: ` line right under yours, yours still there; one line in the reply naming the file and the heading.
+     - See: an answer right under yours, a line that starts with `// ` and the agent's name (on the sample, `// the agent: `), yours still there; one line in the reply naming the file and the heading.
   2. Open `target/walk-sample/beta/README.md` as text.
      - See: its review line, `ok`, then its first paragraph and, after it, `What it keeps: nothing outside the sample.`: your ok on the page carried out the thread it held.
   3. Under the answer in `target/walk-sample/gamma/README.md`, write `// ok`, save, then type `/notes`.

@@ -37,9 +37,10 @@ What it promises: `CONTRACT.md`. How that is checked: `VALIDATION.md`.
 
 ## The flow
 ```text
-<input> ─▶ <box> ─▶ <box> ─▶ <output>
+<where it starts> ── <what travels> ─▶ [ <who>: <what it does> ] ─▶ [ <who>: <what it does> ] ─▶ <where it ends>
+<where it starts> ◀── <what comes back> ── [ <who>: <what it does> ] ◀─ [ <who>: <what it does> ] ◀─ <where it ends>
 ```
-1. **<box> ─▶ <box>**: <what happens there, in plain words>
+1. **<who> ─▶ <who>**: <what happens there, in plain words>
 
 ## The API
 - **<a consumer>**: <the entry points it uses, names only>
@@ -82,7 +83,7 @@ Of the rules below, a way in keeps the first (true to what it describes), the wo
 2. **The same opening and the same sections, in the same order, in every part**: the template's. A reader finds the same thing at the same place. After the API, when the part has one: the tool, device or protocol it drives.
 3. **The words**: the three to six nouns a reader meets in this part, one line each, in the order they are met. The part's words, never the language's: "a job is what a step does" is one; "a module" is not.
 4. **The folder layout**: a text tree in the order things load or run, one line a top-level file. A folder's files are named only where their order matters; the tests take one line.
-5. **The flow**: a drawing of the one path a call or a run takes, boxes and arrows, under eight lines. Then at most five numbered lines in plain words, each opening on the boxes it explains.
+5. **The flow**: a drawing of the paths a call or a run takes, one line a path, under eight lines. A line says where the path starts and what travels, then one box an actor, `[ who: what it does ]`, to where it ends. A path that comes back is a line of its own, its arrows reversed, so the two ends line up; a fault path is one more line, starting at what raises it. No branch is drawn down the page, and no name of a signal, a flag or a function stands in the drawing: those are for the numbered lines under it, or for the code. Then at most five numbered lines in plain words, each opening on the boxes it explains.
 6. **The API**: one bullet a consumer, the entry points it uses, by name only. Then the commands that run the part and its tests. Where the consumer is a screen, a table of one row a screen: what it asks, what it is told.
 7. **Chosen, not promised** is the last section. It holds the choices of the build: the settings with their values, the exact names and formats, the mappings, the measured numbers. They work, and the contract does not promise them: another choice can be made later without the contract changing.
 8. **What it never holds** has its place elsewhere:

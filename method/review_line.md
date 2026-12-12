@@ -36,7 +36,7 @@ A mark is the owner's, like the date. The owner writes it by hand, gives it in a
 
 A note needs no mark. A `// ` line of his in a page asks for an answer by itself: the page waits for the agent until the answer is written under it. `to rework` says more: he wants the page changed.
 
-A project has one owner, and a bare `// ` line is the owner's. Other people may read the pages and write in them: a note of theirs carries their name, `// <name>: `. The agent answers anyone's note; only the owner's `// ok` is a go, and only the owner's mark is the page's review state.
+A project has one owner, and a bare `// ` line is the owner's. Other people may read the pages and write in them: a note of theirs carries their name, `// <name>: `. The agent answers anyone's note; only the owner's `// ok` is a go, and only the owner's mark is the page's review state. The agent's own answer starts with `// agent: `, or with the name the project's road file gives it (its key `agent:`): under that name a line is an answer, under any other a person's note.
 
 ## What a mark asks of the agent
 

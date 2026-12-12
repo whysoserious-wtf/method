@@ -12,10 +12,13 @@ nothing to do for those. `// read` as a page's last line is the by-hand way to s
 it. In the repository you are in, one shell command per call:
 
 1. Find his notes: search the `.md` files for a line starting with `// ` and for ` // ` after
-   a line's text, outside code fences. A note with no `// agent: ` line under it is new; a
-   thread whose last line is `// ok` is his go.
+   a line's text, outside code fences. A note with no answer of yours under it is new; a
+   thread whose last line is `// ok` is his go. A line under any other name than yours is a
+   person's note, never an answer.
 2. For each new note, act, then answer right under it as a `// agent: ` line, one thread
-   (his note, the answer; he removes the thread when he is done). When the note asks for a
+   (his note, the answer; he removes the thread when he is done). When the project's road file
+   (`road.yaml`, else `docs/road.yaml`) gives you a name under its key `agent:`, you write
+   under that name, `// <that name>: `, in place of `agent`. When the note asks for a
    change in a document of the repository, make the edit and say so in the answer. Never
    remove his note.
 3. For each thread ending in `// ok`: do what the answer proposed if it is not done yet, then

@@ -16,7 +16,8 @@
     a pass number, `r<n>`, a quotation mark, a third date.
     Left alone: the method's `revision:` line, a run log row (a line starting `| 20`), and the lines of a
     fenced code block. One line per hit: the file, the line, the kind, the line's text trimmed.
-    The owner's `// ` threads (a `// ` line, the agent's `// agent: ` answers under it) are not history:
+    The owner's `// ` threads (a `// ` line, the agent's `// agent: ` answers under it, or its answers under the
+    name the road file gives it) are not history:
     they are counted apart in the green line, one line each under it, never red: he closes them.
 
 .PARAMETER Root
@@ -63,6 +64,26 @@ $files = @($files | Where-Object { $_ -match '\.md$' })
 # The review line: its two allowed dates taken out (the writer's, the owner's read), then any of these is history.
 $review = '(?i)\bupdated by\b|\brewritten\b|\bpass(es)? \d+\b|\br\d+\b|' + $q + '|' + [char] 0x201D + '|\b20\d\d-\d\d-\d\d\b'
 
+# An answer of the agent's opens no thread: a line `// agent: `, or one under the name the road file gives the agent
+# (`agent:` of road.yaml, else docs/road.yaml, quotes and a trailing comment taken off), capitals ignored.
+$agentName = ''
+foreach ($rel in 'road.yaml', 'docs/road.yaml') {
+    $p = Join-Path $repoRoot $rel
+    if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
+    $keys = @(Get-Content -LiteralPath $p -Encoding UTF8)
+    $hitA = @($keys | Where-Object { $_ -match '^agent:\s*\S' }) | Select-Object -First 1
+    $hitN = @($keys | Where-Object { $_ -match '^name:\s*\S' }) | Select-Object -First 1
+    if ($hitA) {
+        $v = (("$hitA" -replace '^agent:\s*', '') -replace '\s+#.*$', '').Trim()
+        if ($v.Length -ge 2 -and $v[0] -eq '"' -and $v[$v.Length - 1] -eq '"') { $v = $v.Substring(1, $v.Length - 2) -replace '\\"', '"' }
+        elseif ($v.Length -ge 2 -and $v[0] -eq "'" -and $v[$v.Length - 1] -eq "'") { $v = $v.Substring(1, $v.Length - 2) }
+        $agentName = $v.Trim()
+    }
+    if ($hitA -or $hitN) { break }
+}
+$answerRx = '(?i)^// agent: '
+if ($agentName) { $answerRx = '(?i)^// (agent|' + [regex]::Escape($agentName) + '): ' }
+
 $hits = @(); $threads = @(); $read = 0
 foreach ($rel in $files) {
     $full = Join-Path $repoRoot $rel
@@ -77,7 +98,7 @@ foreach ($rel in $files) {
         if ($fence) { continue }
         # A thread: his `// ` note opens it, the lines of his and the agent's under it belong to it.
         if ($l -match '^// ') {
-            if (-not $inThread -and $l -notmatch '^// agent: ') { $threads += ('  thread: {0}:{1}: {2}' -f ($rel -replace '\\', '/'), ($i + 1), $l.Trim()) }
+            if (-not $inThread -and $l -notmatch $answerRx) { $threads += ('  thread: {0}:{1}: {2}' -f ($rel -replace '\\', '/'), ($i + 1), $l.Trim()) }
             $inThread = $true
             continue
         }

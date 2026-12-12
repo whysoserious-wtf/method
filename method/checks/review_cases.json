@@ -169,6 +169,69 @@
       "expect": { "a/README.md": { "state": "reviewed", "answered": false } }
     },
     {
+      "name": "an answer under the road file's name, quoted and commented there: answered; `// agent: ` still one",
+      "proves": "C-8.4, C-9.5",
+      "steps": [
+        { "at": "2026-11-10T10:00:00+01:00", "files": {
+          "road.yaml": ["name: a fixture", "agent: \"Ada\"  # the agent's name"],
+          "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"],
+          "a/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the steps", "// a question", "// agent: an answer"] } },
+        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// Ada: because of the promise; I can cut it"] } }
+      ],
+      "expect": {
+        "a/README.md": { "state": "answered", "text": "reviewed", "answered": true, "mark": "ok" },
+        "a/VALIDATION.md": { "state": "answered", "text": "never reviewed", "answered": true }
+      }
+    },
+    {
+      "name": "the same answer with no road file: a note under a name, nothing answered",
+      "proves": "C-8.4, C-9.5",
+      "steps": [
+        { "at": "2026-11-10T10:00:00+01:00", "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
+        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// Ada: because of the promise; I can cut it"] } }
+      ],
+      "expect": { "a/README.md": { "state": "reviewed", "text": "reviewed", "answered": false } }
+    },
+    {
+      "name": "a note under another name with no answer waits, and is never the answer to his",
+      "proves": "C-8.4, C-9.5",
+      "steps": [
+        { "at": "2026-11-10T10:00:00+01:00", "files": {
+          "road.yaml": ["agent: Ada"],
+          "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"],
+          "a/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the steps"] } },
+        { "files": {
+          "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// Bob: why this line?"],
+          "a/VALIDATION.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: not yet", "", "the steps", "// why this step?", "// Bob: I wonder too"] } }
+      ],
+      "expect": {
+        "a/README.md": { "state": "reviewed", "text": "reviewed", "answered": false },
+        "a/VALIDATION.md": { "state": "never reviewed", "answered": false }
+      }
+    },
+    {
+      "name": "a note under another name with the agent's answer, its name in docs/road.yaml in other capitals: answered",
+      "proves": "C-8.4, C-9.5",
+      "steps": [
+        { "at": "2026-11-10T10:00:00+01:00", "files": {
+          "docs/road.yaml": ["agent: Ada"],
+          "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
+        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// Bob: why this line?", "// ada: because of the promise; I can cut it"] } }
+      ],
+      "expect": { "a/README.md": { "state": "answered", "text": "reviewed", "answered": true } }
+    },
+    {
+      "name": "his ok under an answer under the road file's name: read again, nothing answered",
+      "proves": "C-8.4, C-9.5",
+      "steps": [
+        { "at": "2026-11-10T10:00:00+01:00", "files": {
+          "road.yaml": ["agent: Ada"],
+          "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page"] } },
+        { "files": { "a/README.md": ["# a page", "", "> written by a fixture 2026-11-01 · reviewed by the owner: 2026-11-10, ok", "", "the page", "// why this line?", "// Ada: because of the promise; I can cut it", "// ok"] } }
+      ],
+      "expect": { "a/README.md": { "state": "reviewed", "answered": false } }
+    },
+    {
       "name": "a rework on disk after his to rework",
       "proves": "C-9.2, C-9.4",
       "steps": [

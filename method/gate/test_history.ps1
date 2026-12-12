@@ -66,6 +66,10 @@ $r = Run 'runlog.md' ($head + "## 5. Run log`n`n| Date | Who |`n|---|---|`n| 202
 Case 'a run log row is left alone' ($r.code -eq 0)
 $r = Run 'fence.md' ($head + "The example:`n`n``````text`nsince pass 4, on 2026-11-05`n```````n`nAfter it, the page as it stands.`n")
 Case 'a fenced code block is left alone' ($r.code -eq 0)
+# last: the road file written here gives the agent a name for the case below only
+[IO.File]::WriteAllText((Join-Path $base 'road.yaml'), "agent: Ada`n", $utf8)
+$r = Run 'named.md' ($head + "// ada: an answer of the agent's under its name, alone.`n`nMore text.`n// a note`n// Ada: its answer`n")
+Case 'an answer under the road file''s name opens no thread' ($r.code -eq 0 -and $r.text -match '1 owner thread\(s\) open' -and $r.text -match 'thread: named\.md:8: ')
 
 if ($script:failed.Count) {
     Write-Output ('history: {0} of {1} cases failed' -f $script:failed.Count, $script:cases)

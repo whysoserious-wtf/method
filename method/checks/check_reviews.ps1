@@ -14,7 +14,9 @@
     record (target/reading.json of the repository read, `docs.<file>.marked`) when it holds an hour
     of his review day, else the end of that day; when git holds no version of the page then, the
     first version it holds after. A page holding an answer of the agent's to a note of his with no
-    `// ok` under it is `answered`, whatever else its state. A CONTRACT.md that changed says which:
+    `// ok` under it is `answered`, whatever else its state: the answer a line `// agent: `, or one under the name
+    the road file gives the agent (`agent:` of road.yaml, else docs/road.yaml), capitals ignored; a line under any
+    other name is a person's note, never an answer. A CONTRACT.md that changed says which:
     a clause (`- **C-n.m**`) added, removed or reworded, or the wording only.
     A report, never a failure: exit 0 always. Called by method/gate/verify.ps1 with -Summary.
     Paths from git: `-c core.quotepath=off` and git's output read as UTF-8, so a non-ASCII name comes
@@ -243,8 +245,34 @@ function Get-Clauses([string[]] $lines) {
     return $m
 }
 
-# A thread where a note of his has a `// agent: ` answer under it and no `// ok` under the answer; a line inside a
-# code fence is no note.
+# The agent's name in the project: the road file's key `agent:` (`road.yaml`, else `docs/road.yaml`; the first of
+# the two holding `agent:` or `name:` is the one read), quotes and a trailing comment taken off; '' without it.
+# Read here, with no other file of the method needed: a project carries this script as a copy.
+function Get-AgentName {
+    foreach ($rel in 'road.yaml', 'docs/road.yaml') {
+        $p = Join-Path $root $rel
+        if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
+        $keys = @(Get-Content -LiteralPath $p -Encoding UTF8)
+        $hitA = @($keys | Where-Object { $_ -match '^agent:\s*\S' }) | Select-Object -First 1
+        $hitN = @($keys | Where-Object { $_ -match '^name:\s*\S' }) | Select-Object -First 1
+        if ($hitA) {
+            $v = (("$hitA" -replace '^agent:\s*', '') -replace '\s+#.*$', '').Trim()
+            if ($v.Length -ge 2 -and $v[0] -eq '"' -and $v[$v.Length - 1] -eq '"') { $v = $v.Substring(1, $v.Length - 2) -replace '\\"', '"' }
+            elseif ($v.Length -ge 2 -and $v[0] -eq "'" -and $v[$v.Length - 1] -eq "'") { $v = $v.Substring(1, $v.Length - 2) }
+            return $v.Trim()
+        }
+        if ($hitN) { return '' }
+    }
+    return ''
+}
+# An answer of the agent's: a line `// agent: `, or `// <the road file's agent>: `, capitals ignored; a line under any
+# other name is a person's note.
+$agentName = Get-AgentName
+$answerRx = '(?i)^//\s*agent:'
+if ($agentName) { $answerRx = '(?i)^//\s*(agent|' + [regex]::Escape($agentName) + '):' }
+
+# A thread where a note of his has an answer of the agent's under it and no `// ok` under the answer; a line inside
+# a code fence is no note.
 function Test-OpenAnswer([string] $text) {
     $fence = $false; $group = New-Object System.Collections.Generic.List[string]
     foreach ($l in (@($text -split "`r?`n") + '')) {
@@ -253,9 +281,9 @@ function Test-OpenAnswer([string] $text) {
         if (-not $fence -and $t.StartsWith('//')) { $group.Add($t); continue }
         if ($group.Count) {
             $ans = -1
-            for ($i = 0; $i -lt $group.Count; $i++) { if ($group[$i] -match '^//\s*agent:') { $ans = $i } }
+            for ($i = 0; $i -lt $group.Count; $i++) { if ($group[$i] -match $answerRx) { $ans = $i } }
             if ($ans -gt 0) {
-                $mine = @($group | Select-Object -First $ans | Where-Object { $_ -notmatch '^//\s*(agent:|ok\b)' }).Count
+                $mine = @($group | Select-Object -First $ans | Where-Object { ($_ -notmatch $answerRx) -and ($_ -notmatch '(?i)^//\s*ok\b') }).Count
                 $ok = @($group | Select-Object -Skip ($ans + 1) | Where-Object { $_ -match '(?i)^//\s*ok\b' }).Count
                 if ($mine -and -not $ok) { return $true }
             }

@@ -26,7 +26,7 @@ Claude Code's skills; the review line (`method/review_line.md`).
 
 We want every note of the owner's answered where the owner wrote it, and the owner's own words never lost. The clauses: an answer under each note (C-4.1), a thread done and removed (C-4.2), a page dated from its `// read` (C-4.3), a clone in any folder (C-4.4).
 
-- **C-4.1** Each note gets an answer right under it, a `// agent: ` line; the owner's note is never removed.
+- **C-4.1** Each note gets an answer right under it, a `// agent: ` line, or one under the agent's name when the project's road file gives it one; the owner's note is never removed.
 - **C-4.2** A thread whose last line is `// ok`, or any answered thread of a page the owner marked `ok`, is done as the answer proposed, then removed whole; no other thread is removed.
 - **C-4.3** A page whose last line is `// read` gets today's date on its review line, the owner's mark kept, and the `// read` line removed.
 - **C-4.4** The page calls no script and names no folder of a machine, the repository's files by their path in it; a clone in any folder runs with no line edited.

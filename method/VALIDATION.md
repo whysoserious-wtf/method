@@ -81,14 +81,14 @@ For the gate, which checks that each promise of the contract has one row here an
 | C-8.1 | the review report (a file without it is `no line`) | H-2 |
 | C-8.2 | — | — |
 | C-8.3 | — | — |
-| C-8.4 | — | H-5 (a note of yours and its answer in a document) |
+| C-8.4 | 7 checks · fixtures (an answer under the road file's name, quoted, in other capitals, from `docs/road.yaml`; the same line with no road file; a note under another name with no answer and with the agent's; his ok under a named answer) | H-5 (a note of yours and its answer in a document) |
 | C-8.5 | the gate's history step: the check over every tracked page, and its cases · input (a pass number, a revision, a date, a quotation, a review line holding an update, a pass or a third date) and left alone (a review line with its two dates and the mark, a run log row, a code block) | H-1 |
-| C-8.6 | the gate's history step: 1 case · output (two threads counted, the step green) | H-1 (the count in the history line) |
+| C-8.6 | the gate's history step: 2 cases · output (two threads counted, the step green; an answer under the road file's name opening none) | H-1 (the count in the history line) |
 | C-9.1 | 6 checks · input (which pages are listed; a part cut in pages, each page's three pages listed with their states), and the gate's review step | H-2 |
 | C-9.2 | 7 checks · output (each state, each mark, a word that is no mark) | H-2 |
 | C-9.3 | 2 checks · output (the summary's counts, never a red) | H-2 |
 | C-9.4 | 13 checks · fixtures (the text changed, a mark committed the next morning, the review line reworded, blank lines only, the hour from the record and without one) | H-5 |
-| C-9.5 | 6 checks · fixtures (a note added, a note answered, his ok under the answer) | H-5 |
+| C-9.5 | 13 checks · fixtures (a note added, a note answered, his ok under the answer; an answer under the road file's name, a note under another name) | H-5 |
 | C-9.6 | 9 checks · fixtures (a clause added, removed, reworded; the wording only) | H-2 |
 | C-9.7 | 8 checks · output (the data's form, nothing written, nothing of the repository read run) | — |
 
